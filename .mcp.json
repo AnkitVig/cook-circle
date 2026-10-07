@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "expo":     { "type": "http", "url": "https://mcp.expo.dev/mcp" },
+    "supabase": { "type": "http", "url": "https://mcp.supabase.com/mcp?project_ref=<DEV_PROJECT_REF>&read_only=true" },
+    "github":   { "type": "http", "url": "https://api.githubcopilot.com/mcp/" },
+    "sentry":   { "type": "http", "url": "https://mcp.sentry.dev/mcp" }
+  }
+}

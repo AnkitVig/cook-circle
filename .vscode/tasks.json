@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "make verify", "type": "shell", "command": "make verify", "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "make dev", "type": "shell", "command": "make dev", "isBackground": true, "problemMatcher": [] },
+    { "label": "make lint", "type": "shell", "command": "make lint", "problemMatcher": [] },
+    { "label": "make typecheck", "type": "shell", "command": "make typecheck", "problemMatcher": [] },
+    { "label": "make test-api", "type": "shell", "command": "make test-api", "group": "test", "problemMatcher": [] },
+    { "label": "make test-mobile", "type": "shell", "command": "make test-mobile", "group": "test", "problemMatcher": [] },
+    { "label": "make generate-client", "type": "shell", "command": "make generate-client", "problemMatcher": [] }
+  ]
+}

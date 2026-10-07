@@ -1,0 +1,17 @@
+{
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports.ruff": "explicit"
+  },
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+  "[typescript][typescriptreact][json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "python.defaultInterpreterPath": "${workspaceFolder}/services/api/.venv/bin/python",
+  "python.testing.pytestEnabled": true,
+  "python.testing.cwd": "${workspaceFolder}/services/api",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.readonlyInclude": { "packages/api-client/src/generated/**": true },
+  "search.exclude": { "**/node_modules": true, "**/.expo": true, "**/ios": true, "**/android": true },
+  "files.associations": { "*.sql": "sql", "AGENTS.md": "markdown" },
+  "claudeCode.preferredLocation": "sidebar"
+}

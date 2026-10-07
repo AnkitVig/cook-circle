@@ -1,0 +1,23 @@
+{
+  "recommendations": [
+    "anthropic.claude-code",
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy",
+    "charliermarsh.ruff",
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "expo.vscode-expo-tools",
+    "mtxr.sqltools",
+    "mtxr.sqltools-driver-pg",
+    "supabase.vscode-supabase-extension",
+    "redhat.vscode-yaml",
+    "ms-azuretools.vscode-containers",
+    "hashicorp.terraform",
+    "github.vscode-github-actions",
+    "eamodio.gitlens",
+    "usernamehw.errorlens",
+    "streetsidesoftware.code-spell-checker",
+    "ms-vscode-remote.remote-wsl"
+  ]
+}

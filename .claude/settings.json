@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(make lint)", "Bash(make typecheck)", "Bash(make test-api)",
+      "Bash(make test-mobile)", "Bash(make generate-client)", "Bash(make verify)",
+      "Bash(uv run pytest:*)", "Bash(pnpm --filter:*)", "Bash(git status)", "Bash(git diff:*)"
+    ],
+    "ask": ["Bash(git push:*)", "Bash(uv run alembic:*)", "Bash(eas build:*)"],
+    "deny": [
+      "Read(./.env)", "Read(./**/.env)", "Read(./**/.env.*)",
+      "Bash(eas submit:*)", "Bash(terraform apply:*)", "Bash(supabase db push:*)",
+      "Bash(git push --force:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/protect-paths.sh" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "hooks": [{ "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh" }] }
+    ]
+  }
+}
