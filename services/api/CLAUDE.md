@@ -1,0 +1,5 @@
+- Domain code lives in src/cookcircle_api/<module>/; modules talk through service interfaces, not HTTP.
+- Quantities and nutrients are Decimal. Missing nutrient = None, never 0.
+- Shared stock mutations: one transaction, lock lots in ID order, idempotency key, outbox write.
+- Tests run against real Postgres (testcontainers or `supabase start`), never SQLite.
+- App tables live in the private `app` schema, owned by Alembic; Supabase config owns auth and storage.

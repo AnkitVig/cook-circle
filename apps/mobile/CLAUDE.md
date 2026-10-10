@@ -1,0 +1,5 @@
+- Add native packages only with `npx expo install` so versions match the Expo SDK.
+- Use the generated client from packages/api-client; never call nutrition or AI APIs from the app.
+- Every action has a screen-reader label; every gesture has a button alternative.
+- Unknown nutrition shows "—", never 0. No guilt streaks, red "over" warnings or praise for eating less.
+- Never put nutrient values in notifications, lock-screen text or analytics events.

@@ -1,0 +1,1 @@
+"""CookCircle domain API."""

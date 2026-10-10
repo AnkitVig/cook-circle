@@ -1,0 +1,4 @@
+packages/api-client/src/generated/
+packages/api-client/openapi.json
+pnpm-lock.yaml
+.specify/

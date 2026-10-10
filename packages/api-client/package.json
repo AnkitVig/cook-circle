@@ -1,0 +1,15 @@
+{
+  "name": "api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript client generated from the CookCircle FastAPI OpenAPI schema. Never hand-edit src/generated.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@hey-api/openapi-ts": "^0.99.0",
+    "typescript": "^6.0.3"
+  }
+}
