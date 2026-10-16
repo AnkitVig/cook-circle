@@ -14,7 +14,7 @@ from tests.conftest import User
 from tests.kitchen import join_household
 from tests.social_helpers import follow, member, set_switches
 
-SWITCHES = ("social.enabled", "chat.enabled")
+SWITCHES = ("social.enabled", "chat.enabled", "chat.attachments.enabled")
 
 
 @pytest.fixture(autouse=True)
@@ -53,6 +53,17 @@ async def dm(a: User, b: User) -> dict[str, Any]:
 
 async def send(user: User, cid: str, body: str = "hello", **extra: Any) -> Any:
     return await user.post(f"/v1/chat/conversations/{cid}/messages", json={"body": body, **extra})
+
+
+async def test_photo_sends_need_the_attachments_switch(new_user, owner_sql) -> None:
+    """D-230: photos are refused while `chat.attachments.enabled` is off; text still sends."""
+    a, b = await friends(new_user)
+    conv = await dm(a, b)
+    asset = await chat_asset(owner_sql, a)
+    await set_switches(owner_sql, False, ["chat.attachments.enabled"])
+    refused = await send(a, conv["id"], "with photo", media_id=asset)
+    assert refused.status_code == 404 and refused.json()["code"] == "feature_disabled"
+    assert (await send(a, conv["id"], "text only")).status_code == 201
 
 
 async def handle_of(user: User) -> str:

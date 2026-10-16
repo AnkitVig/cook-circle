@@ -1256,3 +1256,7 @@ Decision:
 - Create uses a screen-held Idempotency-Key per body, so a retry opens the same conversation instead of creating a second one.
 - A profile shows "Message" only for mutual follows.
 Gap: the API has no "my mutual follows" list, so the people picker can't browse. **Action for the API owner:** a paged `GET /v1/me/mutual-follows` (or a filter on follows) would let the picker list people instead of requiring an exact handle.
+
+### D-240 — Server switch for chat photos
+Accepted · 2026-10-16 · Architect · Chat · D-210, D-230
+Decision: `chat.attachments.enabled` is a server kill switch, off by default and published in `/v1/config`. While it is off, a send carrying `media_id` returns 404 `feature_disabled`. Text messages are not affected. Turning it on is not enough by itself: D-210 still refuses any photo without a real CSAM scan verdict. The mobile app already reads this switch (D-230).

@@ -21,6 +21,7 @@ DEFAULTS: dict[str, bool] = {
     "social.for_you.enabled": False,
     "ugc.recipes.enabled": False,
     "chat.enabled": False,
+    "chat.attachments.enabled": False,
     "billing.enabled": False,
     "grocery.handoff.enabled": False,
     "notifications.push.enabled": True,

@@ -88,6 +88,7 @@ Native sign-in with Apple/Google needs a development build (`npx expo run:ios`),
 | `barcode.lookup.enabled` | off | needs D-125 ODbL review + `OPEN_FOOD_FACTS_ENABLED=true` |
 | `social.enabled`, `social.posting.enabled`, `ugc.recipes.enabled` | off | Cycle 3 gate (FR-13, moderation staffing) |
 | `chat.enabled` | off | Cycle 4 |
+| `chat.attachments.enabled` | off | chat photos; also needs a CSAM provider (D-210, D-240) |
 | `billing.enabled` | off | Cycle 3/4 |
 | `ml.ranker.enabled` / `ml.ranker.shadow` | off / on | Cycle 5 evidence gate |
 

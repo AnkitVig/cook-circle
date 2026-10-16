@@ -13,7 +13,7 @@ from tests.conftest import User
 from tests.social_helpers import follow, member, set_switches
 from tests.test_chat import chat_asset, dm, friends, handle_of, send
 
-SWITCHES = ("social.enabled", "chat.enabled")
+SWITCHES = ("social.enabled", "chat.enabled", "chat.attachments.enabled")
 
 
 @pytest.fixture(autouse=True)

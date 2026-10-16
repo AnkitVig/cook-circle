@@ -18,9 +18,10 @@ from cookcircle_api.common.idempotent import run_idempotent
 from cookcircle_api.common.ratelimit import enforce
 from cookcircle_api.media.service import private_key
 from cookcircle_api.settings import get_settings
-from cookcircle_api.social.common import decode_cursor, encode_cursor, switch
+from cookcircle_api.social.common import check_switches, decode_cursor, encode_cursor, switch
 
 CHAT = "chat.enabled"
+ATTACHMENTS = "chat.attachments.enabled"  # also needs a CSAM provider (D-210); the app reads it (D-230)
 router = APIRouter(prefix="/v1/chat", tags=["chat"], dependencies=[Depends(switch(CHAT))])
 admin_router = APIRouter(prefix="/v1/admin/chat", tags=["admin"])
 Attested = Depends(require_attested)
@@ -106,6 +107,9 @@ async def list_messages(
 async def send_message(
     ctx: CtxDep, conversation_id: uuid.UUID, body: s.MessageIn, idempotency_key: IdempotencyKey = None
 ) -> JSONResponse:
+    if body.media_id is not None:
+        await check_switches(ctx.session, ATTACHMENTS)
+
     async def handler() -> tuple[int, Any]:
         return 201, await service.send(ctx, conversation_id, body)
 
