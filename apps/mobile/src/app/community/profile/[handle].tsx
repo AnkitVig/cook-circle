@@ -12,6 +12,8 @@ import {
   useProfilePosts,
 } from '@/data/community';
 import { Avatar } from '@/features/avatar';
+import { isMutualFollow } from '@/features/chat-model';
+import { MessageButton } from '@/features/chat-parts';
 import { mergePages } from '@/features/community-model';
 import { PostCard } from '@/features/post-card';
 import { SafetyMenu } from '@/features/safety-menu';
@@ -148,6 +150,7 @@ export default function ProfileScreen() {
                 {t('community.needProfile')}
               </Txt>
             ) : null}
+            <MessageButton userId={p.id} mutual={isMutualFollow(rel)} />
             {rel.muted ? (
               <Button
                 variant="ghost"

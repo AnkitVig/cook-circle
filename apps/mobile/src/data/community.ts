@@ -66,6 +66,7 @@ import {
   type SocialPref,
 } from 'api-client';
 
+import { uploadState } from '@/features/chat-model';
 import type { FeedPage, Post } from '@/features/community-types';
 import { newKey } from '@/lib/api';
 import { isApiError, unwrap } from '@/lib/api-error';
@@ -565,13 +566,13 @@ export const useDeleteUserRecipe = () =>
 
 // ---- Media pipeline -------------------------------------------------------------------------
 
-export type MediaPurpose = 'avatar' | 'post' | 'recipe';
+export type MediaPurpose = 'avatar' | 'post' | 'recipe' | 'chat';
 
 /**
  * Upload one photo through the media pipeline (D-130): create → PUT bytes → wait until it
- * has been checked. Resolves with the media id once `published`; rejects with the final state
- * ('blocked', 'failed', 'timeout') otherwise. Photos are never shown to anyone before the
- * server's checks pass.
+ * has been checked. Resolves with the media id once `published` (or `clean` for private chat
+ * photos, D-210/D-230); rejects with the final state ('blocked', 'failed', 'timeout')
+ * otherwise. Photos are never shown to anyone before the server's checks pass.
  */
 export async function uploadPhoto(
   purpose: MediaPurpose,
@@ -598,9 +599,10 @@ export async function uploadPhoto(
   const deadline = Date.now() + (opts.timeoutMs ?? 60_000);
   while (Date.now() < deadline) {
     const media = await unwrap(getMedia({ path: { media_id: created.id } }));
-    if (media.scan_state === 'published') return created.id;
-    if (['blocked', 'failed'].includes(media.scan_state)) throw new Error(media.scan_state);
-    // 'clean' without publishing means it's waiting for review (D-091): keep it private.
+    const state = uploadState(purpose, media.scan_state);
+    if (state === 'done') return created.id;
+    if (state === 'failed') throw new Error(media.scan_state);
+    // Public purposes: 'clean' without publishing means it's waiting for review (D-091).
     await new Promise((r) => setTimeout(r, 2000));
   }
   throw new Error('timeout');

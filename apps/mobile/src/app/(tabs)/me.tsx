@@ -9,6 +9,7 @@ import { useCommunityAvailable, useMyPublicProfile } from '@/data/community';
 import { useSwitch } from '@/data/cycle2';
 import { signOutEverywhere } from '@/data/providers';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
+import { ChatEntryRow } from '@/features/chat-parts';
 import { isApiError } from '@/lib/api-error';
 import { accountsAvailable } from '@/lib/env';
 import { useActionKey } from '@/lib/use-action-key';
@@ -122,6 +123,7 @@ function AccountMe() {
           onPress={() => router.push('/household')}
         />
         <LinkRow emoji="⭐" title={t('saved.title')} onPress={() => router.push('/saved')} />
+        <ChatEntryRow />
         {ugc ? (
           <LinkRow emoji="📝" title={t('ugc.myRecipes')} onPress={() => router.push('/ugc')} />
         ) : null}

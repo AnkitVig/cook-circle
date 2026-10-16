@@ -1181,3 +1181,49 @@ Decision:
 ### D-219 — Member inserts enforce conversation shape
 Accepted · 2026-10-16 · Architect · Chat · D-071
 Decision: the `members_insert_chat` policy, through `app.chat_insert_allowed`, enforces three rules. A DM has exactly two members. Group members must be mutual follows with active accounts (`app.is_mutual_follow` now checks both profiles are active), and a group holds at most 10 active members. The person adding must still be an active member.
+
+## 16. Mobile chat (Cycle 4)
+
+### D-230 — Chat UI is switch-gated; chat photos need a published availability signal
+Accepted · 2026-10-16 · Architect · Mobile / Chat · D-090, D-200, D-210
+Decision:
+- Every chat surface (You → Messages, the Community header button, "Message" on a mutual follow's profile, and the `/chat` screens) appears only when `/v1/config` has `chat.enabled` on and the account is adult-attested. If config can't be loaded, chat stays off. Guest mode never shows chat.
+- The API doesn't yet say whether chat photos can be sent; they need a configured CSAM provider (D-210). The app reads `chat.attachments.enabled` (which also needs `chat.enabled`). The server doesn't define it, so it is always off: the photo button explains "Photos aren't available yet", and nothing is uploaded. If a send still returns `invalid_media`, the app shows the same message.
+- Once that switch is on, photos go through the existing media pipeline with `purpose = 'chat'`. The upload counts as done at `clean` (private photos are never `published`).
+- Received photos are fetched only from the member-only attachment endpoint, with the bearer token and a memory-only image cache (D-199).
+**Action for the API owner:** add `chat.attachments.enabled` to the switch defaults (default off), and turn it on only where a CSAM provider is configured; or publish an equivalent field.
+
+### D-231 — Chat delivery on mobile: polling while focused, not Realtime yet
+Accepted · 2026-10-16 · Architect · Mobile / Chat · D-070, D-190, D-191
+Decision: an open thread refetches messages every 5 s, and the inbox and thread header every 15 s, but only while the screen is focused. Everything refetches when the app returns to the foreground. Read markers are sent for the newest message, once per change, only while the thread is in front.
+Reason: the Realtime policy is unverified on a live Supabase project (spec 018 known gaps), and broadcasts are only hints that trigger an API fetch (D-191). Polling gives the same result through the same API under RLS.
+Revisit when: the `chat:<id>` Realtime policy is verified on staging. Then subscribe as the spec's client contract describes, and keep polling as the fallback after reconnects.
+
+### D-232 — No message text leaves the screen on the device
+Accepted · 2026-10-16 · Privacy · Mobile / Chat · D-191, D-195, constitution XI
+Decision:
+- Chat code doesn't log, has no analytics events and builds no local notifications. A test checks that no chat module calls `console`, Sentry or `track(`.
+- Message pages sit in the in-memory query cache under the account key, kept for 5 minutes after leaving a thread, and purged on sign-out. Sign-out also clears expo-image's memory cache, which holds chat photos keyed by URL. Nothing is written to disk.
+- Error messages come from client-side strings keyed by the API's error code. Server text is never echoed.
+
+### D-233 — Safety in chat: a menu on every message, block and mute per person
+Accepted · 2026-10-16 · Trust & safety · Mobile / Chat · D-071, D-193, D-202, Apple 1.2
+Decision:
+- Every message from someone else has the shared ⋯ menu (`SafetyMenu`, target `message`).
+  - **Report** uses the shared reason sheet and the chat report endpoint, so the case gets its snapshot. The Idempotency-Key is held per report attempt.
+  - **Mute** and **Block** act on the sender's handle. Blocking first asks for confirmation and states that the DM ends for both people. After a block, the chat cache refreshes.
+- Your own messages offer **Edit** (within 15 minutes, only while you can send) and **Delete** (with confirmation). They never offer Report.
+- Chat details lists each person with Mute, Block and View profile. It also has Mute this chat and Leave group (groups only). DMs explain that blocking is how to end them.
+- Deleted messages, and messages without content, render as one neutral, localized placeholder ("Message no longer available"). Hidden messages aren't returned by the API at all (D-213, D-214).
+- Every action is a labelled button; there are no swipe or long-press-only gestures.
+Gap: blocking and muting a person work by handle only (`/v1/blocks/{handle}`, `/v1/mutes/{handle}`). A household member without a public profile can't be blocked or muted from chat, so the app says so and offers muting the chat, reporting messages and contacting us instead (leaving the household is the remaining remedy). **Action for the API owner:** consider a block-by-user-id path for chat.
+
+### D-234 — Starting chats: household list plus exact-handle lookup confirmed as mutual
+Accepted · 2026-10-16 · Product · Mobile / Chat · D-071, D-192
+Decision:
+- New DM: household members are listed directly, since no profile is needed (D-192). Other people are found by typing their exact @handle. `getProfile` must then confirm a mutual follow before "Message" or "Add" appears. Otherwise the app explains that you need to follow each other.
+- New group: the same lookup, up to 9 others (10 with you), and an optional title of at most 60 characters.
+- A photo whose send failed keeps its uploaded media id, so "Try sending the photo again" reuses the same Idempotency-Key and never posts it twice.
+- Create uses a screen-held Idempotency-Key per body, so a retry opens the same conversation instead of creating a second one.
+- A profile shows "Message" only for mutual follows.
+Gap: the API has no "my mutual follows" list, so the people picker can't browse. **Action for the API owner:** a paged `GET /v1/me/mutual-follows` (or a filter on follows) would let the picker list people instead of requiring an exact handle.
