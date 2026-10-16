@@ -520,3 +520,35 @@ async def mark_cooked(session: AsyncSession, payload: dict[str, Any]) -> None:
         ),
         {"i": row.id, "c": payload.get("cook_event_id")},
     )
+
+
+async def reopen_after_undo(session: AsyncSession, payload: dict[str, Any]) -> None:
+    """`cook.undone` handler (worker): a planned meal whose cook was undone is planned again.
+
+    Reservations are re-taken best effort (accept_partial): stock that's no longer free shows up
+    on the shopping list instead of failing. Idempotent: an item already reopened is left alone.
+    """
+    cook_id = payload.get("cook_event_id")
+    household = payload.get("household_id")
+    if not cook_id or not household:
+        return
+    item = (
+        await session.execute(
+            select(MealPlanItem)
+            .where(
+                MealPlanItem.cook_event_id == uuid.UUID(cook_id),
+                MealPlanItem.household_id == uuid.UUID(household),
+                MealPlanItem.status == "cooked",
+            )
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if item is None:
+        return
+    item.status = "planned"
+    item.cook_event_id = None
+    item.version += 1
+    await session.flush()
+    recipe = await recipe_or_none(session, item.recipe_version_id)
+    if recipe is not None:
+        await reserve(session, household_id=item.household_id, item=item, recipe=recipe, accept_partial=True)

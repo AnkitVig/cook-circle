@@ -234,3 +234,23 @@ async def test_private_draft_recipes_cannot_go_in_the_shared_plan(new_user, owne
     )
     response = await plan_item(user, str(recipe))
     assert response.status_code == 422 and response.json()["code"] == "recipe_not_shared"
+
+
+async def test_undoing_a_planned_cook_reopens_the_meal_and_reserves_again(new_user, owner_sql) -> None:
+    cat = await make_catalog(owner_sql)
+    user: User = await new_user()
+    lot = (await add(user, {"ingredient_id": cat.spinach, "quantity": "500"}))["items"][0]["lot"]
+    item = (await plan_item(user, cat.recipe_id)).json()
+    cooked = await user.post(
+        "/v1/cook-events",
+        json={"recipe_id": cat.recipe_id, "servings": "2", "meal_plan_item_id": item["id"]},
+    )
+    await drain()
+    undo = await user.post(f"/v1/cook-events/{cooked.json()['cook_event_id']}/undo")
+    assert undo.status_code == 200, undo.text
+    await drain()
+    plan = (await user.get(f"/v1/meal-plans/{WEEK}")).json()
+    reopened = plan["items"][0]
+    assert reopened["status"] == "planned" and reopened["cook_event_id"] is None
+    assert dec((await lot_of(user, lot["id"]))["quantity"]) == Decimal(500)  # undo restored the stock
+    assert dec((await availability(user))[lot["id"]]["reserved"]) == 200  # and the meal holds it again
