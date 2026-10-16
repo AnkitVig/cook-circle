@@ -650,8 +650,16 @@ export type CoverageOut = {
     check_amount: Array<CookcircleApiRecommendationsRoutesIngredientRef>;
     /**
      * Have
+     *
+     * In the kitchen in a known, sufficient amount
      */
     have: number;
+    /**
+     * In Kitchen
+     *
+     * Present at home, including amounts to check
+     */
+    in_kitchen: number;
     /**
      * Missing
      */
@@ -708,6 +716,36 @@ export type DeviceTokenIn = {
      * Token
      */
     token: string;
+};
+
+/**
+ * EntitlementOut
+ */
+export type EntitlementOut = {
+    /**
+     * Premium
+     */
+    premium: boolean;
+    /**
+     * Product Id
+     */
+    product_id: string | null;
+    /**
+     * Purchased By Me
+     */
+    purchased_by_me: boolean;
+    /**
+     * Purchaser In Household
+     */
+    purchaser_in_household: boolean;
+    /**
+     * Status
+     */
+    status: string | null;
+    /**
+     * Until
+     */
+    until: string | null;
 };
 
 /**
@@ -1622,6 +1660,48 @@ export type MeOut = {
 };
 
 /**
+ * MediaOut
+ */
+export type MediaOut = {
+    /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Height
+     */
+    height: number | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Purpose
+     */
+    purpose: string;
+    /**
+     * Scan State
+     */
+    scan_state: string;
+    /**
+     * Variants
+     */
+    variants: Array<VariantOut>;
+    /**
+     * Visibility
+     */
+    visibility: string;
+    /**
+     * Width
+     */
+    width: number | null;
+};
+
+/**
  * MemberOut
  */
 export type MemberOut = {
@@ -2496,6 +2576,32 @@ export type SavedOut = {
 };
 
 /**
+ * StaffMemberOut
+ */
+export type StaffMemberOut = {
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Granted At
+     */
+    granted_at: string;
+    /**
+     * Granted By
+     */
+    granted_by: string | null;
+    /**
+     * Role
+     */
+    role: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
  * StaffRoleIn
  */
 export type StaffRoleIn = {
@@ -2650,6 +2756,91 @@ export type UndoOut = {
 };
 
 /**
+ * UploadAccepted
+ */
+export type UploadAccepted = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Scan State
+     */
+    scan_state: string;
+};
+
+/**
+ * UploadCreated
+ */
+export type UploadCreated = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Max Bytes
+     */
+    max_bytes: number;
+    /**
+     * Scan State
+     */
+    scan_state: string;
+    upload: UploadTarget;
+};
+
+/**
+ * UploadRequest
+ */
+export type UploadRequest = {
+    /**
+     * Byte Size
+     */
+    byte_size: number;
+    /**
+     * Content Type
+     */
+    content_type: string;
+    /**
+     * Purpose
+     */
+    purpose: 'avatar' | 'post' | 'recipe' | 'receipt' | 'chat';
+};
+
+/**
+ * UploadTarget
+ *
+ * Where to send the bytes (D-130).
+ *
+ * Locally this is the API's own `PUT /v1/media/uploads/{id}` and needs the caller's bearer
+ * token (`auth: "bearer"`). A signed-URL provider can return its URL here with `auth: "none"`
+ * without changing the client contract.
+ */
+export type UploadTarget = {
+    /**
+     * Auth
+     */
+    auth: 'bearer' | 'none';
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Headers
+     */
+    headers: {
+        [key: string]: string;
+    };
+    /**
+     * Method
+     */
+    method?: 'PUT';
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * ValidationError
  */
 export type ValidationError = {
@@ -2675,6 +2866,28 @@ export type ValidationError = {
      * Error Type
      */
     type: string;
+};
+
+/**
+ * VariantOut
+ */
+export type VariantOut = {
+    /**
+     * Height
+     */
+    height: number;
+    /**
+     * Size
+     */
+    size: number;
+    /**
+     * Url
+     */
+    url: string;
+    /**
+     * Width
+     */
+    width: number;
 };
 
 /**
@@ -3641,6 +3854,39 @@ export type AdminWithdrawRecipeResponses = {
 
 export type AdminWithdrawRecipeResponse = AdminWithdrawRecipeResponses[keyof AdminWithdrawRecipeResponses];
 
+export type AdminListStaffRolesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/staff-roles';
+};
+
+export type AdminListStaffRolesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminListStaffRolesError = AdminListStaffRolesErrors[keyof AdminListStaffRolesErrors];
+
+export type AdminListStaffRolesResponses = {
+    /**
+     * Response Adminliststaffroles
+     *
+     * Successful Response
+     */
+    200: Array<StaffMemberOut>;
+};
+
+export type AdminListStaffRolesResponse = AdminListStaffRolesResponses[keyof AdminListStaffRolesResponses];
+
 export type AdminGrantStaffRoleData = {
     body: StaffRoleIn;
     headers?: {
@@ -3842,6 +4088,37 @@ export type AttestationVerifyResponses = {
 };
 
 export type AttestationVerifyResponse = AttestationVerifyResponses[keyof AttestationVerifyResponses];
+
+export type GetEntitlementData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/billing/entitlement';
+};
+
+export type GetEntitlementErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetEntitlementError = GetEntitlementErrors[keyof GetEntitlementErrors];
+
+export type GetEntitlementResponses = {
+    /**
+     * Successful Response
+     */
+    200: EntitlementOut;
+};
+
+export type GetEntitlementResponse = GetEntitlementResponses[keyof GetEntitlementResponses];
 
 export type GetConfigData = {
     body?: never;
@@ -5197,6 +5474,215 @@ export type UpdateTargetsResponses = {
 };
 
 export type UpdateTargetsResponse = UpdateTargetsResponses[keyof UpdateTargetsResponses];
+
+export type GetPublicMediaVariantData = {
+    body?: never;
+    path: {
+        /**
+         * Media Id
+         */
+        media_id: string;
+        /**
+         * Size
+         */
+        size: number;
+    };
+    query?: never;
+    url: '/v1/media/public/{media_id}/{size}';
+};
+
+export type GetPublicMediaVariantErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPublicMediaVariantError = GetPublicMediaVariantErrors[keyof GetPublicMediaVariantErrors];
+
+export type GetPublicMediaVariantResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type CreateMediaUploadData = {
+    body: UploadRequest;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/media/uploads';
+};
+
+export type CreateMediaUploadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMediaUploadError = CreateMediaUploadErrors[keyof CreateMediaUploadErrors];
+
+export type CreateMediaUploadResponses = {
+    /**
+     * Successful Response
+     */
+    201: UploadCreated;
+};
+
+export type CreateMediaUploadResponse = CreateMediaUploadResponses[keyof CreateMediaUploadResponses];
+
+export type PutMediaUploadData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Media Id
+         */
+        media_id: string;
+    };
+    query?: never;
+    url: '/v1/media/uploads/{media_id}';
+};
+
+export type PutMediaUploadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PutMediaUploadError = PutMediaUploadErrors[keyof PutMediaUploadErrors];
+
+export type PutMediaUploadResponses = {
+    /**
+     * Successful Response
+     */
+    202: UploadAccepted;
+};
+
+export type PutMediaUploadResponse = PutMediaUploadResponses[keyof PutMediaUploadResponses];
+
+export type DeleteMediaData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Media Id
+         */
+        media_id: string;
+    };
+    query?: never;
+    url: '/v1/media/{media_id}';
+};
+
+export type DeleteMediaErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteMediaError = DeleteMediaErrors[keyof DeleteMediaErrors];
+
+export type DeleteMediaResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMediaResponse = DeleteMediaResponses[keyof DeleteMediaResponses];
+
+export type GetMediaData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Media Id
+         */
+        media_id: string;
+    };
+    query?: never;
+    url: '/v1/media/{media_id}';
+};
+
+export type GetMediaErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMediaError = GetMediaErrors[keyof GetMediaErrors];
+
+export type GetMediaResponses = {
+    /**
+     * Successful Response
+     */
+    200: MediaOut;
+};
+
+export type GetMediaResponse = GetMediaResponses[keyof GetMediaResponses];
+
+export type GetMediaVariantData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Media Id
+         */
+        media_id: string;
+        /**
+         * Size
+         */
+        size: number;
+    };
+    query?: never;
+    url: '/v1/media/{media_id}/variants/{size}';
+};
+
+export type GetMediaVariantErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMediaVariantError = GetMediaVariantErrors[keyof GetMediaVariantErrors];
+
+export type GetMediaVariantResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type GetPantryData = {
     body?: never;

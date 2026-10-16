@@ -125,6 +125,27 @@ async def health(ctx: Support) -> HealthOut:
     )
 
 
+class StaffMemberOut(BaseModel):
+    user_id: uuid.UUID
+    display_name: str | None
+    role: str
+    granted_at: datetime
+    granted_by: uuid.UUID | None
+
+
+@router.get("/staff-roles", operation_id="adminListStaffRoles")
+async def list_roles(ctx: Admin) -> list[StaffMemberOut]:
+    rows = (
+        await ctx.session.execute(
+            text(
+                "select s.user_id, p.display_name, s.role, s.granted_at, s.granted_by from app.staff_roles s"
+                " left join app.profiles p on p.id = s.user_id order by s.role, s.granted_at"
+            )
+        )
+    ).all()
+    return [StaffMemberOut.model_validate(dict(r._mapping)) for r in rows]
+
+
 @router.post("/staff-roles", operation_id="adminGrantStaffRole", status_code=204)
 async def grant_role(ctx: Admin, body: StaffRoleIn) -> Response:
     await ctx.session.execute(

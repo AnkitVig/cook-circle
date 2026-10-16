@@ -211,3 +211,12 @@ async def test_account_deletion_removes_own_media_but_keeps_blocked_evidence(new
         "select scan_state from app.media_assets where owner_user_id = :u", {"u": str(user.id)}
     )
     assert [r[0] for r in left] == ["blocked"]
+
+
+async def test_admin_lists_staff_role_holders(new_user, owner_sql) -> None:
+    admin: User = await new_user(aal="aal2")
+    await owner_sql("insert into app.staff_roles (user_id, role) values (:u, 'admin')", {"u": str(admin.id)})
+    roles = (await admin.get("/v1/admin/staff-roles")).json()
+    assert {"user_id": str(admin.id), "role": "admin"}.items() <= next(
+        r for r in roles if r["user_id"] == str(admin.id)
+    ).items()

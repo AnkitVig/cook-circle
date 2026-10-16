@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, GetConfigData, GetConfigResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses } from './types.gen';
+import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, GetConfigData, GetConfigResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -221,6 +221,11 @@ export const adminWithdrawRecipe = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * List Roles
+ */
+export const adminListStaffRoles = <ThrowOnError extends boolean = false>(options?: Options<AdminListStaffRolesData, ThrowOnError>): RequestResult<AdminListStaffRolesResponses, AdminListStaffRolesErrors, ThrowOnError> => (options?.client ?? client).get<AdminListStaffRolesResponses, AdminListStaffRolesErrors, ThrowOnError>({ url: '/v1/admin/staff-roles', ...options });
+
+/**
  * Grant Role
  */
 export const adminGrantStaffRole = <ThrowOnError extends boolean = false>(options: Options<AdminGrantStaffRoleData, ThrowOnError>): RequestResult<AdminGrantStaffRoleResponses, AdminGrantStaffRoleErrors, ThrowOnError> => (options.client ?? client).post<AdminGrantStaffRoleResponses, AdminGrantStaffRoleErrors, ThrowOnError>({
@@ -270,6 +275,13 @@ export const attestationVerify = <ThrowOnError extends boolean = false>(options:
         ...options.headers
     }
 });
+
+/**
+ * Get Entitlement
+ *
+ * The caller's household entitlement; every active member sees the same answer.
+ */
+export const getEntitlement = <ThrowOnError extends boolean = false>(options?: Options<GetEntitlementData, ThrowOnError>): RequestResult<GetEntitlementResponses, GetEntitlementErrors, ThrowOnError> => (options?.client ?? client).get<GetEntitlementResponses, GetEntitlementErrors, ThrowOnError>({ url: '/v1/billing/entitlement', ...options });
 
 /**
  * Config
@@ -607,6 +619,49 @@ export const updateTargets = <ThrowOnError extends boolean = false>(options: Opt
         ...options.headers
     }
 });
+
+/**
+ * Get Public Variant
+ *
+ * Public variant bytes for local setups without a CDN. Only published, public assets.
+ */
+export const getPublicMediaVariant = <ThrowOnError extends boolean = false>(options: Options<GetPublicMediaVariantData, ThrowOnError>): RequestResult<GetPublicMediaVariantResponses, GetPublicMediaVariantErrors, ThrowOnError> => (options.client ?? client).get<GetPublicMediaVariantResponses, GetPublicMediaVariantErrors, ThrowOnError>({ url: '/v1/media/public/{media_id}/{size}', ...options });
+
+/**
+ * Create Upload
+ */
+export const createMediaUpload = <ThrowOnError extends boolean = false>(options: Options<CreateMediaUploadData, ThrowOnError>): RequestResult<CreateMediaUploadResponses, CreateMediaUploadErrors, ThrowOnError> => (options.client ?? client).post<CreateMediaUploadResponses, CreateMediaUploadErrors, ThrowOnError>({
+    url: '/v1/media/uploads',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Put Upload
+ *
+ * Local upload target: the owner sends the raw bytes; the type is sniffed, not trusted.
+ */
+export const putMediaUpload = <ThrowOnError extends boolean = false>(options: Options<PutMediaUploadData, ThrowOnError>): RequestResult<PutMediaUploadResponses, PutMediaUploadErrors, ThrowOnError> => (options.client ?? client).put<PutMediaUploadResponses, PutMediaUploadErrors, ThrowOnError>({ url: '/v1/media/uploads/{media_id}', ...options });
+
+/**
+ * Delete Media
+ */
+export const deleteMedia = <ThrowOnError extends boolean = false>(options: Options<DeleteMediaData, ThrowOnError>): RequestResult<DeleteMediaResponses, DeleteMediaErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMediaResponses, DeleteMediaErrors, ThrowOnError>({ url: '/v1/media/{media_id}', ...options });
+
+/**
+ * Get Media
+ */
+export const getMedia = <ThrowOnError extends boolean = false>(options: Options<GetMediaData, ThrowOnError>): RequestResult<GetMediaResponses, GetMediaErrors, ThrowOnError> => (options.client ?? client).get<GetMediaResponses, GetMediaErrors, ThrowOnError>({ url: '/v1/media/{media_id}', ...options });
+
+/**
+ * Get Variant
+ *
+ * Private variant bytes for the owner or staff, after the RLS row check.
+ */
+export const getMediaVariant = <ThrowOnError extends boolean = false>(options: Options<GetMediaVariantData, ThrowOnError>): RequestResult<GetMediaVariantResponses, GetMediaVariantErrors, ThrowOnError> => (options.client ?? client).get<GetMediaVariantResponses, GetMediaVariantErrors, ThrowOnError>({ url: '/v1/media/{media_id}/variants/{size}', ...options });
 
 /**
  * Get Pantry
