@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { useAccountUserId } from '@/data/hooks';
 import { AcceptInvite } from '@/features/accept-invite';
 import { accountsAvailable } from '@/lib/env';
+import { savePendingInvite } from '@/lib/pending-invite';
 import { useSessionStore } from '@/store/session-store';
 import { Button, Screen, Txt } from '@/ui/primitives';
 import { space } from '@/ui/theme';
@@ -37,7 +38,9 @@ export default function InviteLinkScreen() {
           {accountsAvailable ? (
             <Button
               label={t('household.signInAction')}
-              onPress={() => {
+              onPress={async () => {
+                // Keep the link through sign-in; it is offered again once signed in (D-159).
+                if (token) await savePendingInvite(token).catch(() => {});
                 setMode('undecided');
                 router.replace('/welcome');
               }}

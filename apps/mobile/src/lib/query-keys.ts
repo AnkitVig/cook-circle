@@ -29,6 +29,8 @@ export const qk = {
   ingredients: (q: string, cuisine: string | null, category: string | null) =>
     ['catalog', 'ingredients', q, cuisine, category] as const,
   foods: (q: string) => ['catalog', 'foods', q] as const,
+  /** Catalog queries that can reveal what someone ate (food search/amounts): purged on sign-out. */
+  personalCatalog: () => [['catalog', 'foods'] as const, ['catalog', 'food'] as const],
   food: (id: string, amount: string, unit: string) =>
     ['catalog', 'food', id, amount, unit] as const,
 };

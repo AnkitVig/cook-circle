@@ -1,11 +1,14 @@
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
 import { signOutEverywhere } from '@/data/providers';
 import { useGate } from '@/features/gate';
 import { isApiError } from '@/lib/api-error';
+import { takePendingInvite } from '@/lib/pending-invite';
+import { useSessionStore } from '@/store/session-store';
 import { Button, Screen } from '@/ui/primitives';
 import { ErrorState } from '@/ui/kit';
 import { space, useTheme } from '@/ui/theme';
@@ -14,6 +17,18 @@ export default function TabsLayout() {
   const gate = useGate();
   const theme = useTheme();
   const { t } = useTranslation();
+  const mode = useSessionStore((s) => s.mode);
+  const ready = gate.kind === 'ready';
+
+  // An invite opened while signed out resumes once sign-in and onboarding are done.
+  useEffect(() => {
+    if (!ready || mode !== 'account') return;
+    void takePendingInvite()
+      .then((token) => {
+        if (token) router.push({ pathname: '/invite/[token]', params: { token } });
+      })
+      .catch(() => {});
+  }, [ready, mode]);
 
   if (gate.kind === 'redirect') return <Redirect href={gate.href} />;
   if (gate.kind === 'loading') {

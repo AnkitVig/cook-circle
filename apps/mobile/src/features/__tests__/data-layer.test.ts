@@ -5,7 +5,7 @@ import { getIngredient } from '@/domain/catalog';
 import type { PantryItem } from '@/domain/types';
 import i18n from '@/i18n';
 import { ApiError, isApiError, shouldRetry, unwrap } from '@/lib/api-error';
-import { idempotencyHeaders, idempotencyKeyFor } from '@/lib/idempotency';
+import { ActionKey, idempotencyHeaders, idempotencyKeyFor, signatureOf } from '@/lib/idempotency';
 import {
   briefParts,
   DASH,
@@ -140,10 +140,8 @@ describe('row and reason formatting (D-055)', () => {
     ).toBeNull();
     expect(reasonText({ key: 'reason.unknown', params: {} }, t, exists)).toBeNull();
   });
-  it('uses the server in_kitchen count when present, never recounting', () => {
-    const base = { have: 4, total: 8, missing: [], check_amount: [{ name: 'Rice' }] };
-    expect(coverageCounts({ ...base, in_kitchen: 6 })).toEqual({ atHome: 6, total: 8 });
-    expect(coverageCounts(base)).toEqual({ atHome: 4, total: 8 });
+  it('uses the server in_kitchen count, never recounting', () => {
+    expect(coverageCounts({ in_kitchen: 6, total: 8 })).toEqual({ atHome: 6, total: 8 });
   });
   it('shortens lists', () => {
     expect(shortList(['Paneer', 'Spinach'])).toBe('paneer, spinach');
@@ -230,6 +228,44 @@ describe('idempotent mutation helper (constitution V)', () => {
     const make = () => `k${++n}`;
     expect(idempotencyKeyFor({ a: 1 }, make)).toBe('k1');
     expect(idempotencyKeyFor({ a: 1 }, make)).toBe('k2');
+  });
+});
+
+describe('screen-held action keys (B1, D-158)', () => {
+  const counter = () => {
+    let n = 0;
+    return () => `k${++n}`;
+  };
+  it('reuses the key when a failed attempt is retried with the same inputs', () => {
+    const action = new ActionKey(counter());
+    const body = { recipe_id: 'r', servings: 2, used: { a: '100' }, accept_shortfall: false };
+    const first = action.for(signatureOf(body));
+    // e.g. a timeout or 5xx after the server committed: the person taps again
+    expect(action.for(signatureOf({ ...body }))).toBe(first);
+  });
+  it('treats key order as the same inputs', () => {
+    expect(signatureOf({ a: 1, b: { c: 2, d: 3 } })).toBe(signatureOf({ b: { d: 3, c: 2 }, a: 1 }));
+  });
+  it('gives changed inputs (amounts, accept_shortfall, portions) a new key', () => {
+    const action = new ActionKey(counter());
+    const k1 = action.for(signatureOf({ used: { a: '100' }, accept_shortfall: false }));
+    const k2 = action.for(signatureOf({ used: { a: '120' }, accept_shortfall: false }));
+    const k3 = action.for(signatureOf({ used: { a: '120' }, accept_shortfall: true }));
+    expect(new Set([k1, k2, k3]).size).toBe(3);
+  });
+  it('starts a new action after success', () => {
+    const action = new ActionKey(counter());
+    const sig = signatureOf({ portions: '1' });
+    const k1 = action.for(sig);
+    action.succeeded();
+    expect(action.for(sig)).not.toBe(k1);
+  });
+  it('an explicit key in the variables wins over the per-object fallback', () => {
+    const make = counter();
+    expect(idempotencyHeaders({ id: 'c1', key: 'screen-key' }, make)).toEqual({
+      'Idempotency-Key': 'screen-key',
+    });
+    expect(idempotencyKeyFor({ body: {}, key: 'screen-key' }, make)).toBe('screen-key');
   });
 });
 

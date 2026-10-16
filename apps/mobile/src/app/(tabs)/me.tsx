@@ -7,7 +7,9 @@ import type { Preferences, Targets } from '@/domain/types';
 import { useCookEvents, useMe, useUndoCook } from '@/data/hooks';
 import { signOutEverywhere } from '@/data/providers';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
+import { isApiError } from '@/lib/api-error';
 import { accountsAvailable } from '@/lib/env';
+import { useActionKey } from '@/lib/use-action-key';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { Banner, LinkRow } from '@/ui/kit';
@@ -76,6 +78,7 @@ function AccountMe() {
   const me = useMe();
   const cooks = useCookEvents(20);
   const undo = useUndoCook();
+  const undoKey = useActionKey();
   const profile = me.data?.profile;
   const deletion = me.data?.pending_deletion_at;
 
@@ -185,15 +188,22 @@ function AccountMe() {
                         text: t('common.undo'),
                         onPress: async () => {
                           try {
-                            const out = await undo.mutateAsync({ id: c.id });
+                            const out = await undo.mutateAsync({
+                              id: c.id,
+                              key: undoKey.for(c.id),
+                            });
+                            undoKey.succeeded();
                             if (out.dependent_intake_entries > 0) {
                               Alert.alert(
                                 t('common.undo'),
                                 t('cook.dependentIntake', { count: out.dependent_intake_entries }),
                               );
                             }
-                          } catch {
-                            Alert.alert(t('errors.title'), t('errors.saveFailed'));
+                          } catch (e) {
+                            // Already undone: the wanted outcome; history refetches (onSettled).
+                            if (!isApiError(e, 'already_undone')) {
+                              Alert.alert(t('errors.title'), t('errors.saveFailed'));
+                            }
                           }
                         },
                       },

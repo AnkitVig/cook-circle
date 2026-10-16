@@ -1,3 +1,5 @@
+import type { CoverageOut } from 'api-client';
+
 /**
  * Localizes recommendation rows and reasons (D-055). The API sends i18n keys plus params
  * (`title_key: "rows.cuisineFavourite", params: { cuisine: "indian", cuisine_key: "cuisine.indian" }`).
@@ -38,20 +40,15 @@ export function reasonText(
   return t(reason.key, localizeParams(reason.params, t));
 }
 
-type Coverage = {
-  have: number;
-  total: number;
-  in_kitchen?: number;
-  missing: { name: string }[];
-  check_amount: { name: string }[];
-};
-
 /**
- * "6 of 8 at home". `in_kitchen` (present at home, including "check amount" items) is the
- * server's count; older servers only send `have`. The app never recounts (D-150).
+ * "6 of 8 at home": `in_kitchen` (present at home, including "check amount" items) and
+ * `total` come straight from the server. The app never recounts (D-150).
  */
-export function coverageCounts(c: Coverage): { atHome: number; total: number } {
-  return { atHome: c.in_kitchen ?? c.have, total: c.total };
+export function coverageCounts(c: Pick<CoverageOut, 'in_kitchen' | 'total'>): {
+  atHome: number;
+  total: number;
+} {
+  return { atHome: c.in_kitchen, total: c.total };
 }
 
 /** "paneer, spinach +2" style short list of names. */

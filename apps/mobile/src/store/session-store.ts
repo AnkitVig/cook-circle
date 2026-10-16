@@ -4,19 +4,20 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 /**
  * Which experience the person chose (D-093): a guest keeps everything on the device;
- * an account syncs to the household API. The auth session itself lives in SecureStore;
- * nothing personal is stored here, only UI flow flags.
+ * an account syncs to the household API. The auth session itself lives in SecureStore.
+ * Only UI flow flags live here; no raw account ids (D-159).
  */
 export type Mode = 'undecided' | 'guest' | 'account';
 
 type SessionState = {
   mode: Mode;
   guestImportOffered: boolean;
-  /** Account ids (opaque) that have seen the consent screen on this device. */
-  consentReviewedFor: string[];
+  /** Hashed account tag that has seen the consent screen; cleared on sign-out. */
+  consentReviewedTag: string | null;
   setMode: (mode: Mode) => void;
   markImportOffered: () => void;
-  markConsentReviewed: (userId: string) => void;
+  markConsentReviewed: (userTag: string) => void;
+  clearAccountFlags: () => void;
 };
 
 export const useSessionStore = create<SessionState>()(
@@ -24,18 +25,29 @@ export const useSessionStore = create<SessionState>()(
     (set) => ({
       mode: 'undecided',
       guestImportOffered: false,
-      consentReviewedFor: [],
+      consentReviewedTag: null,
       setMode: (mode) => set({ mode }),
       markImportOffered: () => set({ guestImportOffered: true }),
-      markConsentReviewed: (userId) =>
-        set((s) => ({
-          consentReviewedFor: s.consentReviewedFor.includes(userId)
-            ? s.consentReviewedFor
-            : [...s.consentReviewedFor, userId],
-        })),
+      markConsentReviewed: (userTag) => set({ consentReviewedTag: userTag }),
+      clearAccountFlags: () => set({ consentReviewedTag: null }),
     }),
     {
       name: 'cookcircle-session-mode',
+      version: 1,
+      // v0 stored raw account ids in `consentReviewedFor`; drop them.
+      migrate: (persisted) => {
+        const { mode, guestImportOffered } = (persisted ?? {}) as Partial<SessionState>;
+        return {
+          mode: mode ?? 'undecided',
+          guestImportOffered: guestImportOffered ?? false,
+          consentReviewedTag: null,
+        } as SessionState;
+      },
+      partialize: (s) => ({
+        mode: s.mode,
+        guestImportOffered: s.guestImportOffered,
+        consentReviewedTag: s.consentReviewedTag,
+      }),
       storage: createJSONStorage(() => ({
         getItem: (key) => Storage.getItemSync(key),
         setItem: (key, value) => Storage.setItemSync(key, value),
@@ -46,3 +58,18 @@ export const useSessionStore = create<SessionState>()(
     },
   ),
 );
+
+/**
+ * Email address between the email and code screens. Memory only: never in route params
+ * (which can end up in navigation state and logs) and never on disk.
+ */
+let pendingEmail: string | null = null;
+export const emailHandoff = {
+  set: (email: string) => {
+    pendingEmail = email;
+  },
+  get: () => pendingEmail,
+  clear: () => {
+    pendingEmail = null;
+  },
+};

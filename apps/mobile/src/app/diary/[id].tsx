@@ -7,7 +7,7 @@ import { Alert, View } from 'react-native';
 import { useDeleteIntake, useIntakeDay, useUpdateIntake } from '@/data/hooks';
 import { isInvalidOptional, localDate, optionalNumber } from '@/features/diary-format';
 import { isApiError } from '@/lib/api-error';
-import { CORE_NUTRIENTS, parseNutrient, snapshotNutrient } from '@/lib/nutrition-format';
+import { CORE_NUTRIENTS, DASH, parseNutrient, snapshotNutrient } from '@/lib/nutrition-format';
 import { Banner, SkeletonList, TextField } from '@/ui/kit';
 import {
   Button,
@@ -72,6 +72,8 @@ function EntryForm({ entry }: { entry: IntakeOut }) {
     Object.fromEntries(CORE_NUTRIENTS.map((c) => [c, rawValue(entry.nutrition, c)])),
   );
   const manual = entry.kind === 'manual';
+  const kcal = snapshotNutrient(entry.nutrition, 'energy_kcal');
+  const kcalText = kcal === DASH ? DASH : `${kcal}\u00a0kcal`;
   const invalid = manual && Object.values(values).some(isInvalidOptional);
 
   const save = async () => {
@@ -124,7 +126,7 @@ function EntryForm({ entry }: { entry: IntakeOut }) {
       <Card style={{ gap: 2 }}>
         <Txt variant="heading">{entry.label}</Txt>
         <Txt variant="caption" tone="muted">
-          {`${snapshotNutrient(entry.nutrition, 'energy_kcal')} kcal · ${t(`diary.kind_${entry.kind}`)}`}
+          {`${kcalText} · ${t(`diary.kind_${entry.kind}`)}`}
         </Txt>
       </Card>
 

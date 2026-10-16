@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import { useAddPantryItems, useUpdateProfile } from '@/data/hooks';
 import { useIsAccount, useKitchenItems, useProfileSource } from '@/features/adapters';
 import { useAppStore } from '@/store/app-store';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { IngredientPicker } from '@/ui/ingredient-picker';
 import { Banner } from '@/ui/kit';
 import { OnboardingFrame } from '@/ui/onboarding-frame';
@@ -20,6 +22,7 @@ export default function PantryStep() {
   const addIngredients = useAppStore((s) => s.addIngredients);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
   const addItems = useAddPantryItems();
+  const addKey = useActionKey();
   const patchProfile = useUpdateProfile();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
@@ -40,9 +43,9 @@ export default function PantryStep() {
       try {
         if (selected.size > 0) {
           // No quantity: the amount stays unknown (FR-03, D-016).
-          await addItems.mutateAsync({
-            items: [...selected].map((id) => ({ ingredient_id: id })),
-          });
+          const items = [...selected].map((id) => ({ ingredient_id: id }));
+          await addItems.mutateAsync({ items, key: addKey.for(signatureOf(items)) });
+          addKey.succeeded();
         }
         await patchProfile.mutateAsync({ onboarded: true });
       } catch {

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, useColorScheme, View } from 'react-native';
 
-import { updateProfile } from 'api-client';
+import { getMe, updateProfile } from 'api-client';
 
 import { unwrap } from '@/lib/api-error';
 import { appleAvailable, googleConfigured, signInWithApple, signInWithGoogle } from '@/lib/auth';
@@ -36,9 +36,17 @@ export default function WelcomeScreen() {
     try {
       const result = kind === 'apple' ? await signInWithApple() : await signInWithGoogle();
       if (result.ok) {
-        // Apple shares the name only on the first sign-in; keep it as the display name.
-        if (result.fullName) {
-          void unwrap(updateProfile({ body: { display_name: result.fullName } })).catch(() => {});
+        // Apple shares the name only on the first sign-in. Fill it in only when the profile
+        // has none, so a name the person chose is never overwritten.
+        const fullName = result.fullName;
+        if (fullName) {
+          void unwrap(getMe())
+            .then((me) =>
+              me.profile.display_name
+                ? undefined
+                : unwrap(updateProfile({ body: { display_name: fullName } })),
+            )
+            .catch(() => {});
         }
         setMode('account');
         router.replace('/');

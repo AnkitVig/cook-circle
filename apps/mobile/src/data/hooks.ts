@@ -72,13 +72,16 @@ import { useEffect, useRef } from 'react';
 
 import { newKey } from '@/lib/api';
 import { unwrap } from '@/lib/api-error';
-import { idempotencyHeaders } from '@/lib/idempotency';
+import { ActionKey, idempotencyHeaders } from '@/lib/idempotency';
 import { qk, type Scope } from '@/lib/query-keys';
 import { useSessionStore } from '@/store/session-store';
 
 import { useAuth } from './providers';
 
-/** Stable-per-attempt Idempotency-Key header for a mutation's variables object. */
+/**
+ * Idempotency-Key header: the explicit screen-held `key` in the variables when present
+ * (shared stock and intake, D-158), otherwise stable per variables object.
+ */
 const idem = (vars: object) => idempotencyHeaders(vars, newKey);
 
 export const POLL_MS = 15_000;
@@ -281,11 +284,11 @@ function usePantryMutation<V extends object, R>(fn: (vars: V) => Promise<R>) {
 }
 
 export const useAddPantryItems = () =>
-  usePantryMutation((v: { items: AddItem[] }) =>
+  usePantryMutation((v: { items: AddItem[]; key?: string }) =>
     unwrap(addPantryItems({ body: { items: v.items }, headers: idem(v) })),
   );
 export const useUpdateLot = () =>
-  usePantryMutation((v: { id: string; patch: LotPatch }) =>
+  usePantryMutation((v: { id: string; patch: LotPatch; key?: string }) =>
     unwrap(updatePantryLot({ path: { lot_id: v.id }, body: v.patch, headers: idem(v) })),
   );
 export const useDeleteLot = () =>
@@ -303,11 +306,13 @@ export const useDeleteLot = () =>
 export function useSetLotInCache() {
   const scope = useScope();
   const qc = useQueryClient();
-  return (lot: PantryOut['lots'][number]) =>
-    scope &&
+  return (lot: PantryOut['lots'][number]) => {
+    // After sign-out the cache is purged; never write into a key that no longer exists.
+    if (!scope || qc.getQueryData(qk.pantry(scope)) === undefined) return;
     qc.setQueryData<PantryOut>(qk.pantry(scope), (old) =>
       old ? { ...old, lots: old.lots.map((l) => (l.id === lot.id ? lot : l)) } : old,
     );
+  };
 }
 
 // ---- Catalog ----------------------------------------------------------------------------------
@@ -389,11 +394,22 @@ export function useFoodAmount(id: string | null, amount: string, unit: string) {
 
 // ---- Recommendations -------------------------------------------------------------------------------
 
+/** One key per recommendation request, kept across its retries, dropped after success. */
+const recommendationKeys = new ActionKey(newKey);
+
 export function useRecommendations(params: RecommendationRequest) {
   const scope = useScope();
   return useQuery({
     queryKey: qk.recommendations(scope ?? { userId: 'none' }, params as Record<string, unknown>),
-    queryFn: () => unwrap(getRecommendations({ body: params, headers: idem({}) })),
+    queryFn: async () => {
+      const signature = JSON.stringify([scope, params]);
+      const key = recommendationKeys.for(signature);
+      const out = await unwrap(
+        getRecommendations({ body: params, headers: { 'Idempotency-Key': key } }),
+      );
+      recommendationKeys.succeeded();
+      return out;
+    },
     enabled: !!scope,
     staleTime: 10 * 60_000,
     // A 429 (rate limited) keeps the last results on screen (placeholder + no retry on 4xx).
@@ -457,7 +473,9 @@ function useCookMutation<V extends object, R>(fn: (vars: V) => Promise<R>) {
   const staleRecs = useStaleRecommendations();
   return useMutation({
     mutationFn: fn,
-    onSuccess: async () => {
+    // Settled, not success: a 409 (insufficient_stock, already_undone) also means our view
+    // of the shared kitchen is out of date (§15).
+    onSettled: async () => {
       if (!scope) return;
       await staleRecs(scope);
       await invalidate(
@@ -471,9 +489,11 @@ function useCookMutation<V extends object, R>(fn: (vars: V) => Promise<R>) {
 }
 
 export const useConfirmCook = () =>
-  useCookMutation((v: CookConfirm) => unwrap(confirmCook({ body: v, headers: idem(v) })));
+  useCookMutation((v: { body: CookConfirm; key: string }) =>
+    unwrap(confirmCook({ body: v.body, headers: idem(v) })),
+  );
 export const useUndoCook = () =>
-  useCookMutation((v: { id: string }) =>
+  useCookMutation((v: { id: string; key: string }) =>
     unwrap(undoCook({ path: { cook_event_id: v.id }, headers: idem(v) })),
   );
 
@@ -500,16 +520,17 @@ function useIntakeMutation<V extends object, R>(fn: (vars: V) => Promise<R>) {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => scope && invalidate(qk.intakeAll(scope.userId), qk.cookEvents(scope)),
+    // Settled: a 409 (portion_exceeds_batch, cook_undone) means batch portions changed.
+    onSettled: () => scope && invalidate(qk.intakeAll(scope.userId), qk.cookEvents(scope)),
   });
 }
 
 export const useLogIntake = () =>
-  useIntakeMutation((v: CookPortionIn | ManualIn | CatalogFoodIn) =>
-    unwrap(logIntake({ body: v, headers: idem(v) })),
+  useIntakeMutation((v: { body: CookPortionIn | ManualIn | CatalogFoodIn; key: string }) =>
+    unwrap(logIntake({ body: v.body, headers: idem(v) })),
   );
 export const useUpdateIntake = () =>
-  useIntakeMutation((v: { id: string; patch: IntakePatch }) =>
+  useIntakeMutation((v: { id: string; patch: IntakePatch; key?: string }) =>
     unwrap(updateIntake({ path: { entry_id: v.id }, body: v.patch, headers: idem(v) })),
   );
 export const useDeleteIntake = () =>
@@ -559,7 +580,11 @@ export function useUpdateNotificationPrefs() {
   return useMutation({
     mutationFn: (v: { prefs: NotificationPref[] }) =>
       unwrap(updateNotificationPreferences({ body: v.prefs, headers: idem(v) })),
-    onSuccess: (data) => userId && qc.setQueryData(qk.notificationPrefs(userId), data),
+    onSuccess: (data) => {
+      if (userId && qc.getQueryData(qk.notificationPrefs(userId)) !== undefined) {
+        qc.setQueryData(qk.notificationPrefs(userId), data);
+      }
+    },
   });
 }
 

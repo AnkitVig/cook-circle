@@ -1,10 +1,10 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { sendEmailCode, verifyEmailCode } from '@/lib/auth';
-import { useSessionStore } from '@/store/session-store';
+import { emailHandoff, useSessionStore } from '@/store/session-store';
 import { Banner, TextField } from '@/ui/kit';
 import { Button, Screen, Txt } from '@/ui/primitives';
 import { space } from '@/ui/theme';
@@ -14,7 +14,7 @@ const RESEND_SECONDS = 60;
 /** Email sign-in, step 2: enter the 6-digit code, with a resend cooldown. */
 export default function CodeScreen() {
   const { t } = useTranslation();
-  const { email = '' } = useLocalSearchParams<{ email: string }>();
+  const [email] = useState(() => emailHandoff.get() ?? '');
   const setMode = useSessionStore((s) => s.setMode);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,6 +41,7 @@ export default function CodeScreen() {
       setError(t(`auth.error_${err}`));
       return;
     }
+    emailHandoff.clear();
     setMode('account');
     router.dismissAll();
     router.replace('/');
@@ -56,6 +57,8 @@ export default function CodeScreen() {
       setCooldown(RESEND_SECONDS);
     }
   };
+
+  if (!email) return <Redirect href="/auth/email" />;
 
   return (
     <Screen

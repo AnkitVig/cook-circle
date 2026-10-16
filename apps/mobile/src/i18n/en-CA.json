@@ -215,7 +215,7 @@
     "useSoonHint": "Use soon: a reminder based on dates, not a food-safety check.",
     "useSoonSummary_one": "{{count}} item to use soon",
     "useSoonSummary_other": "{{count}} items to use soon",
-    "staleNotice": "Someone in your household changed this item. Here's the latest; check it and save again."
+    "staleNotice": "This item changed since you opened it, by someone in your household or by an earlier save. Here's the latest; check it and save again."
   },
   "recipe": {
     "servingsLabel": "Servings",
@@ -282,7 +282,8 @@
     "noPortionsLeft": "No portions left in this batch to log.",
     "undoCook": "Undo this cook",
     "dependentIntake_one": "{{count}} diary entry still mentions this cook. Diaries aren't changed; each person can edit their own.",
-    "dependentIntake_other": "{{count}} diary entries still mention this cook. Diaries aren't changed; each person can edit their own."
+    "dependentIntake_other": "{{count}} diary entries still mention this cook. Diaries aren't changed; each person can edit their own.",
+    "shortUnknown": "Some items are short, but we couldn't load the latest amounts. Check your connection and try again."
   },
   "me": {
     "title": "You",
@@ -297,9 +298,9 @@
     "historyEmpty": "Meals you cook will show here.",
     "undone": "Undone",
     "privacyNote": "Everything you enter stays on this device for now.",
-    "reset": "Reset all data",
-    "resetConfirm": "This deletes your preferences, targets, kitchen and cooking history from this device.",
-    "resetAction": "Delete everything",
+    "reset": "Clear data on this device",
+    "resetConfirm": "This deletes your preferences, targets, kitchen and cooking history from this device. It can't be undone.",
+    "resetAction": "Clear device data",
     "allergies": "Allergies: {{list}}",
     "accountPrivacyNote": "Your diary and targets are private. Your household shares the kitchen.",
     "kitchenSection": "Kitchen",
@@ -486,7 +487,8 @@
     "entryGone": "This entry isn't available.",
     "deleteConfirm": "Delete this entry?",
     "deleteBody": "It's removed from your diary. Portions from a cook go back to the batch.",
-    "catalogEditHint": "To change the amount, delete this entry and add it again."
+    "catalogEditHint": "To change the amount, delete this entry and add it again.",
+    "foodPreviewFailed": "We couldn't work out nutrition for this amount. Try another amount or unit."
   },
   "household": {
     "title": "Household",
