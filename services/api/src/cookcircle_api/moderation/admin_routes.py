@@ -11,7 +11,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import text
 
 from cookcircle_api.auth.deps import Ctx, require_staff
@@ -25,6 +25,7 @@ router = APIRouter(prefix="/v1/admin/moderation", tags=["admin"])
 TrustSafety = Annotated[Ctx, Depends(require_staff("trust_safety"))]
 IdempotencyKey = Annotated[str | None, Header(description="Required; retries with the same key replay")]
 Action = Literal["hide", "restore", "remove", "warn", "suspend_posting", "dismiss"]
+TargetType = Literal["post", "comment", "profile", "recipe", "message"]
 
 
 class CaseOut(BaseModel):
@@ -42,6 +43,9 @@ class CaseOut(BaseModel):
     overdue: bool
     first_response_at: datetime | None
     closed_at: datetime | None
+    restricted: bool = Field(
+        description="Child-safety (CSAM) case: evidence is withheld from every staff view (D-220)"
+    )
 
 
 class ReportBrief(BaseModel):
@@ -59,11 +63,20 @@ class ActionBrief(BaseModel):
 
 
 class CaseDetail(CaseOut):
-    evidence: dict[str, Any]
+    evidence: dict[str, Any] = Field(description="Snapshot taken when the case opened; empty when restricted")
     reports: list[ReportBrief]
     actions: list[ActionBrief]
     target_preview: str | None
     target_hidden: bool
+
+
+class CaseAuditEntry(BaseModel):
+    """One audit row about a case: who did what, when. Deltas (notes, terms) are not returned."""
+
+    action: str
+    actor_id: uuid.UUID | None
+    role: str
+    created_at: datetime
 
 
 class ActionIn(BaseModel):
@@ -71,6 +84,13 @@ class ActionIn(BaseModel):
     action: Action
     note: str | None = Field(default=None, max_length=1000)
     suspend_days: int | None = Field(default=7, ge=1, le=365)
+
+    @model_validator(mode="after")
+    def _bounded_suspension(self) -> "ActionIn":
+        # A null length means a permanent suspension, reserved for the repeat-infringer rule.
+        if self.action == "suspend_posting" and self.suspend_days is None:
+            raise ValueError("suspend_days (1-365) is required to suspend posting")
+        return self
 
 
 class AppealAdminOut(BaseModel):
@@ -122,9 +142,17 @@ class VerificationIn(BaseModel):
     verified_kind: Literal["staff", "creator", "brand"] | None
 
 
+# A case is restricted when any signal on it is child safety, including a later report merged into
+# a case opened for another reason (open_moderation_case keeps the first source and reason).
+RESTRICTED_SQL = (
+    "(c.source = 'csam' or c.reason = 'csam'"
+    " or exists (select 1 from app.reports r where r.case_id = c.id and r.reason = 'csam')"
+    " or exists (select 1 from app.message_reports m where m.case_id = c.id and m.reason = 'csam'))"
+)
 CASE_COLUMNS = (
-    "id, target_type, target_id, target_owner_id, source, priority, status, reason, report_count, opened_at,"
-    " sla_due_at, first_response_at, closed_at, evidence"
+    "c.id, c.target_type, c.target_id, c.target_owner_id, c.source, c.priority, c.status, c.reason,"
+    " c.report_count, c.opened_at, c.sla_due_at, c.first_response_at, c.closed_at, c.evidence,"
+    f" {RESTRICTED_SQL} as restricted"
 )
 
 
@@ -144,6 +172,7 @@ def _case_out(r: Any) -> dict[str, Any]:
         "overdue": r.status == "open" and r.sla_due_at < utcnow(),
         "first_response_at": r.first_response_at,
         "closed_at": r.closed_at,
+        "restricted": bool(r.restricted),
     }
 
 
@@ -166,21 +195,28 @@ async def list_cases(
     ctx: TrustSafety,
     status: Literal["open", "actioned", "dismissed"] = "open",
     priority: Literal["normal", "high", "urgent"] | None = None,
+    target_type: TargetType | None = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> list[CaseOut]:
     """The queue: most urgent first, then the earliest SLA."""
     rows = (
         await ctx.session.execute(
             text(
-                f"select {CASE_COLUMNS} from app.moderation_cases where status = :s"  # noqa: S608
-                " and (cast(:p as text) is null or priority = :p)"
-                " order by array_position(array['urgent','high','normal'], priority), sla_due_at, id limit :n"
+                f"select {CASE_COLUMNS} from app.moderation_cases c where c.status = :s"  # noqa: S608
+                " and (cast(:p as text) is null or c.priority = :p)"
+                " and (cast(:t as text) is null or c.target_type = :t)"
+                " order by array_position(array['urgent','high','normal'], c.priority), c.sla_due_at, c.id"
+                " limit :n"
             ),
-            {"s": status, "p": priority, "n": limit},
+            {"s": status, "p": priority, "t": target_type, "n": limit},
         )
     ).all()
     await _audit(
-        ctx, "moderation.queue_viewed", "moderation_case", None, {"status": status, "count": len(rows)}
+        ctx,
+        "moderation.queue_viewed",
+        "moderation_case",
+        None,
+        {"status": status, "priority": priority, "target_type": target_type, "count": len(rows)},
     )
     return [CaseOut.model_validate(_case_out(r)) for r in rows]
 
@@ -189,8 +225,8 @@ async def _case(ctx: Ctx, case_id: uuid.UUID, *, lock: bool = False) -> Any:
     row = (
         await ctx.session.execute(
             text(
-                f"select {CASE_COLUMNS} from app.moderation_cases where id = :i"  # noqa: S608
-                + (" for update" if lock else "")
+                f"select {CASE_COLUMNS} from app.moderation_cases c where c.id = :i"  # noqa: S608
+                + (" for update of c" if lock else "")
             ),
             {"i": case_id},
         )
@@ -202,11 +238,17 @@ async def _case(ctx: Ctx, case_id: uuid.UUID, *, lock: bool = False) -> Any:
 
 @router.get("/cases/{case_id}", operation_id="adminGetModerationCase")
 async def get_case(ctx: TrustSafety, case_id: uuid.UUID) -> CaseDetail:
+    """Restricted (CSAM) cases never return evidence, report details or a preview, and the target
+    is not read at all: staff follow docs/runbooks/csam-response.md instead (D-220)."""
     r = await _case(ctx, case_id)
+    restricted = bool(r.restricted)
+    # Chat reports live in message_reports; both kinds are listed together.
     reports = (
         await ctx.session.execute(
             text(
-                "select id, reason, details, created_at from app.reports where case_id = :c order by created_at"
+                "select id, reason, details, created_at from app.reports where case_id = :c"
+                " union all select id, reason, details, created_at from app.message_reports where case_id = :c"
+                " order by created_at, id"
             ),
             {"c": case_id},
         )
@@ -220,7 +262,7 @@ async def get_case(ctx: TrustSafety, case_id: uuid.UUID) -> CaseDetail:
             {"c": case_id},
         )
     ).all()
-    info = await service.target_info(ctx.session, r.target_type, r.target_id)
+    info = None if restricted else await service.target_info(ctx.session, r.target_type, r.target_id)
     hidden = False
     if r.target_type in service.HOLDABLE:
         hidden = bool(
@@ -230,12 +272,15 @@ async def get_case(ctx: TrustSafety, case_id: uuid.UUID) -> CaseDetail:
                 )
             ).scalar_one()
         )
-    await _audit(ctx, "moderation.case_viewed", "moderation_case", case_id)
+    await _audit(ctx, "moderation.case_viewed", "moderation_case", case_id, {"restricted": restricted})
     return CaseDetail.model_validate(
         {
             **_case_out(r),
-            "evidence": dict(r.evidence or {}),
-            "reports": [ReportBrief.model_validate(x._mapping) for x in reports],
+            "evidence": {} if restricted else dict(r.evidence or {}),
+            "reports": [
+                ReportBrief.model_validate({**x._mapping, "details": None if restricted else x.details})
+                for x in reports
+            ],
             "actions": [ActionBrief.model_validate(x._mapping) for x in actions],
             "target_preview": (info.body or "")[:2000] if info else None,
             "target_hidden": hidden,
@@ -243,10 +288,38 @@ async def get_case(ctx: TrustSafety, case_id: uuid.UUID) -> CaseDetail:
     )
 
 
+@router.get("/cases/{case_id}/audit", operation_id="adminGetModerationCaseAudit")
+async def get_case_audit(ctx: TrustSafety, case_id: uuid.UUID) -> list[CaseAuditEntry]:
+    """Audit trail of a case (views, actions, appeal and notice decisions), newest first."""
+    await _case(ctx, case_id)
+    rows = (
+        await ctx.session.execute(
+            text(
+                "select action, actor_id, role, created_at from app.audit_events"
+                " where (resource_type = 'moderation_case' and resource_id = :c)"
+                # Only staff rows: a member-side row carrying case_id must never expose its actor.
+                " or (role in ('trust_safety', 'admin') and delta ->> 'case_id' = :c)"
+                " order by created_at desc, id limit 200"
+            ),
+            {"c": str(case_id)},
+        )
+    ).all()
+    await _audit(ctx, "moderation.case_audit_viewed", "moderation_case", case_id, {"count": len(rows)})
+    return [CaseAuditEntry.model_validate(x._mapping) for x in rows]
+
+
 async def _apply(ctx: Ctx, case_id: uuid.UUID, body: ActionIn) -> CaseOut:
     case = await _case(ctx, case_id, lock=True)
     if case.target_type == "message" and body.action == "restore":
         raise ApiError(422, "unsupported_target", "A removed message can't be restored")
+    if case.restricted and body.action in ("restore", "dismiss"):
+        # Nobody can see the evidence, so nobody may make it visible again from here (D-220).
+        raise ApiError(
+            409,
+            "restricted_case",
+            "Child-safety cases can't be restored or dismissed here",
+            "Escalate to the trust & safety lead, who follows the CSAM runbook",
+        )
     if body.action == "hide":
         await service.hide(ctx.session, case)
     elif body.action == "restore":

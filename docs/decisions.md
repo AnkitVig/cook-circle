@@ -1113,3 +1113,33 @@ Decision: the editor takes free-text ingredient lines and steps (one per line). 
 ### D-207 — Sensitive search and notification text
 Accepted · 2026-10-15 · Product · Safety · gap 13, gap 18, D-167, D-172
 Decision: community search is a POST with a 400 ms debounce, so terms never appear in URLs. When the API flags the query, the app shows "You're not alone" with tap-to-call and website actions for NEDIC before any results, and loads results only if the person chooses "Continue to results". Inbox rows are rebuilt locally from kind, the first actor's name and the actor count ("Maya and 4 others reacted to your cook") so they are localized; a test asserts the text never contains nutrition. Per-kind in-app/push preferences are editable in the inbox.
+
+---
+
+## 16. Trust & safety console (Cycle 3)
+
+### D-220 — Child-safety cases are restricted evidence everywhere in staff tooling
+Accepted · 2026-10-16 · Architect · Trust & safety · FR-13, gap 12, D-064, D-132
+Decision:
+- A moderation case is `restricted` when any signal on it is child safety: `source = 'csam'`, `reason = 'csam'`, or any report or chat report on the case with reason `csam`. A later CSAM report merged into a case opened for another reason counts too (`open_moderation_case` keeps the first source and reason).
+- For restricted cases, `GET /v1/admin/moderation/cases/{id}` does not read the target. It returns empty `evidence`, a null `target_preview` and null report `details`. Reasons, dates, decisions and the audit trail are still returned. The view audit row records `restricted: true`.
+- On a restricted case the actions endpoint refuses `restore` and `dismiss` (409 `restricted_case`), because nobody can see the evidence and so nobody may make the content visible again from the console. `hide`, `remove`, `warn` and `suspend_posting` still work.
+- `suspend_posting` now requires `suspend_days` from 1 to 365 (422 otherwise). A permanent suspension stays reserved for the repeat-infringer rule.
+- The admin console shows only that the evidence is restricted, plus the escalation path (the trust & safety lead on call and `docs/runbooks/csam-response.md`). Staff can record a decision with a note, and the note guidance says never to describe the content. No media is ever rendered, for any case.
+- The case audit trail includes rows matched by `delta.case_id` only when they were written by staff roles, so a member-side row can never expose its actor.
+Revisit when: counsel signs off the CSAM runbook and names who may access restricted evidence.
+
+### D-221 — The moderation console shows the case snapshot, never live content
+Accepted · 2026-10-16 · Architect · Trust & safety · FR-13, §13, D-168
+Decision:
+- Case pages render only `evidence`, the snapshot copied when the case opened (post or comment text, chat context, watch-list terms, near-duplicate match, claimed work). The API's live `target_preview` stays on the server and is never rendered or sent to the browser. Chat attachments appear only as "Attachment (not shown)".
+- Watch-list cases store no text snapshot, so the console shows only the matched terms. Adding a snapshot to those signals is a later API change.
+- The queue gains a `target_type` filter. Case reports now include chat reports (`message_reports`). `GET /v1/admin/moderation/cases/{id}/audit` (trust_safety or admin, aal2, audited) returns `action`, `actor_id`, `role` and `created_at` for that case's audit rows, newest first, capped at 200. It returns no deltas, so notes and terms are not exposed a second time.
+- The console requires a note (3–1000 characters) for every decision even though the API makes it optional. Each decision needs a confirmation step and sends a per-submission Idempotency-Key.
+- Navigation shows Moderation to `trust_safety` and `admin`. Pages also check the role, and the API remains the authority.
+
+### D-222 — No "escalate" action until the owner defines one
+Proposed · 2026-10-16 · Product · Trust & safety · FR-13, C2-J
+Context: the console brief asked for an escalate action. The moderation API has none (`hide`, `restore`, `remove`, `warn`, `suspend_posting`, `dismiss`), and neither the PRD nor spec 014 defines what escalation changes. Candidates are an assignee (`moderation_cases.assigned_to` exists but is unused), a priority bump, or paging.
+Decision: the console offers only the API's actions. Urgent and restricted cases show a written escalation path to the on-call trust & safety lead instead of a button.
+**Action for the accountable owner:** define escalation (who, what state change, SLA, notification) so it can be specified and built.
