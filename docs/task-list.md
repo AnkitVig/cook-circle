@@ -70,11 +70,11 @@ Goal: real accounts and households replace device-only state, with household and
 | --- | --- | --- | --- | --- | --- | --- |
 | E02-T01 | Schema migration 0001 + DB roles | `profiles`, `households`, `household_members`, `household_invites` in `app`; one-active-household partial index; `cookcircle_api` role without BYPASSRLS; RLS policies; real-Postgres T01 | §11, D-022 | P0-T06 | 1.5 | ⬜ |
 | E02-T02 | API auth layer | JWKS verification middleware, transaction-local `app.user_id`/`app.household_id`, user-state check, T12 | D-021, D-022 | E02-T01 | 1 | ⬜ |
-| E02-T03 | Native sign-in (SSO) | Apple (iOS), Google (both), email OTP screens; SecureStore tokens; sign-out purges caches | FR-01, D-020 | E02-T02 | 1.5 | ⬜ |
+| E02-T03 | Native sign-in (SSO) | Apple (iOS), Google (both), email OTP screens; SecureStore tokens; sign-out purges caches | FR-01, D-020 | E02-T02 | 1.5 | 🟡 Mobile: Welcome (Apple on iOS, Google only when configured, email 6-digit code with resend cooldown), SecureStore session, sign-out/401 purge (D-153). Pending: not yet run on a device against a live API |
 | E02-T04 | Household lifecycle | Household of one on sign-up; invite by email (hashed single-use token, expiry, explicit accept); remove member; transfer ownership; last-owner rule | FR-02, gap 6 | E02-T01 | 1.5 | ⬜ |
-| E02-T05 | Invite deep links | `/invite/{token}` universal/app links + human code fallback (`KITCHEN-4F7Q`); Android install referrer | gap 6, T25 | E02-T04 | 0.5 | ⬜ |
+| E02-T05 | Invite deep links | `/invite/{token}` universal/app links + human code fallback (`KITCHEN-4F7Q`); Android install referrer | gap 6, T25 | E02-T04 | 0.5 | 🟡 Mobile: `/invite/[token]` route + join-by-code screen, explicit accept. Pending: Android install referrer; not yet run on a device against a live API |
 | E02-T06 | Account deletion | In-app and public web request; scheduled hard delete; household handover rules; T13 | FR-01, §14 | E02-T04 | 1 | ⬜ |
-| E02-T07 | Device-data import | First sign-in offers a one-time import of prototype device data (preferences, targets, pantry) with confirmation, then clears the local copy | D-011 | E02-T03, E04-T02 | 0.5 | ⬜ |
+| E02-T07 | Device-data import | First sign-in offers a one-time import of prototype device data (preferences, targets, pantry) with confirmation, then clears the local copy | D-011 | E02-T03, E04-T02 | 0.5 | 🟡 Mobile: one-time import with slug/name/alias matching and skipped list (D-151); unit tested. Pending: not yet run on a device against a live API |
 | E02-T08 | Staff SSO for admin | Google Workspace OIDC + mandatory TOTP (`aal2`), `staff_roles`, audited actions | FR-12, D-023 | E02-T02 | 0.5 | 🟡 admin web: email code + TOTP aal2 done (D-100); Google Workspace OIDC pending |
 
 ### E03 · Catalog, nutrition and content — 10 ew (+ content workstream)
@@ -89,7 +89,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E03-T04 | Nutrition engine + snapshots | `Decimal` maths, conversions, yield/refuse, `nutrition_snapshot` JSON with status/missing/assumptions/sources; one shared rounding module | §8, Part 1d | E03-T02 | 1.5 | ✅ `nutrition/engine.py` + `rounding.py`; refuse via edible fraction; cooking yield recorded as assumptions only |
 | E03-T05 | Recipe publishing workflow | Draft → review → publish/withdraw; publish blocked without rights, mapping coverage and review; withdrawal stops new recommendations | FR-12 | E03-T03 | 1.5 | 🟡 Staff API gate + withdraw (outbox `recipe.withdrawn`, 410 landing) done. Pending: admin web UI; recommender consuming the event (E05) |
 | E03-T06 | Catalog API + search | `/v1/recipes/{id}?servings=`, `/v1/foods/search`, typeahead over names and aliases (jeera/cumin) with Postgres FTS + trigram | FR-03, FR-07 | E03-T04 | 1 | ✅ Public API; typeahead on the trigram indexes (FTS not needed at this size) |
-| E03-T07 | Mobile switches to server catalog | Recipe detail and picker read the API; nutrition rows show real per-serving estimates with "est." and "How we calculated this" | FR-07, Part 1d display rules | E03-T06 | 1 | ⬜ |
+| E03-T07 | Mobile switches to server catalog | Recipe detail and picker read the API; nutrition rows show real per-serving estimates with "est." and "How we calculated this" | FR-07, Part 1d display rules | E03-T06 | 1 | 🟡 Mobile: recipe detail from `GET /v1/recipes/{slug}?servings=`, picker on `GET /v1/ingredients`, "est." + "How we calculated this". Pending: not yet run on a device against a live API |
 | E03-C1 | **Content workstream** (parallel, not engineering) | ~150 reviewed recipes (≥40 each Indian, American, Canadian) with owned photos; cultural review of the 18 drafts; dietitian review of rounding and labels | A09, D-013, D-014, O-006 | O-006 | content | ⬜ |
 
 ### E04 · Pantry on the server — 5 ew 🔒
@@ -98,9 +98,9 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | --- | --- | --- | --- | --- | --- | --- |
 | E04-T01 | Pantry schema | `pantry_lots` (household-scoped, quantity nullable, unit, dates, location), stock version column | §11, FR-03 | E02-T01, E03-T01 | 0.5 | ✅ |
 | E04-T02 | Pantry API | Add (idempotent, no duplicate lots on double tap), edit, remove, unknown amount; staples confirmed explicitly | FR-03 | E04-T01 | 1.5 | ✅ |
-| E04-T03 | Mobile pantry on API | Kitchen tab + picker use TanStack Query with household-scoped keys; offline read-only with reconnect message | FR-03, A08, §16 | E04-T02 | 1.5 | ⬜ |
+| E04-T03 | Mobile pantry on API | Kitchen tab + picker use TanStack Query with household-scoped keys; offline read-only with reconnect message | FR-03, A08, §16 | E04-T02 | 1.5 | 🟡 Mobile: Kitchen + picker on TanStack Query with household-scoped keys; stale-version 409 handling; read-only banner on failed refresh. Pending: not yet run on a device against a live API |
 | E04-T04 | Lots and dates | Separate purchase dates (two spinach purchases), opened date, "use soon" heuristic labelled as a heuristic | FR-03 | E04-T02 | 1 | ✅ |
-| E04-T05 | Household refresh | Changes by another member appear within 15 s in the foreground (polling/invalidation) | §15 | E04-T03 | 0.5 | ⬜ |
+| E04-T05 | Household refresh | Changes by another member appear within 15 s in the foreground (polling/invalidation) | §15 | E04-T03 | 0.5 | 🟡 Mobile: 15 s `pantry_revision` polling while focused + foreground refetch (D-156). Pending: not yet run on a device against a live API |
 
 ### E05 · Recommendations and chooser — 6 ew
 
@@ -108,8 +108,8 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | --- | --- | --- | --- | --- | --- | --- |
 | E05-T01 | Server deterministic ranker | Move the device logic to `recommendations/`; PRD §13 weights (pantry 30, use-soon 20, macro fit 25, taste 15, time 10); unavailable parts reweighted; diversity; honest empty state | FR-05, D-017, D-051 | E03-T04, E04-T02 | 2 | ⬜ |
 | E05-T02 | Sessions and impressions | `recommendation_sessions`, `impressions` (rank, version, experiment id), cache key by pantry/targets/catalog revision | §13, gap 1 | E05-T01 | 1 | ⬜ |
-| E05-T03 | Feedback actions | Cook this / Save / Skip today / Hide with reason; undo; swipe with labelled meaning and identical buttons | FR-06 | E05-T02 | 1 | ⬜ |
-| E05-T04 | Meal context | Time available, servings, cuisine/equipment filters at request time; macro fit uses the caller's own targets only | FR-04, FR-05 | E05-T01 | 1 | ⬜ |
+| E05-T03 | Feedback actions | Cook this / Save / Skip today / Hide with reason; undo; swipe with labelled meaning and identical buttons | FR-06 | E05-T02 | 1 | 🟡 Mobile: Cook this / Save / Skip / Hide-with-reason, Undo snackbar, labelled swipes with button equivalents (D-155). Pending: not yet run on a device against a live API |
+| E05-T04 | Meal context | Time available, servings, cuisine/equipment filters at request time; macro fit uses the caller's own targets only | FR-04, FR-05 | E05-T01 | 1 | 🟡 Mobile: mode, cuisine and time-available chips sent at request time. Pending: equipment filter; not yet run on a device against a live API |
 | E05-T05 | Explanation facts + optional LLM | Template explanations; `Explainer` interface; LLM paraphrase behind `ai.explainer.enabled` with 3 s deadline and claim validation; T21 | D-053, gap 2 | E05-T01, P0-T08 | 1 | ⬜ |
 
 ### E06 · Cooking and intake — 7 ew 🔒
@@ -120,18 +120,18 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E06-T02 | Concurrency and retry tests | Two concurrent cooks can't deduct the same last 200 g; retries return the same result; undo is a compensating transaction | FR-08 | E06-T01 | 1 | ✅ |
 | E06-T03 | Portion logging | Log a share of a cooked batch (0.5 of 4 portions); multiple occasions; the batch is never re-deducted | FR-09 | E06-T01 | 1.5 | ✅ |
 | E06-T04 | Other-food logging | Food search from the reviewed catalog; manual calorie/macro entry; never mutates the pantry | FR-09 | E03-T06 | 1 | ✅ |
-| E06-T05 | Day view | Totals "based on logged food", partial-data notice (T49), targets shown only if set, neutral colours, local-date semantics across time zones | FR-09, §16 | E06-T03 | 1.5 | 🟡 |
+| E06-T05 | Day view | Totals "based on logged food", partial-data notice (T49), targets shown only if set, neutral colours, local-date semantics across time zones | FR-09, §16 | E06-T03 | 1.5 | 🟡 API done. Mobile Diary tab: day view, partial notice, targets only if set, neutral bars, add (cook portion / food search / manual) and edit/delete. Pending: not yet run on a device against a live API |
 
 ### E07 · Settings, privacy, history and sharing — 5 ew 🔒
 
 | ID | Task | Deliverable and acceptance | Refs | Depends | Size | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E07-T01 | Settings | Exclusions, targets (versioned), units, time zone, data permissions, sign-out, delete | FR-11 | E02-T03 | 1 | ⬜ |
-| E07-T02 | Consent centre | Per-purpose consent (`essential_ops`, `product_analytics`, `personalization`, `model_training` off) stored in `consent_events` | gap 1, §14 | E07-T01 | 1 | ⬜ |
-| E07-T03 | Data export | User export of private data; household export by owner | §14 | E06-T05 | 0.5 | ⬜ |
-| E07-T04 | Reminders | Opt-in local notifications; quiet hours; no nutrition on the lock screen | FR-11, D-035 | E07-T01 | 0.5 | ⬜ |
-| E07-T05 | History and share links | Household cooking history; share a rights-cleared recipe link without user data; withdrawn content has a controlled landing | FR-10 | E03-T05 | 1 | ⬜ |
-| E07-T06 | Accessibility pass | Screen reader labels on every card and action, large text, reduced motion; audit on both platforms | FR-11 | E06-T05 | 1 | ⬜ |
+| E07-T01 | Settings | Exclusions, targets (versioned), units, time zone, data permissions, sign-out, delete | FR-11 | E02-T03 | 1 | 🟡 Mobile: profile (name, time zone, units), preferences/targets edit via onboarding steps, sign-out, delete. Pending: not yet run on a device against a live API |
+| E07-T02 | Consent centre | Per-purpose consent (`essential_ops`, `product_analytics`, `personalization`, `model_training` off) stored in `consent_events` | gap 1, §14 | E07-T01 | 1 | 🟡 Mobile: consent screen after sign-up + toggles in Privacy & data, all off by default. Pending: not yet run on a device against a live API |
+| E07-T03 | Data export | User export of private data; household export by owner | §14 | E06-T05 | 0.5 | 🟡 Mobile: request export + status list. Pending: in-app download, household export by owner |
+| E07-T04 | Reminders | Opt-in local notifications; quiet hours; no nutrition on the lock screen | FR-11, D-035 | E07-T01 | 0.5 | 🟡 Mobile: push preference toggles (opt-in). Pending: local reminders and quiet hours |
+| E07-T05 | History and share links | Household cooking history; share a rights-cleared recipe link without user data; withdrawn content has a controlled landing | FR-10 | E03-T05 | 1 | 🟡 Mobile: household cooking history with undo on You. Pending: share links |
+| E07-T06 | Accessibility pass | Screen reader labels on every card and action, large text, reduced motion; audit on both platforms | FR-11 | E06-T05 | 1 | 🟡 Labels/roles on every new action, button alternatives for swipes, reduce-motion respected. Pending: on-device VoiceOver/TalkBack audit |
 
 ### E08 · Infrastructure, operations and admin — 8 ew
 

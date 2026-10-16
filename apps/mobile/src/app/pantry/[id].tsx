@@ -1,60 +1,136 @@
+import type { LotOut } from 'api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
-import { getIngredient } from '@/domain/catalog';
 import type { Unit } from '@/domain/types';
+import { useDeleteLot, useSetLotInCache, useUpdateLot } from '@/data/hooks';
+import { useKitchenItems } from '@/features/adapters';
+import { kitchenItemFromLot, type KitchenItem } from '@/features/kitchen-model';
+import { isApiError } from '@/lib/api-error';
 import { useAppStore } from '@/store/app-store';
 import { parseAmount } from '@/ui/format';
+import { Banner, SkeletonList } from '@/ui/kit';
 import { Button, Chip, ChipRow, Screen, Txt } from '@/ui/primitives';
 import { radius, space, useTheme } from '@/ui/theme';
 
-const UNITS: Unit[] = ['g', 'ml', 'pcs', 'tbsp', 'tsp'];
+const GUEST_UNITS: Unit[] = ['g', 'ml', 'pcs', 'tbsp', 'tsp'];
+const API_UNITS = ['g', 'ml', 'pcs', 'tbsp', 'tsp', 'cup'] as const;
 
 export default function PantryItemScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const kitchen = useKitchenItems();
+  const item = kitchen.items.find((i) => i.id === id);
+  if (kitchen.loading) {
+    return (
+      <Screen edges={[]}>
+        <SkeletonList count={1} />
+      </Screen>
+    );
+  }
+  if (!item) return null;
+  // The form keeps its edits across background refreshes; a 409 resets it explicitly.
+  return <ItemForm key={item.id} item={item} account={kitchen.account} />;
+}
+
+function ItemForm({ item, account }: { item: KitchenItem; account: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const item = useAppStore((s) => s.pantry.find((p) => p.id === id));
-  const updatePantryItem = useAppStore((s) => s.updatePantryItem);
-  const removePantryItem = useAppStore((s) => s.removePantryItem);
+  const updateGuest = useAppStore((s) => s.updatePantryItem);
+  const removeGuest = useAppStore((s) => s.removePantryItem);
+  const updateLot = useUpdateLot();
+  const deleteLot = useDeleteLot();
+  const setLotInCache = useSetLotInCache();
 
-  const [known, setKnown] = useState(item?.quantity !== null && item?.quantity !== undefined);
-  const [text, setText] = useState(item?.quantity != null ? String(item.quantity) : '');
-  const [unit, setUnit] = useState<Unit>(item?.unit ?? 'g');
-
-  if (!item) return null;
-  const ingredient = getIngredient(item.ingredientId);
+  const [known, setKnown] = useState(item.quantity !== null);
+  const [text, setText] = useState(item.quantity !== null ? String(item.quantity) : '');
+  const [unit, setUnit] = useState<string>(item.unit);
+  const [notice, setNotice] = useState<string | null>(null);
   const amount = parseAmount(text);
   const invalid = known && amount === null;
+  const busy = updateLot.isPending || deleteLot.isPending;
+  const units: readonly string[] = account ? API_UNITS : GUEST_UNITS;
 
-  const save = () => {
-    updatePantryItem(item.id, { quantity: known ? amount : null, unit });
-    router.back();
+  /** Someone else changed the lot: show the fresh state and explain (409 stale_version). */
+  const handleStale = (e: unknown): boolean => {
+    if (!isApiError(e, 'stale_version')) return false;
+    const current = e.body.current as LotOut | undefined;
+    if (current) {
+      setLotInCache(current);
+      const fresh = kitchenItemFromLot(current);
+      setKnown(fresh.quantity !== null);
+      setText(fresh.quantity !== null ? String(fresh.quantity) : '');
+      setUnit(fresh.unit);
+    }
+    setNotice(t('kitchen.staleNotice'));
+    return true;
+  };
+
+  const save = async () => {
+    setNotice(null);
+    if (!account) {
+      updateGuest(item.id, { quantity: known ? amount : null, unit: unit as Unit });
+      router.back();
+      return;
+    }
+    try {
+      await updateLot.mutateAsync({
+        id: item.id,
+        patch: {
+          expected_version: item.version ?? 0,
+          // Unknown stays unknown: null, never 0 (FR-03).
+          quantity: known && amount !== null ? String(amount) : null,
+          unit: unit as (typeof API_UNITS)[number],
+        },
+      });
+      router.back();
+    } catch (e) {
+      if (!handleStale(e)) setNotice(t('errors.saveFailed'));
+    }
+  };
+
+  const doRemove = async () => {
+    if (!account) {
+      router.back();
+      removeGuest(item.id);
+      return;
+    }
+    try {
+      await deleteLot.mutateAsync({ id: item.id, expectedVersion: item.version ?? 0 });
+      router.back();
+    } catch (e) {
+      if (!handleStale(e)) setNotice(t('errors.saveFailed'));
+    }
   };
 
   const remove = () =>
-    Alert.alert(t('kitchen.removeConfirm', { name: ingredient.name }), undefined, [
+    Alert.alert(t('kitchen.removeConfirm', { name: item.name }), undefined, [
       { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.remove'),
-        style: 'destructive',
-        onPress: () => {
-          router.back();
-          removePantryItem(item.id);
-        },
-      },
+      { text: t('common.remove'), style: 'destructive', onPress: () => void doRemove() },
     ]);
 
   return (
     <Screen edges={[]} contentStyle={{ gap: space.lg }}>
       <View style={styles.head}>
-        <Text style={{ fontSize: 44 }}>{ingredient.emoji}</Text>
-        <Txt variant="title" style={{ flex: 1 }}>
-          {ingredient.name}
-        </Txt>
+        <Text style={{ fontSize: 44 }} accessible={false}>
+          {item.emoji}
+        </Text>
+        <View style={{ flex: 1 }}>
+          <Txt variant="title">{item.name}</Txt>
+          {item.useSoon ? (
+            <Txt variant="caption" tone="caution">
+              {t('kitchen.useSoonHint')}
+            </Txt>
+          ) : null}
+        </View>
       </View>
+
+      {notice ? (
+        <Banner tone="caution" icon="ℹ️">
+          {notice}
+        </Banner>
+      ) : null}
 
       <View
         style={[styles.switchRow, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -97,7 +173,7 @@ export default function PantryItemScreen() {
             {t('kitchen.unitLabel')}
           </Txt>
           <ChipRow>
-            {UNITS.map((u) => (
+            {units.map((u) => (
               <Chip
                 key={u}
                 mode="radio"
@@ -112,8 +188,8 @@ export default function PantryItemScreen() {
         <Txt tone="muted">{t('kitchen.unknownHint')}</Txt>
       )}
 
-      <Button label={t('common.save')} onPress={save} disabled={invalid} />
-      <Button variant="danger" label={t('common.remove')} onPress={remove} />
+      <Button label={t('common.save')} onPress={save} disabled={invalid || busy} />
+      <Button variant="danger" label={t('common.remove')} onPress={remove} disabled={busy} />
     </Screen>
   );
 }

@@ -3,18 +3,23 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useAddPantryItems } from '@/data/hooks';
+import { useIsAccount, useKitchenItems, useProfileSource } from '@/features/adapters';
 import { useAppStore } from '@/store/app-store';
 import { IngredientPicker } from '@/ui/ingredient-picker';
+import { Banner } from '@/ui/kit';
 import { Button, Screen } from '@/ui/primitives';
 import { space } from '@/ui/theme';
 
 export default function AddGroceriesScreen() {
   const { t } = useTranslation();
-  const pantry = useAppStore((s) => s.pantry);
-  const cuisines = useAppStore((s) => s.prefs.cuisines);
+  const account = useIsAccount();
+  const { items } = useKitchenItems();
+  const { prefs } = useProfileSource();
   const addIngredients = useAppStore((s) => s.addIngredients);
+  const addItems = useAddPantryItems();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  const owned = new Set(pantry.map((p) => p.ingredientId));
+  const owned = new Set(items.filter((i) => !i.empty).map((i) => i.ingredientId));
 
   const toggle = (id: string) =>
     setSelected((cur) => {
@@ -24,18 +29,34 @@ export default function AddGroceriesScreen() {
       return next;
     });
 
+  const add = async () => {
+    if (account) {
+      try {
+        // Repeated taps never duplicate a lot (D-110); amounts stay unknown until added.
+        await addItems.mutateAsync({ items: [...selected].map((id) => ({ ingredient_id: id })) });
+      } catch {
+        return;
+      }
+    } else {
+      addIngredients([...selected]);
+    }
+    router.back();
+  };
+
   return (
     <Screen
       edges={[]}
       footer={
-        <View style={{ paddingBottom: space.sm }}>
+        <View style={{ paddingBottom: space.sm, gap: space.sm }}>
+          {addItems.isError ? (
+            <Banner tone="caution" icon="⚠️">
+              {t('errors.saveFailed')}
+            </Banner>
+          ) : null}
           <Button
             label={t('kitchen.addButton', { count: selected.size })}
-            disabled={selected.size === 0}
-            onPress={() => {
-              addIngredients([...selected]);
-              router.back();
-            }}
+            disabled={selected.size === 0 || addItems.isPending}
+            onPress={add}
           />
         </View>
       }>
@@ -43,7 +64,7 @@ export default function AddGroceriesScreen() {
         selected={selected}
         onToggle={toggle}
         owned={owned}
-        defaultCuisines={cuisines}
+        defaultCuisines={prefs.cuisines}
       />
     </Screen>
   );

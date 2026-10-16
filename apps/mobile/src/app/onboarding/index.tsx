@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import type { Cuisine } from '@/domain/types';
-import { useAppStore } from '@/store/app-store';
+import { useProfileSource } from '@/features/adapters';
+import { Banner } from '@/ui/kit';
 import { OnboardingFrame } from '@/ui/onboarding-frame';
 import { OptionCard, SectionTitle, Stepper } from '@/ui/primitives';
 import { CUISINE_FLAG, space } from '@/ui/theme';
@@ -15,16 +16,23 @@ const CUISINES: Cuisine[] = ['indian', 'american', 'canadian'];
 export default function WelcomeStep() {
   const { t } = useTranslation();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const prefs = useAppStore((s) => s.prefs);
-  const setPrefs = useAppStore((s) => s.setPrefs);
+  const source = useProfileSource();
+  const prefs = source.prefs;
+  const [failed, setFailed] = useState(false);
   const [cuisines, setCuisines] = useState<Cuisine[]>(prefs.cuisines);
   const [household, setHousehold] = useState(prefs.householdSize);
 
   const toggle = (c: Cuisine) =>
     setCuisines((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]));
 
-  const next = () => {
-    setPrefs({ cuisines, householdSize: household });
+  const next = async () => {
+    setFailed(false);
+    try {
+      await source.savePrefs({ cuisines, householdSize: household });
+    } catch {
+      setFailed(true);
+      return;
+    }
     if (edit) router.back();
     else router.push('/onboarding/diet');
   };
@@ -36,7 +44,7 @@ export default function WelcomeStep() {
       title={edit ? t('me.cuisines') : t('onboarding.welcomeTitle')}
       body={edit ? undefined : t('onboarding.welcomeBody')}
       onAction={next}
-      actionDisabled={cuisines.length === 0}>
+      actionDisabled={cuisines.length === 0 || source.saving}>
       {!edit ? (
         <Text
           style={{ fontSize: 56, textAlign: 'center', marginVertical: space.md }}
@@ -61,13 +69,24 @@ export default function WelcomeStep() {
         ))}
       </View>
       <SectionTitle>{t('onboarding.householdTitle')}</SectionTitle>
-      <Stepper
-        label={t('onboarding.householdLabel')}
-        value={household}
-        onChange={setHousehold}
-        min={1}
-        max={12}
-      />
+      {source.canEditHouseholdSize ? (
+        <Stepper
+          label={t('onboarding.householdLabel')}
+          value={household}
+          onChange={setHousehold}
+          min={1}
+          max={12}
+        />
+      ) : (
+        <Banner icon="👥">{t('onboarding.householdOwnerOnly', { count: household })}</Banner>
+      )}
+      {failed ? (
+        <View style={{ marginTop: space.md }}>
+          <Banner tone="caution" icon="⚠️">
+            {t('errors.saveFailed')}
+          </Banner>
+        </View>
+      ) : null}
     </OnboardingFrame>
   );
 }

@@ -682,3 +682,39 @@ Revisit when: counsel sets a retention period for receipt raw text.
 ### D-129 — No lock is held across a network call in Cycle 2 flows
 Accepted · 2026-10-15 · Architect · constitution V
 Decision: `common.ratelimit.exceeded_in_own_transaction` counts a rate-limit hit in a short, immediately committed transaction before any outbound call (Open Food Facts, Anthropic). Receipt upload stores the object first, then inserts the row, and deletes the object if the insert hits the duplicate guard. The extraction job reads in one short transaction, calls storage and the model with no transaction open, then writes results in another transaction that locks only the import row. The barcode lookup takes no row locks before its HTTP call, and concurrent first lookups upsert one cache row. The retention job commits each image's row update separately. API and worker engines use `hide_parameters=True`, so SQL parameters (receipt text, diary values) never appear in exception text, `jobs.last_error` or logs.
+---
+
+## 13. Mobile app on the real API (Cycle 1, 2026-10-15)
+
+### D-150 — Mobile renders server coverage counts; it never recounts
+Accepted · 2026-10-15 · Architect · Mobile / Recommendations
+Decision: recommendation cards show "{in_kitchen} of {total} at home" straight from the card's `coverage` (`in_kitchen` = present at home including "check amount"; `have` = known sufficient; `total` = all non-optional lines including staples). Missing and check-amount items are listed by name. Green "all at home" appears only when nothing is missing or unverified and `have ≥ total`. If an older server omits `in_kitchen`, the app falls back to `have`. Row titles and reasons are i18n keys from the server (`rows.*`, `reason.*`); params ending in `_key` are translated first, unknown row keys show a generic title, and reasons with an empty list are dropped rather than rendered half-empty.
+
+### D-151 — Guest → account import is offered once; declining keeps the device copy
+Accepted · 2026-10-15 · Product · Mobile · E02-T07, D-093
+Decision: on the first account session with guest data (onboarded or a non-empty device pantry), after the age gate and consent screen, the app offers a one-time import of preferences, targets and pantry. Device ingredient ids are matched to server ingredients through `GET /v1/ingredients?q=` by slug, then name, then alias; unmatched items are skipped and listed. Unknown amounts are sent as unknown (null). A successful import marks the profile onboarded and clears the device copy. "Not now" also marks the offer as made but keeps the device data, so nothing is destroyed without an explicit import.
+Consequences: the offer flag is per device, not per account; a second account on the same device is not offered the same guest data again.
+
+### D-152 — One UI, two data sources (guest adapters)
+Accepted · 2026-10-15 · Architect · Mobile
+Decision: screens read through thin adapter hooks (`features/adapters.ts`: profile source, kitchen items, ingredient options) and view models (`CardModel`, `KitchenItem`) filled from the device store in guest mode and from TanStack Query in account mode. Guest mode keeps the device-only domain logic unchanged; the Diary tab and household/settings screens are account-only. Flows that differ in substance (cook confirm, recipe detail) keep two small components that share presentational parts.
+
+### D-153 — Query-key scoping, cache purge and 401 handling
+Accepted · 2026-10-15 · Architect · Security · constitution XI
+Decision: every personal query key starts with `['account', userId]`; shared kitchen keys add `['household', householdId]`; the public catalog lives under `['catalog']`. Sign-out (user action, `SIGNED_OUT` event, a different user signing in, or any 401 on an authenticated request) cancels and removes all `['account']` queries and clears the mutation cache, then returns to Welcome. The TanStack cache is memory-only (no persister), so no personal API data is written to device storage; the Supabase session stays in chunked SecureStore. Queries never retry 4xx responses.
+
+### D-154 — Idempotency keys are stable per user action
+Accepted · 2026-10-15 · Architect · Mobile · constitution V, D-112
+Decision: mutations derive their `Idempotency-Key` from the identity of the TanStack variables object (`lib/idempotency.ts`, WeakMap). Retries of the same action reuse the key; each new tap creates a new variables object and a new key. A 409 `insufficient_stock` is never replayed by the server (D-112), so "Use what's left" sends a fresh confirm with `accept_shortfall: true`.
+
+### D-155 — Recommendations refresh lazily and survive rate limits
+Accepted · 2026-10-15 · Architect · Mobile · E05
+Decision: because each `POST /v1/recommendations` creates a server session, pantry, cook, preference and consent changes only mark recommendations stale; Today refetches when it regains focus or on pull-to-refresh. Filter changes keep the previous results on screen while loading. A 429 keeps the last results with a neutral banner. Skip and Hide remove the card immediately and show an Undo snackbar that calls `/feedback/{id}/undo`; Save toggles optimistically. Swipe right = Save and swipe left = Skip today, with visible labels; the same actions are always available as buttons.
+
+### D-156 — Kitchen freshness: revision polling while focused
+Accepted · 2026-10-15 · Architect · Mobile · E04-T05
+Decision: while the Kitchen tab is focused, the app polls `GET /v1/household` every 15 s and refetches the pantry only when `pantry_revision` differs from the cached pantry's revision. TanStack's focus manager is wired to `AppState`, so returning to the app refreshes too. A failed refresh with cached data shows a read-only "couldn't refresh" banner. Lot edits send `expected_version`; a 409 `stale_version` puts the returned current lot into the cache, resets the form to it and explains that someone else changed it.
+
+### D-157 — Age gate, consent screen and time zone after first sign-in
+Accepted · 2026-10-15 · Product · Mobile · A01, T38, E07-T02
+Decision: after sign-in the order is age gate → consent → guest import → onboarding → tabs. The age gate asks for a birth year with nothing pre-selected (decade, then year) and sends a random per-install id kept in SecureStore; `under_age` or `age_gate_locked` shows a respectful block screen whose only action is sign out. The consent screen shows personalization, product analytics and model training, all off, with plain-language explanations; "seen" is a device flag per account id, and the same toggles live in Privacy & data. After a successful attestation, an account still on the default `UTC` zone is set to the device time zone, because the diary day depends on it (§16).

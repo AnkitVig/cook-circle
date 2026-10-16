@@ -1,26 +1,49 @@
+import type { Card as ApiCard, FeedbackIn, RecommendationRequest } from 'api-client';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { recommend, type Recommendation, type RecommendMode } from '@/domain/recommend';
+import { recommend, type RecommendMode } from '@/domain/recommend';
+import { RECIPES } from '@/domain/recipes';
 import type { Cuisine } from '@/domain/types';
+import {
+  useFeedback,
+  useRecommendations,
+  useRefetchOnFocusIfStale,
+  useUndoFeedback,
+} from '@/data/hooks';
+import { useIsAccount, useProfileSource } from '@/features/adapters';
+import { cardFromApi, cardFromGuest } from '@/features/card-model';
+import { MiniCard, RecipeCard, type CardModel } from '@/features/recipe-card';
+import { rowTitle } from '@/features/recs-format';
+import { isApiError } from '@/lib/api-error';
 import { activeSkipped, useAppStore } from '@/store/app-store';
-import { nameList } from '@/ui/format';
+import { Banner, ErrorState, Sheet, SkeletonList, Snackbar, type SnackbarState } from '@/ui/kit';
 import {
   Button,
   Card,
   Chip,
   ChipRow,
   EmptyState,
+  OptionCard,
   Pill,
   Screen,
+  SectionTitle,
   Segmented,
   Txt,
 } from '@/ui/primitives';
-import { CUISINE_FLAG, radius, space, useTheme } from '@/ui/theme';
+import { CUISINE_FLAG, space } from '@/ui/theme';
 
 const CUISINES: Cuisine[] = ['indian', 'american', 'canadian'];
+const TIMES = [15, 30, 45, null] as const;
+const HIDE_REASONS = [
+  'not_interested',
+  'dont_like_ingredient',
+  'too_long',
+  'too_spicy',
+  'other',
+] as const;
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'today.morning';
@@ -30,24 +53,19 @@ function greetingKey(hour: number) {
 
 export default function TodayScreen() {
   const { t } = useTranslation();
-  const prefs = useAppStore((s) => s.prefs);
-  const targets = useAppStore((s) => s.targets);
-  const pantry = useAppStore((s) => s.pantry);
+  const account = useIsAccount();
+  const { targets } = useProfileSource();
   const mode = useAppStore((s) => s.recMode);
   const setMode = useAppStore((s) => s.setRecMode);
-  const skippedState = useAppStore((s) => s.skipped);
-  const skipRecipe = useAppStore((s) => s.skipRecipe);
-  const clearSkipped = useAppStore((s) => s.clearSkipped);
   const [cuisine, setCuisine] = useState<Cuisine | null>(null);
+  const [time, setTime] = useState<number | null>(null);
+  const [snack, setSnack] = useState<SnackbarState>(null);
+  const dismissSnack = useCallback(() => setSnack(null), []);
 
-  const skipped = activeSkipped(skippedState);
-  const recs = useMemo(
-    () => recommend({ prefs, pantry, mode, skipped, cuisine }),
-    [prefs, pantry, mode, skipped, cuisine],
-  );
+  const filters = { mode, cuisine, time };
 
-  return (
-    <Screen>
+  const header = (
+    <>
       <Txt variant="caption" tone="muted">
         {new Date().toLocaleDateString(undefined, {
           weekday: 'long',
@@ -62,21 +80,25 @@ export default function TodayScreen() {
         {t('today.subtitle')}
       </Txt>
 
-      {targets.mode === 'custom' ? (
+      {targets.mode === 'custom' && targets.kcal !== null ? (
         <Card style={styles.targets}>
-          <Text style={{ fontSize: 20 }}>🎯</Text>
+          <Text style={{ fontSize: 20 }} accessible={false}>
+            🎯
+          </Text>
           <Txt variant="caption" style={{ flex: 1 }}>
             {t('today.targetsCustom', {
               kcal: targets.kcal,
-              protein: targets.proteinG,
-              carbs: targets.carbsG,
-              fat: targets.fatG,
+              protein: targets.proteinG ?? t('common.dash'),
+              carbs: targets.carbsG ?? t('common.dash'),
+              fat: targets.fatG ?? t('common.dash'),
             })}
           </Txt>
         </Card>
       ) : targets.mode === 'more_protein' ? (
         <Card style={styles.targets}>
-          <Text style={{ fontSize: 20 }}>💪</Text>
+          <Text style={{ fontSize: 20 }} accessible={false}>
+            💪
+          </Text>
           <Txt variant="caption">{t('today.targetsProtein')}</Txt>
         </Card>
       ) : null}
@@ -89,7 +111,7 @@ export default function TodayScreen() {
           { value: 'allow_missing', label: t('today.modeMissing') },
         ]}
       />
-      <View style={{ marginTop: space.md, marginBottom: space.lg }}>
+      <View style={{ marginTop: space.md, gap: space.sm }}>
         <ChipRow>
           <Chip
             mode="radio"
@@ -108,34 +130,102 @@ export default function TodayScreen() {
             />
           ))}
         </ChipRow>
-      </View>
-
-      {recs.length === 0 ? (
-        <EmptyState
-          emoji="🧺"
-          title={t('today.emptyTitle')}
-          body={mode === 'use_what_we_have' ? t('today.emptyHave') : t('today.emptyMissing')}>
-          <Button
-            label={t('today.addGroceries')}
-            icon="➕"
-            onPress={() => router.push('/pantry/add')}
-          />
-          {mode === 'use_what_we_have' ? (
-            <Button
-              variant="secondary"
-              label={t('today.allowMissing')}
-              onPress={() => setMode('allow_missing')}
+        <ChipRow>
+          {TIMES.map((m) => (
+            <Chip
+              key={String(m)}
+              mode="radio"
+              emoji="⏱"
+              label={m === null ? t('today.timeAny') : t('common.minutes', { count: m })}
+              selected={time === m}
+              onPress={() => setTime(m)}
             />
-          ) : null}
-        </EmptyState>
+          ))}
+        </ChipRow>
+      </View>
+      <View style={{ height: space.lg }} />
+    </>
+  );
+
+  return (
+    <View style={{ flex: 1 }}>
+      {account ? (
+        <AccountToday filters={filters} setSnack={setSnack} header={header} />
+      ) : (
+        <GuestToday filters={filters} header={header} />
+      )}
+      <Snackbar state={snack} onDismiss={dismissSnack} />
+    </View>
+  );
+}
+
+type Filters = { mode: RecommendMode; cuisine: Cuisine | null; time: number | null };
+
+function Empty({ mode, setMode }: { mode: RecommendMode; setMode: (m: RecommendMode) => void }) {
+  const { t } = useTranslation();
+  return (
+    <EmptyState
+      emoji="🧺"
+      title={t('today.emptyTitle')}
+      body={mode === 'use_what_we_have' ? t('today.emptyHave') : t('today.emptyMissing')}>
+      <Button
+        label={t('today.addGroceries')}
+        icon="➕"
+        onPress={() => router.push('/pantry/add')}
+      />
+      {mode === 'use_what_we_have' ? (
+        <Button
+          variant="secondary"
+          label={t('today.allowMissing')}
+          onPress={() => setMode('allow_missing')}
+        />
+      ) : null}
+    </EmptyState>
+  );
+}
+
+// ---- Guest: device-only recommendations (D-093) ------------------------------------------------
+
+function GuestToday({ filters, header }: { filters: Filters; header: ReactNode }) {
+  const { t } = useTranslation();
+  const prefs = useAppStore((s) => s.prefs);
+  const pantry = useAppStore((s) => s.pantry);
+  const setMode = useAppStore((s) => s.setRecMode);
+  const skippedState = useAppStore((s) => s.skipped);
+  const skipRecipe = useAppStore((s) => s.skipRecipe);
+  const clearSkipped = useAppStore((s) => s.clearSkipped);
+  const skipped = activeSkipped(skippedState);
+
+  const cards = useMemo(() => {
+    const recipes =
+      filters.time === null ? RECIPES : RECIPES.filter((r) => r.minutes <= (filters.time ?? 0));
+    return recommend({
+      prefs,
+      pantry,
+      mode: filters.mode,
+      skipped,
+      cuisine: filters.cuisine,
+      recipes,
+    }).map((r) => cardFromGuest(r, t));
+  }, [prefs, pantry, filters.mode, filters.cuisine, filters.time, skipped, t]);
+
+  return (
+    <Screen>
+      {header}
+      {cards.length === 0 ? (
+        <Empty mode={filters.mode} setMode={setMode} />
       ) : (
         <View style={{ gap: space.md }}>
-          {recs.map((r) => (
-            <RecommendationCard key={r.recipe.id} rec={r} onSkip={() => skipRecipe(r.recipe.id)} />
+          {cards.map((c) => (
+            <RecipeCard
+              key={c.key}
+              card={c}
+              onCook={() => router.push({ pathname: '/recipe/[id]', params: { id: c.recipeId } })}
+              onSkip={() => skipRecipe(c.recipeId)}
+            />
           ))}
         </View>
       )}
-
       {skipped.length > 0 ? (
         <View style={styles.skipped}>
           <Txt variant="caption" tone="muted">
@@ -148,94 +238,215 @@ export default function TodayScreen() {
   );
 }
 
-function RecommendationCard({ rec, onSkip }: { rec: Recommendation; onSkip: () => void }) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  const { recipe, coverage, missing, checkAmount, uses } = rec;
-  const have = coverage.length - missing.length;
-  const ratio = have / coverage.length;
-  // Green only when every amount is known to be enough; presence alone is not enough stock.
-  const confirmed = ratio === 1 && checkAmount.length === 0;
-  const coverageText = confirmed
-    ? t('today.coverageConfirmed', { total: coverage.length })
-    : t('today.coverage', { have, total: coverage.length });
+// ---- Account: server recommendations with feedback (E05) ----------------------------------------
+
+function AccountToday({
+  filters,
+  header,
+  setSnack,
+}: {
+  filters: Filters;
+  header: ReactNode;
+  setSnack: (s: SnackbarState) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const setMode = useAppStore((s) => s.setRecMode);
+  const params: RecommendationRequest = {
+    mode: filters.mode,
+    cuisine: filters.cuisine,
+    time_available: filters.time,
+  };
+  const recs = useRecommendations(params);
+  useRefetchOnFocusIfStale(recs);
+  const feedback = useFeedback();
+  const undo = useUndoFeedback();
+  // Skip/hide take effect immediately on screen; saved state is overridden until refetch.
+  const [removed, setRemoved] = useState<Set<string>>(() => new Set());
+  const [savedOverride, setSavedOverride] = useState<Record<string, boolean>>({});
+  const [hideFor, setHideFor] = useState<ApiCard | null>(null);
+
+  const exists = useCallback((key: string) => i18n.exists(key), [i18n]);
+  const model = useCallback(
+    (c: ApiCard): CardModel => {
+      const m = cardFromApi(c, t, exists);
+      return { ...m, saved: savedOverride[c.recipe_id] ?? c.saved };
+    },
+    [t, exists, savedOverride],
+  );
+
+  const all = recs.data;
+  const today = (all?.today ?? []).filter((c) => !removed.has(c.recipe_id));
+  const rows = (all?.rows ?? [])
+    .map((r) => ({ ...r, items: r.items.filter((c) => !removed.has(c.recipe_id)) }))
+    .filter((r) => r.items.length > 0);
+
+  const send = async (
+    card: ApiCard,
+    action: FeedbackIn['action'],
+    reason?: FeedbackIn['reason'],
+  ) => {
+    const body: FeedbackIn = {
+      action,
+      recipe_id: card.recipe_id,
+      impression_id: card.impression_id,
+      reason: reason ?? null,
+    };
+    return feedback.mutateAsync(body);
+  };
+
+  const removeWithUndo = async (
+    card: ApiCard,
+    action: 'skip' | 'hide',
+    reason?: FeedbackIn['reason'],
+  ) => {
+    setRemoved((s) => new Set(s).add(card.recipe_id));
+    try {
+      const out = await send(card, action, reason);
+      setSnack({
+        message: t(action === 'skip' ? 'today.skippedToast' : 'today.hiddenToast', {
+          title: card.title,
+        }),
+        actionLabel: t('common.undo'),
+        onAction: () => {
+          setRemoved((s) => {
+            const next = new Set(s);
+            next.delete(card.recipe_id);
+            return next;
+          });
+          undo.mutate({ id: out.id });
+        },
+      });
+    } catch {
+      setRemoved((s) => {
+        const next = new Set(s);
+        next.delete(card.recipe_id);
+        return next;
+      });
+      setSnack({ message: t('errors.actionFailed') });
+    }
+  };
+
+  const toggleSave = async (card: ApiCard) => {
+    const wasSaved = savedOverride[card.recipe_id] ?? card.saved;
+    setSavedOverride((s) => ({ ...s, [card.recipe_id]: !wasSaved }));
+    try {
+      const out = await send(card, wasSaved ? 'unsave' : 'save');
+      setSnack({
+        message: t(wasSaved ? 'today.unsavedToast' : 'today.savedToast', { title: card.title }),
+        actionLabel: t('common.undo'),
+        onAction: () => {
+          setSavedOverride((s) => ({ ...s, [card.recipe_id]: wasSaved }));
+          // Undo of a save removes it server-side; undoing an unsave re-saves explicitly.
+          if (wasSaved)
+            feedback.mutate({
+              action: 'save',
+              recipe_id: card.recipe_id,
+              impression_id: card.impression_id,
+            });
+          else undo.mutate({ id: out.id });
+        },
+      });
+    } catch {
+      setSavedOverride((s) => ({ ...s, [card.recipe_id]: wasSaved }));
+      setSnack({ message: t('errors.actionFailed') });
+    }
+  };
+
+  const open = (card: ApiCard) => {
+    feedback.mutate({
+      action: 'open',
+      recipe_id: card.recipe_id,
+      impression_id: card.impression_id,
+    });
+    router.push({
+      pathname: '/recipe/[id]',
+      params: { id: card.slug, impression: card.impression_id, servings: String(card.servings) },
+    });
+  };
+
+  const rateLimited = isApiError(recs.error, 429);
 
   return (
-    <Card style={{ gap: space.md }}>
-      <View style={styles.cardHead}>
-        <View style={[styles.emojiBox, { backgroundColor: theme.surfaceAlt }]}>
-          <Text style={{ fontSize: 34 }} accessible={false}>
-            {recipe.emoji}
-          </Text>
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="heading">{recipe.name}</Txt>
-          <Txt variant="caption" tone="muted">
-            {`${CUISINE_FLAG[recipe.cuisine]} ${t(`cuisine.${recipe.cuisine}`)} · ${t('common.minutes', { count: recipe.minutes })} · ${t('common.servings', { count: rec.servings })}`}
-          </Txt>
-        </View>
-      </View>
+    <Screen refreshing={recs.isRefetching} onRefresh={() => void recs.refetch()}>
+      {header}
 
-      <View accessible accessibilityLabel={coverageText} style={{ gap: 6 }}>
-        <View style={[styles.track, { backgroundColor: theme.neutralSoft }]}>
-          <View
-            style={[
-              styles.fill,
-              {
-                width: `${Math.round(ratio * 100)}%`,
-                backgroundColor: confirmed ? theme.success : theme.primary,
-              },
-            ]}
-          />
+      {all?.personalized ? (
+        <View style={{ marginBottom: space.md, flexDirection: 'row' }}>
+          <Pill tone="primary" label={t('today.personalized')} />
         </View>
-        <Txt variant="caption" tone={confirmed ? 'success' : 'muted'}>
-          {coverageText}
-        </Txt>
-      </View>
-
-      <View style={{ gap: 6 }}>
-        {uses.length > 0 ? (
-          <Txt variant="caption">{`✨ ${t('today.uses', { list: nameList(uses) })}`}</Txt>
-        ) : null}
-        {rec.cuisineMatch && uses.length === 0 ? (
-          <Txt variant="caption">{`✨ ${t('today.matchesCuisine', { cuisine: t(`cuisine.${recipe.cuisine}`) })}`}</Txt>
-        ) : null}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {missing.length > 0 ? (
-            <Pill
-              tone="neutral"
-              label={t('today.need', { list: nameList(missing.map((m) => m.ingredientId)) })}
-            />
-          ) : null}
-          {checkAmount.length > 0 ? (
-            <Pill
-              tone="caution"
-              label={t('today.checkAmount', {
-                list: nameList(
-                  checkAmount.map((m) => m.ingredientId),
-                  2,
-                ),
-              })}
-            />
-          ) : null}
-          {rec.compatibility.notes.includes('halal_meat') ? (
-            <Pill tone="primary" label={t('today.halalNote')} />
-          ) : null}
-          {rec.compatibility.notes.includes('check_labels') ? (
-            <Pill tone="caution" label={t('today.labelsNote')} />
-          ) : null}
+      ) : null}
+      {rateLimited && all ? (
+        <View style={{ marginBottom: space.md }}>
+          <Banner tone="caution" icon="⏳">
+            {t('today.rateLimited')}
+          </Banner>
         </View>
-      </View>
+      ) : null}
 
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Button
-          style={{ flex: 1 }}
-          label={t('today.cookThis')}
-          onPress={() => router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } })}
+      {recs.isPending ? (
+        <SkeletonList count={2} height={220} />
+      ) : recs.isError && !all ? (
+        <ErrorState
+          body={rateLimited ? t('today.rateLimitedEmpty') : undefined}
+          onRetry={() => void recs.refetch()}
         />
-        <Button variant="secondary" label={t('today.skip')} onPress={onSkip} />
-      </View>
-    </Card>
+      ) : today.length === 0 && rows.length === 0 ? (
+        <Empty mode={filters.mode} setMode={setMode} />
+      ) : (
+        <>
+          {today.length > 0 ? (
+            <View style={{ gap: space.md }}>
+              {today.map((c) => (
+                <RecipeCard
+                  key={c.impression_id}
+                  card={model(c)}
+                  onCook={() => open(c)}
+                  onSkip={() => void removeWithUndo(c, 'skip')}
+                  onSave={() => void toggleSave(c)}
+                  onHide={() => setHideFor(c)}
+                />
+              ))}
+            </View>
+          ) : null}
+          {rows.map((row) => (
+            <View key={row.key}>
+              <SectionTitle>{rowTitle(row, t, exists)}</SectionTitle>
+              <FlatList
+                horizontal
+                data={row.items}
+                keyExtractor={(c) => c.impression_id}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: space.md, paddingRight: space.lg }}
+                renderItem={({ item }) => (
+                  <MiniCard card={model(item)} onPress={() => open(item)} />
+                )}
+              />
+            </View>
+          ))}
+        </>
+      )}
+
+      <Sheet
+        visible={!!hideFor}
+        onClose={() => setHideFor(null)}
+        title={t('today.hideTitle', { title: hideFor?.title ?? '' })}>
+        <Txt variant="caption" tone="muted">
+          {t('today.hideBody')}
+        </Txt>
+        {HIDE_REASONS.map((r) => (
+          <OptionCard
+            key={r}
+            title={t(`today.hideReason_${r}`)}
+            selected={false}
+            onPress={() => {
+              const card = hideFor;
+              setHideFor(null);
+              if (card) void removeWithUndo(card, 'hide', r);
+            }}
+          />
+        ))}
+      </Sheet>
+    </Screen>
   );
 }
 
@@ -247,16 +458,6 @@ const styles = StyleSheet.create({
     padding: space.md,
     marginBottom: space.lg,
   },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  emojiBox: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  track: { height: 8, borderRadius: 4, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4 },
   skipped: {
     flexDirection: 'row',
     alignItems: 'center',

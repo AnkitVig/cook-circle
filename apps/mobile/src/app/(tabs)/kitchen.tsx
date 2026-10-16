@@ -3,42 +3,59 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CATEGORY_ORDER, getIngredient, searchIngredients } from '@/domain/catalog';
-import type { PantryItem } from '@/domain/types';
-import { useAppStore } from '@/store/app-store';
+import { CATEGORY_ORDER } from '@/domain/catalog';
+import { useKitchenItems } from '@/features/adapters';
+import type { KitchenItem } from '@/features/kitchen-model';
 import { formatQty } from '@/ui/format';
+import { Banner, ErrorState, SkeletonList } from '@/ui/kit';
 import { Button, EmptyState, Pill, Screen, Txt } from '@/ui/primitives';
 import { radius, space, useTheme } from '@/ui/theme';
 
+const norm = (s: string) => s.toLowerCase().trim();
+
+/**
+ * Household kitchen (FR-03, E04-T03). In account mode it refreshes on focus/foreground and
+ * picks up other members' changes within ~15 s while visible (E04-T05).
+ */
 export default function KitchenScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const pantry = useAppStore((s) => s.pantry);
+  const kitchen = useKitchenItems({ watch: true });
   const [query, setQuery] = useState('');
+  const present = kitchen.items.filter((i) => !i.empty);
 
   const sections = useMemo(() => {
-    const matching = new Set(searchIngredients(query).map((i) => i.id));
-    const items = pantry.filter((p) => matching.has(p.ingredientId));
-    return CATEGORY_ORDER.map((category) => ({
-      category,
-      items: items
-        .filter((p) => getIngredient(p.ingredientId).category === category)
-        .sort((a, b) =>
-          getIngredient(a.ingredientId).name.localeCompare(getIngredient(b.ingredientId).name),
-        ),
-    })).filter((s) => s.items.length > 0);
-  }, [pantry, query]);
+    const q = norm(query);
+    const items = kitchen.items.filter((i) => !q || norm(i.name).includes(q));
+    const order = [
+      ...CATEGORY_ORDER,
+      ...new Set(items.map((i) => i.category).filter((c) => !CATEGORY_ORDER.includes(c as never))),
+    ];
+    return order
+      .map((category) => ({
+        category,
+        items: items
+          .filter((i) => i.category === category)
+          .sort(
+            (a, b) =>
+              Number(b.useSoon) - Number(a.useSoon) ||
+              Number(a.empty) - Number(b.empty) ||
+              a.name.localeCompare(b.name),
+          ),
+      }))
+      .filter((s) => s.items.length > 0);
+  }, [kitchen.items, query]);
+
+  const soon = present.filter((i) => i.useSoon).length;
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="display" accessibilityRole="header">
-            {t('kitchen.title')}
-          </Txt>
-          <Txt tone="muted">{t('kitchen.subtitle', { count: pantry.length })}</Txt>
-        </View>
-      </View>
+    <Screen
+      refreshing={kitchen.refreshing}
+      onRefresh={kitchen.account ? () => void kitchen.refetch() : undefined}>
+      <Txt variant="display" accessibilityRole="header">
+        {t('kitchen.title')}
+      </Txt>
+      <Txt tone="muted">{t('kitchen.subtitle', { count: present.length })}</Txt>
       <Button
         icon="➕"
         label={t('kitchen.add')}
@@ -46,7 +63,26 @@ export default function KitchenScreen() {
         style={{ marginVertical: space.lg }}
       />
 
-      {pantry.length === 0 ? (
+      {kitchen.stale ? (
+        <View style={{ marginBottom: space.md }}>
+          <Banner tone="caution" icon="📶">
+            {t('kitchen.offline')}
+          </Banner>
+        </View>
+      ) : null}
+      {soon > 0 ? (
+        <View style={{ marginBottom: space.md }}>
+          <Banner tone="caution" icon="⏳">
+            {t('kitchen.useSoonSummary', { count: soon })}
+          </Banner>
+        </View>
+      ) : null}
+
+      {kitchen.loading ? (
+        <SkeletonList count={3} height={100} />
+      ) : kitchen.error && !kitchen.stale ? (
+        <ErrorState onRetry={() => void kitchen.refetch()} />
+      ) : kitchen.items.length === 0 ? (
         <EmptyState emoji="🧺" title={t('kitchen.emptyTitle')} body={t('kitchen.emptyBody')} />
       ) : (
         <>
@@ -71,7 +107,7 @@ export default function KitchenScreen() {
                 tone="muted"
                 accessibilityRole="header"
                 style={{ marginBottom: space.sm }}>
-                {t(`category.${s.category}`).toUpperCase()}
+                {t(`category.${s.category}`, { defaultValue: s.category }).toUpperCase()}
               </Txt>
               <View
                 style={[
@@ -90,46 +126,57 @@ export default function KitchenScreen() {
   );
 }
 
-function PantryRow({ item, last }: { item: PantryItem; last: boolean }) {
+function PantryRow({ item, last }: { item: KitchenItem; last: boolean }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const ingredient = getIngredient(item.ingredientId);
   const amount =
     item.quantity === null
       ? t('kitchen.amountUnknown')
-      : item.quantity === 0
+      : item.empty
         ? t('kitchen.usedUp')
-        : formatQty(item.quantity, item.unit);
+        : formatQty(item.quantity, item.unit as never);
+  const label = [item.name, amount, item.useSoon ? t('kitchen.useSoon') : null]
+    .filter(Boolean)
+    .join(', ');
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${ingredient.name}, ${amount}`}
+      accessibilityLabel={label}
       accessibilityHint={t('kitchen.itemTitle')}
       onPress={() => router.push({ pathname: '/pantry/[id]', params: { id: item.id } })}
       style={({ pressed }) => [
         styles.row,
         !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.border },
         pressed && { backgroundColor: theme.surfaceAlt },
+        item.useSoon && { borderLeftWidth: 4, borderLeftColor: theme.caution },
       ]}>
-      <Text style={styles.rowEmoji}>{ingredient.emoji}</Text>
-      <Txt variant="label" style={{ flex: 1 }}>
-        {ingredient.name}
-      </Txt>
+      <Text style={styles.rowEmoji} accessible={false}>
+        {item.emoji}
+      </Text>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="label">{item.name}</Txt>
+        {item.useSoon ? (
+          <Txt variant="caption" tone="caution">
+            {t('kitchen.useSoon')}
+          </Txt>
+        ) : null}
+      </View>
       {item.quantity === null ? (
         <Pill tone="caution" label={amount} />
-      ) : item.quantity === 0 ? (
+      ) : item.empty ? (
         <Pill tone="neutral" label={amount} />
       ) : (
         <Txt tone="muted">{amount}</Txt>
       )}
-      <Text style={{ color: theme.textMuted, fontSize: 20 }}>›</Text>
+      <Text style={{ color: theme.textMuted, fontSize: 20 }} accessible={false}>
+        ›
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'flex-end' },
   search: {
     minHeight: 48,
     borderRadius: radius.md,
@@ -144,6 +191,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
     paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
   },
   rowEmoji: { fontSize: 24, width: 32, textAlign: 'center' },
 });
