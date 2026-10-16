@@ -473,3 +473,52 @@ Decision:
 - Intake edits and deletes that touch the shared batch re-check membership with the T13 lock first.
 - Changing portions on an undone cook is 409 `cook_undone`.
 Open (not in this change): a purge job for expired `idempotency_keys`, honouring `expires_at` on replay, and adding the table to the account-deletion ledger (common/ops.py is shared). Tighten the `intake_revisions` WITH CHECK in 0002 to require entry ownership in a later migration.
+
+## 13. Media pipeline and household subscriptions (E14-T01, E17-T01)
+
+### D-130 — Upload target contract: API PUT now, signed URL later
+Accepted · 2026-10-15 · Architect · Media · gap 12
+Decision: `POST /v1/media/uploads` creates a `pending`, `private` `media_assets` row (key `quarantine/{user}/{uuid}`, upload window `media_upload_ttl_seconds`, default 15 min) and returns `upload: {method: "PUT", url, headers, auth, expires_at}`. Locally `url` is `PUT /v1/media/uploads/{id}` with `auth: "bearer"`. The owner streams raw bytes; the body is capped at the declared size, and the type is sniffed from magic bytes and must equal the declared type (415 `content_mismatch`). A signed-URL provider returns its URL with `auth: "none"`, and the client contract stays the same. The bytes can be replaced until the worker has processed them (then 409 `upload_closed`). The hourly `media.purge_abandoned` job drops slots still pending an hour after their window.
+Revisit when: Supabase/S3 signed uploads are provisioned. The worker's re-sniff then becomes the only type check.
+
+### D-131 — Four buckets with fixed roles
+Accepted · 2026-10-15 · Architect · Media · gap 12
+Decision: quarantine (original, never served, deleted after processing), private (`{owner}/{asset}/{size}.webp`, streamed only by `GET /v1/media/{id}/variants/{size}` after the RLS row read), public (`{asset}/{size}.webp`, no user id in public paths), and restricted `storage_restricted_bucket` (CSAM evidence under `evidence/{asset}/`, served by no endpoint and skipped by every purge job). Public URLs are Supabase's `/storage/v1/object/public/...` when storage is configured, otherwise the API's `GET /v1/media/public/{id}/{size}`. That route serves only rows that RLS shows to anonymous callers (`published` + `public`), so pending, clean-but-unpublished and blocked assets are never publicly fetchable (T34).
+
+### D-132 — CSAM scanning fails closed; adapters are explicit stubs
+Accepted · 2026-10-15 · Architect · Trust & safety · gap 12, D-091
+Decision: `CsamScanner` is an interface. With provider `none` (or no key), `NotConfiguredScanner` returns `configured=false`. The asset becomes `clean` but is never `published` or public, and the worker logs `media.not_published`. The PhotoDNA, Safer and Cloudflare adapters raise `NotImplementedError`, because we have no documented API contract to code against. A configured but unimplemented provider makes the job fail and retry until it dead-letters, so the asset stays `pending`. The scan runs on the original bytes before any variant is stored. A match does all of the following: copies the original and a manifest (sha256, provider reference, timestamps) to the restricted bucket; sets `blocked` with empty variants; deletes the quarantine copy; suspends the account (`profiles.status = 'suspended'`, so every authenticated request returns 403); withdraws the account's published media; writes `media.csam_match` and `account.suspend` audit rows; and enqueues `trust_safety.csam_report_required`. That job only records the obligation (an audit row plus an error log). It sends nothing. The filing process lives in `docs/runbooks/csam-response.md`, which is still a draft that counsel must complete before Cycle 3.
+Revisit when: a provider agreement is signed. Implement its adapter against the provider's documentation and add a contract test.
+
+### D-133 — Variant sizes without upscaling
+Accepted · 2026-10-15 · Architect · Media · T35
+Decision: sizes are the longest edge. We produce every size up to the original's longest edge, plus the smallest size that covers the whole image, stored at its original size. For example, a 500 px image gives 320 and 640 (the 640 variant is 500 px). Each variant is rebuilt from raw pixels after EXIF auto-orientation. The ICC profile is converted to sRGB and then dropped, so no EXIF, GPS, XMP or ICC data survives (T35). The output is WebP at quality 80. Decompression bombs are rejected above 40 megapixels: Pillow's warning is treated as an error, and the asset becomes `failed`.
+
+### D-134 — Publication rule
+Accepted · 2026-10-15 · Architect · Media · gap 12
+Decision: an asset becomes `published` + `public` only when its purpose is `avatar`, `post` or `recipe`, a configured scanner returned no match, and the `ContentClassifier` returned `pass`. With no classifier configured, the interface's no-op returns `pass`. `review` keeps the asset clean and private. `block` sets `blocked`, deletes the variants and is audited, without suspending the account. `receipt` and `chat` media are never public, and the API returns them to their owner only, even though RLS lets aal2 editors and trust_safety staff see the row (a staff path waits for E14-T04). The owner can delete their own media, except blocked media (409 `media_under_review`). Storage objects are removed by the `media.purge_objects` job after the row is gone, never inside the request transaction.
+
+### D-135 — Billing writes go through a definer function and the worker
+Accepted · 2026-10-15 · Architect · Security · gap 20, D-094
+Decision: migration 0009 adds `subscription_entitlements` (one row per purchaser and store) and `billing_events` (`event_id` primary key). Household members, and support staff, can read the entitlement. Only admin and support staff can read events. The API role has no write policy on either table. The webhook calls `app.record_billing_event(event_id, type, payload)`, a SECURITY DEFINER insert with `ON CONFLICT DO NOTHING` that returns whether the event was new, and enqueues `billing.apply_event` only for new events. Replays return 200 `duplicate`. The worker applies each event once, guarded by `processed_at`. The stored payload is an allow-list of event fields: no price, currency, subscriber attributes or emails. The webhook compares the full `Authorization: Bearer <secret>` header in constant time. It returns 503 `billing_unconfigured` without a secret and 401 on a mismatch. It records events even while `billing.enabled` is off. `GET /v1/billing/entitlement` returns 404 `feature_disabled` while the switch is off.
+Consequences: T45 timing is the worker poll interval (1 s idle), well under 5 minutes, and does not depend on client refresh.
+
+### D-136 — RevenueCat event mapping
+Accepted · 2026-10-15 · Architect · Commerce · gap 20
+Decision:
+- INITIAL_PURCHASE and RENEWAL: `active` until `expiration_at_ms`, attached to the purchaser's current household.
+- UNCANCELLATION and SUBSCRIPTION_EXTENDED: `active`, and the row stays with its household.
+- CANCELLATION: auto-renew is off and access lasts until the period end.
+- CANCELLATION with `cancel_reason = CUSTOMER_SUPPORT` (RevenueCat's report of a store refund), or a `REFUND` type: `refunded`, and premium ends at once (T45).
+- EXPIRATION: `expired`.
+- BILLING_ISSUE: `grace` until `grace_period_expiration_at_ms`, if present.
+- PRODUCT_CHANGE: updates `product_id` only.
+- TRANSFER: moves the rows to the first known `transferred_to` user and their household.
+- Other types are recorded and ignored.
+
+`app_user_id` must be the uuid of one of our existing users. Anything else, including RevenueCat anonymous ids, is recorded with outcome `ignored_unknown_user`. An event older than the row's `last_event_at` (a column added beyond the gap-20 sketch) is ignored, so a late RENEWAL cannot revive a refund. In production, only events marked `environment: PRODUCTION` are applied. Premium means status `active` or `grace` and `current_period_end > now()`.
+Revisit when: RevenueCat adds a dedicated refund event type, or we sell non-subscription products.
+
+### D-137 — Purchaser leaving: access follows the period, then the renewal
+Accepted · 2026-10-15 · Product · Commerce · gap 20
+Decision: leaving a household does not touch the entitlement. The old household stays premium until `current_period_end`, and the response's `purchaser_in_household: false` lets the app show the notice. The purchaser's new household gains access only from the next INITIAL_PURCHASE or RENEWAL, which re-attaches the row to their current household. The old household then has no entitlement from that purchaser.

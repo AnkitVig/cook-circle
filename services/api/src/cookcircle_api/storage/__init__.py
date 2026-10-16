@@ -72,3 +72,16 @@ async def delete(bucket: str, key: str) -> None:
         )
         if response.status_code not in (200, 404):
             response.raise_for_status()
+
+
+def public_url(bucket: str, key: str) -> str | None:
+    """URL of an object in a public bucket, or None when only the API can serve it.
+
+    Supabase serves public buckets at `/storage/v1/object/public/{bucket}/{key}` (a CDN sits in
+    front in production). The local directory fallback has no public endpoint, so callers route
+    through the API instead.
+    """
+    settings = get_settings()
+    if settings.supabase_secret_key is None:
+        return None
+    return f"{settings.supabase_url}/storage/v1/object/public/{bucket}/{key}"

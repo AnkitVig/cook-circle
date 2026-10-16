@@ -49,7 +49,9 @@ class Settings(BaseSettings):
     storage_quarantine_bucket: str = "quarantine"
     storage_public_bucket: str = "media-public"
     storage_private_bucket: str = "media-private"
+    storage_restricted_bucket: str = "trust-safety-evidence"  # CSAM evidence; never served (D-131)
     media_max_bytes: int = 15 * 1024 * 1024
+    media_upload_ttl_seconds: int = 15 * 60  # an unfinished upload is purged after this
 
     # Pepper for invite tokens/codes and email digests (HMAC); rotate by re-issuing invites.
     token_pepper: SecretStr = SecretStr("local-dev-token-pepper-change-me")
