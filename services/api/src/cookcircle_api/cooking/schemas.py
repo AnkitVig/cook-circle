@@ -34,6 +34,11 @@ class CookConfirm(CookRequest):
         default=False, description="True sets short lots to 0 instead of returning 409 insufficient_stock"
     )
     impression_id: uuid.UUID | None = None
+    meal_plan_item_id: uuid.UUID | None = Field(
+        default=None,
+        description="The planned meal this cook fulfils. After the cook commits, that meal is marked"
+        " cooked and its soft reservations are released (C2-C).",
+    )
 
 
 class LotChange(BaseModel):

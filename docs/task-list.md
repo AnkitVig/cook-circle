@@ -188,10 +188,10 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| C2-A | Barcode lookup | `/v1/foods/barcode/{gtin}` → cache → Open Food Facts in an isolated `external_food_cache` (ODbL, legal review first); user confirms; T51 | Part 1d, §4 | 3 | ⬜ |
-| C2-B | Receipt import | `ReceiptExtractor` behind a flag; candidates with confidence; the user confirms every line; purchase ≠ stock until confirmed | §13, A05, D-053 | 6 | ⬜ |
-| C2-C | Weekly plans and shopping list | Plans reserve proposed use without negative stock; shopping list via share sheet, copy and PDF | §4, D-081 | 5 | ⬜ |
-| C2-D | Leftovers and recipe variants | Leftover batches with portions; household variants of a recipe | §4 | 3 | ⬜ |
+| C2-A | Barcode lookup | `/v1/foods/barcode/{gtin}` → cache → Open Food Facts in an isolated `external_food_cache` (ODbL, legal review first); user confirms; T51 | Part 1d, §4 | 3 | 🟡 API, cache and T51 done (spec 008, D-125); off until the ODbL legal review; app screen pending |
+| C2-B | Receipt import | `ReceiptExtractor` behind a flag; candidates with confidence; the user confirms every line; purchase ≠ stock until confirmed | §13, A05, D-053 | 6 | 🟡 API and worker done (spec 008, D-126…D-129); off until the accuracy benchmark and privacy sign-off; app screens pending |
+| C2-C | Weekly plans and shopping list | Plans reserve proposed use without negative stock; shopping list via share sheet, copy and PDF | §4, D-081 | 5 | 🟡 API done: plans, soft reservations, list, text and PDF export (spec 007, D-120…D-123); app screens and share sheet pending |
+| C2-D | Leftovers and recipe variants | Leftover batches with portions; household variants of a recipe | §4 | 3 | 🟡 leftover batches API done (spec 007, D-124); recipe variants not started |
 | C2-E | Private sharing pilot | Share a cook with chosen people (no public surface); measure shared cooks per household | Part 1b gate | 4 | ⬜ |
 | C2-F | Exploration logging | With `personalization` consent, 1 of 5 slots sampled from the eligible top 20 with the propensity logged | D-051 | 2 | ⬜ |
 | C2-G | Passkeys | Add passkey sign-in if supported on both platforms | D-020 | 1.5 | ⬜ |

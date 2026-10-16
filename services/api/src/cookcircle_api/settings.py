@@ -66,6 +66,11 @@ class Settings(BaseSettings):
     ai_explainer_model: str = "claude-haiku-4-5-20251001"
     ai_receipt_model: str = "claude-sonnet-5-5"
     ai_timeout_seconds: float = 3.0
+    ai_receipt_timeout_seconds: float = 30.0
+
+    # Receipt import (C2-B). Images stay in the private bucket and are deleted after retention.
+    receipt_max_bytes: int = 10 * 1024 * 1024
+    receipt_image_retention_days: int = 30
 
     # Notifications (D-035).
     expo_access_token: SecretStr | None = None
@@ -94,6 +99,9 @@ class Settings(BaseSettings):
     fdc_api_key: SecretStr | None = None
     open_food_facts_user_agent: str = "CookCircle/0.1 (contact: dev@cookcircle.app)"
     open_food_facts_enabled: bool = False  # ODbL legal review first
+    open_food_facts_base_url: str = "https://world.openfoodfacts.org"
+    open_food_facts_timeout_seconds: float = 5.0
+    external_food_cache_days: int = 30
 
     # Observability (D-034).
     sentry_dsn: SecretStr | None = None
