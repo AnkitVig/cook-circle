@@ -89,5 +89,19 @@ def require_staff(role: str) -> Callable[..., Awaitable[Ctx]]:
     return dependency
 
 
+async def require_any_staff(ctx: Annotated[Ctx, Depends(get_ctx)]) -> Ctx:
+    """Any staff role with an MFA session (for read-only, redacted views like system health)."""
+    if ctx.claims.aal != "aal2":
+        raise ApiError(403, "mfa_required", "Staff actions need a two-factor verified session")
+    allowed = (
+        await ctx.session.execute(
+            text("select exists (select 1 from app.staff_roles where user_id = app.current_user_id())")
+        )
+    ).scalar_one()
+    if not allowed:
+        raise ApiError(403, "forbidden", "You don't have access to this")
+    return ctx
+
+
 CtxDep = Annotated[Ctx, Depends(get_ctx)]
 PublicSession = Annotated[AsyncSession, Depends(get_public_session)]

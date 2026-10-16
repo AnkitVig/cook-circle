@@ -9,11 +9,13 @@ from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
 from cookcircle_api.auth.deps import Ctx, require_staff
 from cookcircle_api.catalog import schemas as s
+from cookcircle_api.catalog.admin_routes import IdemKey, _body, _idempotent
 from cookcircle_api.common.errors import not_found
 from cookcircle_api.common.ops import audit
 
@@ -151,30 +153,39 @@ async def list_rights(ctx: Editor) -> list[RightsOut]:
     return [RightsOut.model_validate(dict(r._mapping)) for r in rows]
 
 
-@router.post("/content-rights", operation_id="adminCreateContentRights", status_code=201)
-async def create_rights(ctx: Editor, body: RightsIn) -> RightsOut:
-    """Each permission flag is independent; a source URL alone grants nothing (§11)."""
-    row = (
-        await ctx.session.execute(
-            text(
-                "insert into app.content_rights (owner, license_type, source_url, attribution, display_allowed,"
-                " store_allowed, offline_allowed, training_allowed, expires_at) values (:owner, :license_type,"
-                " :source_url, :attribution, :display_allowed, :store_allowed, :offline_allowed, :training_allowed,"
-                " :expires_at) returning *"
-            ),
-            body.model_dump(),
+@router.post(
+    "/content-rights", operation_id="adminCreateContentRights", status_code=201, response_model=RightsOut
+)
+async def create_rights(ctx: Editor, body: RightsIn, idempotency_key: IdemKey = None) -> JSONResponse:
+    """Each permission flag is independent; a source URL alone grants nothing (§11).
+
+    Idempotent: a double submit with the same key returns the first record instead of a duplicate.
+    """
+
+    async def run() -> RightsOut:
+        row = (
+            await ctx.session.execute(
+                text(
+                    "insert into app.content_rights (owner, license_type, source_url, attribution, display_allowed,"
+                    " store_allowed, offline_allowed, training_allowed, expires_at) values (:owner, :license_type,"
+                    " :source_url, :attribution, :display_allowed, :store_allowed, :offline_allowed,"
+                    " :training_allowed, :expires_at) returning *"
+                ),
+                body.model_dump(),
+            )
+        ).one()
+        await audit(
+            ctx.session,
+            actor_id=ctx.user_id,
+            role="editor",
+            action="rights.create",
+            resource_type="content_rights",
+            resource_id=str(row.id),
+            delta={"license_type": body.license_type, "training_allowed": body.training_allowed},
         )
-    ).one()
-    await audit(
-        ctx.session,
-        actor_id=ctx.user_id,
-        role="editor",
-        action="rights.create",
-        resource_type="content_rights",
-        resource_id=str(row.id),
-        delta={"license_type": body.license_type, "training_allowed": body.training_allowed},
-    )
-    return RightsOut.model_validate(dict(row._mapping))
+        return RightsOut.model_validate(dict(row._mapping))
+
+    return await _idempotent(ctx, "admin.rights.create", idempotency_key, _body(body), 201, run)
 
 
 class FoodHit(BaseModel):

@@ -64,6 +64,11 @@ async def test_content_rights_create_and_list_is_audited(new_user, owner_sql) ->
         {"r": created.json()["id"]},
     )
     assert audit[0][0] == 1
+    key = {"Idempotency-Key": "rights-double-submit"}
+    body = {"owner": "Dup kitchen", "license_type": "owned"}
+    first = await editor.post("/v1/admin/content-rights", json=body, headers=key)
+    second = await editor.post("/v1/admin/content-rights", json=body, headers=key)
+    assert first.json()["id"] == second.json()["id"]
     bad = await editor.post(
         "/v1/admin/content-rights",
         json={"owner": "x", "license_type": "y", "source_url": "javascript:alert(1)"},

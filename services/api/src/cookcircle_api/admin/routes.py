@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
-from cookcircle_api.auth.deps import Ctx, require_staff
+from cookcircle_api.auth.deps import Ctx, require_any_staff, require_staff
 from cookcircle_api.common.errors import not_found
 from cookcircle_api.common.ops import audit
 from cookcircle_api.common.switches import DEFAULTS, load_switches, reset_cache
@@ -19,7 +19,7 @@ from cookcircle_api.settings import get_settings
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
 Admin = Annotated[Ctx, Depends(require_staff("admin"))]
-Support = Annotated[Ctx, Depends(require_staff("support"))]
+AnyStaff = Annotated[Ctx, Depends(require_any_staff)]
 
 
 class SwitchOut(BaseModel):
@@ -100,7 +100,7 @@ async def set_switch(ctx: Admin, key: str, body: SwitchIn) -> SwitchOut:
 
 
 @router.get("/health", operation_id="adminHealth")
-async def health(ctx: Support) -> HealthOut:
+async def health(ctx: AnyStaff) -> HealthOut:
     """Redacted service health: counts only, no payloads (FR-12)."""
     row = (
         await ctx.session.execute(

@@ -251,3 +251,13 @@ async def test_ai_telemetry_from_receipts_passes_the_catalog_but_content_does_no
     )
     assert "raw_text" not in props and "items" not in props
     assert props["line_count"] == 12 and props["provider"] == "anthropic"
+
+
+async def test_health_is_visible_to_any_mfa_staff_role_but_not_users(new_user, owner_sql) -> None:
+    editor: User = await new_user(aal="aal2")
+    await owner_sql(
+        "insert into app.staff_roles (user_id, role) values (:u, 'editor')", {"u": str(editor.id)}
+    )
+    assert (await editor.get("/v1/admin/health")).status_code == 200
+    plain: User = await new_user(aal="aal2")
+    assert (await plain.get("/v1/admin/health")).status_code == 403
