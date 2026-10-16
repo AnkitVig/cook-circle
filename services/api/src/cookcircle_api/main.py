@@ -10,8 +10,11 @@ from pydantic import BaseModel
 from cookcircle_api.auth.deps import PublicSession
 from cookcircle_api.common.errors import install_error_handlers
 from cookcircle_api.common.switches import load_switches
+from cookcircle_api.cooking.routes import router as cooking_router
 from cookcircle_api.db import dispose_engines
 from cookcircle_api.identity.routes import router as identity_router
+from cookcircle_api.intake.routes import router as intake_router
+from cookcircle_api.pantry.routes import router as pantry_router
 from cookcircle_api.settings import get_settings
 
 MIN_APP_VERSION = "0.1.0"
@@ -71,7 +74,7 @@ def create_app() -> FastAPI:
         """Kill switches for the app, refreshed on foreground (D-041)."""
         return ConfigResponse(switches=await load_switches(session), min_app_version=MIN_APP_VERSION)
 
-    for router in (identity_router,):
+    for router in (identity_router, pantry_router, cooking_router, intake_router):
         app.include_router(router)
     return app
 

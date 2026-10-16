@@ -402,3 +402,58 @@ Revisit when: more than 50,000 consented impressions (train LambdaRank), or more
 ### D-056 — Community "For you" feed reuses the engine but stays off until the Cycle 3 gate
 Accepted · 2026-10-15 · Architect · Social
 Decision: the Following feed is chronological (D-062). A ranked "For you" tab (posts scored by predicted cook-from-post, save and reaction rates, with the same integrity and diet-safety filters) is built behind `social.for_you.enabled`, default off, as the PRD requires a chronological feed first.
+
+---
+
+## 12. Kitchen: pantry, cooking and intake (E04, E06)
+
+### D-110 — Duplicate pantry taps return the existing lot; `new_lot` records a separate purchase
+Accepted · 2026-10-15 · Architect · Domain
+Decision: `POST /v1/pantry/items` with `new_lot: false` (the default) returns the household's oldest non-empty lot of that ingredient, preferring one in the same unit, and leaves it unchanged. If that lot's amount is unknown and the request has a quantity, the amount is filled in. A known amount is never overwritten by a tap. Lots that ran out (`empty`) do not absorb taps: a new lot is created. `new_lot: true` always creates a lot (two spinach purchases, FR-03). Concurrent adds of the same ingredient are serialized with `pg_advisory_xact_lock` keyed on household and ingredient, so the lots → household lock order (D-112) is preserved.
+Alternatives: a unique index on (household, ingredient) (would forbid separate purchases); dedupe only by idempotency key (two taps send two keys).
+
+### D-111 — Cook plan across several lots
+Accepted · 2026-10-15 · Architect · Domain · extends D-016
+Decision: recipe lines for the same ingredient are summed when they share a unit. With mixed units the ingredient is `verify_remaining`. Known stock in the recipe's unit that covers the amount is `deducted`, drawn oldest label date first, then purchase date, then creation. When known same-unit stock is short but other lots have an unknown amount or a different unit, the line is `verify_remaining` and nothing is deducted. Lots that ran out count as known 0, so a cook racing an earlier cook of the last 200 g gets `insufficient` (409), not a silent `not_in_pantry`. With `accept_shortfall`, every short same-unit lot is set to 0. `used` may only name recipe ingredients; substitutions come later.
+Consequences: users with an old empty lot see a reviewable shortfall until they remove it or add stock.
+
+### D-112 — Kitchen lock order, membership re-check and idempotency semantics
+Accepted · 2026-10-15 · Architect · Domain · constitution V
+Decision: every stock mutation takes locks in one order: the caller's `household_members` row `FOR SHARE` (blocks a concurrent removal, T13) → pantry lots `FOR UPDATE` by id → the household row (revision bump). Intake takes membership → cook row. Any active member may add, edit, remove, cook and undo household stock. Idempotency (`common/idempotent.py`): a concurrent request with the same key waits for the first and replays its stored response. Any error rolls back the whole transaction, including the key claim, so a 409 is not replayed and the user can retry with `accept_shortfall`. `cook_events.operation_key` = `user_id:key`, so `cook_retry_guard` is a second line of defence.
+
+### D-113 — Undo reports dependent intake as a count only (migration 0005)
+Accepted · 2026-10-15 · Architect · Privacy
+Context: §11 says undoing a cook with dependent intake must show the discrepancy, but RLS hides other members' diaries (constitution II).
+Decision: `app.cook_dependent_intake_count(uuid)`, a SECURITY DEFINER function, returns only the number of active entries on a batch in a household the caller belongs to. Undo returns it as `dependent_intake_entries` and never edits any diary. Logging a portion of an undone cook returns 409 `cook_undone`. Disclosure is no more than `portions_remaining` already reveals.
+
+### D-114 — Removing a lot is a hard delete; history survives in movements
+Accepted · 2026-10-15 · Architect · Domain
+Decision: `DELETE /v1/pantry/lots/{id}` writes a `remove` movement, then deletes the row. Movements and cook usage keep ingredient, unit and amounts, and their lot reference becomes NULL (FK `SET NULL`). Undo of a cook whose lot was removed re-creates a lot with the restored amount.
+
+### D-115 — Intake snapshots for portions and manual food
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: a `cook_portion` entry's snapshot is the cook's per-serving snapshot (Part 1d format) with every nutrient value multiplied by the portions as exact Decimal strings, `basis: "logged_portion"`. Null stays null, and the sources and assumptions are carried over. A manual entry stores what the user typed, `basis: "manual_entry"`; anything not typed is null. `portions_remaining` is decremented under a lock on the cook row. Logging more than remains returns 409 `portion_exceeds_batch`. Deleting or reducing an entry returns portions to the batch, capped at `servings_made`.
+
+### D-116 — Day totals: logged food only, partial data explicit
+Accepted · 2026-10-15 · Architect · Nutrition · T49
+Decision: `GET /v1/me/intake/summary` sums active entries for the local date. For each of energy, protein, carbohydrate and fat it returns `total` (sum of known values), `known_entries` and `incomplete_entries`. `total` is null, not 0, when entries exist but none has that nutrient. The response is labelled `basis: "logged_food"`. `local_date` is fixed at write time from the profile's time zone, and an explicit override is allowed (§16).
+
+### D-117 — "Use soon" hint thresholds
+Accepted · 2026-10-15 · Product · Domain
+Decision: `use_soon_hint` is true when the label date (any type) is within 3 days, or when `created_at + ingredient.use_soon_days` falls within 2 days, in the household's time zone. It is false for empty lots. It is named a hint because it is a priority heuristic, not a safety judgement (FR-03).
+Revisit when: E05 needs a graded use-soon score.
+
+### D-118 — Catalog-food intake waits for the nutrition engine
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: `kind: "catalog_food"` is in the contract but returns 501 `not_yet_available`. A TODO hook in `intake/routes.py` will call the nutrition module's service interface (another branch) for a versioned snapshot. No nutrient maths for catalog foods is duplicated here.
+
+### D-119 — Privacy-review hardening of kitchen idempotency and attribution
+Accepted · 2026-10-15 · Architect · Privacy
+Context: privacy review of the E04/E06 diff (no blockers).
+Decision:
+- Household-scoped idempotency scopes include the household id (`pantry.add:<hid>`, `cook.confirm:<hid>`, `cook.undo:<hid>`). A user who switches households never gets a stale replay from the old one.
+- `intake.log` stores only `{id}` in `idempotency_keys`. A replay re-reads the entry under RLS, so diary content is never duplicated there.
+- `impression_id` on a cook must be one of the caller's own impressions (RLS own-only), otherwise 422 `unknown_impression`.
+- Intake edits and deletes that touch the shared batch re-check membership with the T13 lock first.
+- Changing portions on an undone cook is 409 `cook_undone`.
+Open (not in this change): a purge job for expired `idempotency_keys`, honouring `expires_at` on replay, and adding the table to the account-deletion ledger (common/ops.py is shared). Tighten the `intake_revisions` WITH CHECK in 0002 to require entry ownership in a later migration.
