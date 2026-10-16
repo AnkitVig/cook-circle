@@ -96,10 +96,10 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Depends | Size | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E04-T01 | Pantry schema | `pantry_lots` (household-scoped, quantity nullable, unit, dates, location), stock version column | §11, FR-03 | E02-T01, E03-T01 | 0.5 | ⬜ |
-| E04-T02 | Pantry API | Add (idempotent, no duplicate lots on double tap), edit, remove, unknown amount; staples confirmed explicitly | FR-03 | E04-T01 | 1.5 | ⬜ |
+| E04-T01 | Pantry schema | `pantry_lots` (household-scoped, quantity nullable, unit, dates, location), stock version column | §11, FR-03 | E02-T01, E03-T01 | 0.5 | ✅ |
+| E04-T02 | Pantry API | Add (idempotent, no duplicate lots on double tap), edit, remove, unknown amount; staples confirmed explicitly | FR-03 | E04-T01 | 1.5 | ✅ |
 | E04-T03 | Mobile pantry on API | Kitchen tab + picker use TanStack Query with household-scoped keys; offline read-only with reconnect message | FR-03, A08, §16 | E04-T02 | 1.5 | ⬜ |
-| E04-T04 | Lots and dates | Separate purchase dates (two spinach purchases), opened date, "use soon" heuristic labelled as a heuristic | FR-03 | E04-T02 | 1 | ⬜ |
+| E04-T04 | Lots and dates | Separate purchase dates (two spinach purchases), opened date, "use soon" heuristic labelled as a heuristic | FR-03 | E04-T02 | 1 | ✅ |
 | E04-T05 | Household refresh | Changes by another member appear within 15 s in the foreground (polling/invalidation) | §15 | E04-T03 | 0.5 | ⬜ |
 
 ### E05 · Recommendations and chooser — 6 ew
@@ -116,11 +116,11 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Depends | Size | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E06-T01 | Cook confirmation transaction | Review of actual amounts; one transaction; lots locked in ID order; idempotency key; outbox; insufficient stock returns a reviewable conflict; T07, T08, T10 | FR-08, constitution V | E04-T02 | 2 | ⬜ |
-| E06-T02 | Concurrency and retry tests | Two concurrent cooks can't deduct the same last 200 g; retries return the same result; undo is a compensating transaction | FR-08 | E06-T01 | 1 | ⬜ |
-| E06-T03 | Portion logging | Log a share of a cooked batch (0.5 of 4 portions); multiple occasions; the batch is never re-deducted | FR-09 | E06-T01 | 1.5 | ⬜ |
-| E06-T04 | Other-food logging | Food search from the reviewed catalog; manual calorie/macro entry; never mutates the pantry | FR-09 | E03-T06 | 1 | ⬜ |
-| E06-T05 | Day view | Totals "based on logged food", partial-data notice (T49), targets shown only if set, neutral colours, local-date semantics across time zones | FR-09, §16 | E06-T03 | 1.5 | ⬜ |
+| E06-T01 | Cook confirmation transaction | Review of actual amounts; one transaction; lots locked in ID order; idempotency key; outbox; insufficient stock returns a reviewable conflict; T07, T08, T10 | FR-08, constitution V | E04-T02 | 2 | ✅ |
+| E06-T02 | Concurrency and retry tests | Two concurrent cooks can't deduct the same last 200 g; retries return the same result; undo is a compensating transaction | FR-08 | E06-T01 | 1 | ✅ |
+| E06-T03 | Portion logging | Log a share of a cooked batch (0.5 of 4 portions); multiple occasions; the batch is never re-deducted | FR-09 | E06-T01 | 1.5 | ✅ |
+| E06-T04 | Other-food logging | Food search from the reviewed catalog; manual calorie/macro entry; never mutates the pantry | FR-09 | E03-T06 | 1 | 🟡 |
+| E06-T05 | Day view | Totals "based on logged food", partial-data notice (T49), targets shown only if set, neutral colours, local-date semantics across time zones | FR-09, §16 | E06-T03 | 1.5 | 🟡 |
 
 ### E07 · Settings, privacy, history and sharing — 5 ew 🔒
 

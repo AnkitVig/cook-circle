@@ -8,3 +8,5 @@ node_modules/
 .DS_Store
 .claude/worktrees/
 services/api/var/
+__pycache__/
+*.pyc
