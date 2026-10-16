@@ -5,6 +5,288 @@ export type ClientOptions = {
 };
 
 /**
+ * AcceptInvite
+ */
+export type AcceptInvite = {
+    /**
+     * Code
+     */
+    code?: string | null;
+    /**
+     * Token
+     */
+    token?: string | null;
+};
+
+/**
+ * AdminRecipeOut
+ */
+export type AdminRecipeOut = {
+    /**
+     * Current Version Id
+     */
+    current_version_id: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Published At
+     */
+    published_at: string | null;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Trust Tier
+     */
+    trust_tier: number;
+    /**
+     * Versions
+     */
+    versions: Array<VersionOut>;
+    /**
+     * Withdrawn At
+     */
+    withdrawn_at: string | null;
+};
+
+/**
+ * AgeAttestation
+ */
+export type AgeAttestation = {
+    /**
+     * Birth Year
+     */
+    birth_year: number;
+    /**
+     * Install Id
+     */
+    install_id: string;
+};
+
+/**
+ * AliasIn
+ */
+export type AliasIn = {
+    /**
+     * Alias
+     */
+    alias: string;
+    /**
+     * Locale
+     */
+    locale?: string;
+};
+
+/**
+ * AliasOut
+ */
+export type AliasOut = {
+    /**
+     * Alias
+     */
+    alias: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locale
+     */
+    locale: string;
+};
+
+/**
+ * AllergenIn
+ */
+export type AllergenIn = {
+    /**
+     * Status
+     */
+    status: 'contains' | 'may_contain' | 'free' | 'unknown';
+};
+
+/**
+ * AllergenLink
+ */
+export type AllergenLink = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Status
+     */
+    status: 'contains' | 'may_contain' | 'free' | 'unknown';
+};
+
+/**
+ * ConfigResponse
+ */
+export type ConfigResponse = {
+    /**
+     * Min App Version
+     */
+    min_app_version: string;
+    /**
+     * Switches
+     */
+    switches: {
+        [key: string]: boolean;
+    };
+};
+
+/**
+ * ConsentState
+ */
+export type ConsentState = {
+    /**
+     * Marketing Email
+     */
+    marketing_email?: boolean;
+    /**
+     * Model Training
+     */
+    model_training?: boolean;
+    /**
+     * Personalization
+     */
+    personalization?: boolean;
+    /**
+     * Product Analytics
+     */
+    product_analytics?: boolean;
+};
+
+/**
+ * ConversionIn
+ */
+export type ConversionIn = {
+    /**
+     * Edible Fraction
+     */
+    edible_fraction?: number | string;
+    /**
+     * Food State
+     */
+    food_state?: string;
+    /**
+     * Grams
+     */
+    grams: number | string;
+    /**
+     * Source
+     */
+    source: string;
+};
+
+/**
+ * ConversionOut
+ */
+export type ConversionOut = {
+    /**
+     * Edible Fraction
+     */
+    edible_fraction: string;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Grams
+     */
+    grams: string;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Unit
+     */
+    unit: string;
+};
+
+/**
+ * DeviceTokenIn
+ */
+export type DeviceTokenIn = {
+    /**
+     * Platform
+     */
+    platform: 'ios' | 'android';
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * FoodAmountOut
+ */
+export type FoodAmountOut = {
+    food: FoodOut;
+    nutrition: Nutrition;
+};
+
+/**
+ * FoodOut
+ */
+export type FoodOut = {
+    /**
+     * Data Version
+     */
+    data_version: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Description Fr
+     */
+    description_fr: string | null;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id?: string | null;
+    /**
+     * Ingredient Name
+     */
+    ingredient_name?: string | null;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Source Label
+     */
+    source_label: string;
+};
+
+/**
+ * HTTPValidationError
+ */
+export type HttpValidationError = {
+    /**
+     * Detail
+     */
+    detail?: Array<ValidationError>;
+};
+
+/**
  * HealthResponse
  */
 export type HealthResponse = {
@@ -13,6 +295,2156 @@ export type HealthResponse = {
      */
     status: string;
 };
+
+/**
+ * HouseholdOut
+ */
+export type HouseholdOut = {
+    /**
+     * Currency
+     */
+    currency: string;
+    /**
+     * Default Servings
+     */
+    default_servings: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Members
+     */
+    members: Array<MemberOut>;
+    /**
+     * My Role
+     */
+    my_role: 'owner' | 'member';
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Pantry Revision
+     */
+    pantry_revision: number;
+    /**
+     * Time Zone
+     */
+    time_zone: string;
+};
+
+/**
+ * HouseholdPatch
+ */
+export type HouseholdPatch = {
+    /**
+     * Default Servings
+     */
+    default_servings?: number | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
+ * IngredientDetail
+ */
+export type IngredientDetail = {
+    /**
+     * Aliases
+     */
+    aliases: Array<string>;
+    /**
+     * Allergens
+     */
+    allergens: Array<AllergenLink>;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Conversions
+     */
+    conversions: Array<ConversionOut>;
+    /**
+     * Cuisines
+     */
+    cuisines: Array<string>;
+    /**
+     * Default Unit
+     */
+    default_unit: string;
+    /**
+     * Diet Tags
+     */
+    diet_tags: Array<string>;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Staple
+     */
+    is_staple: boolean;
+    /**
+     * Matched Alias
+     */
+    matched_alias?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    nutrition_food: MappedFood | null;
+    /**
+     * Review Status
+     */
+    review_status: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Use Soon Days
+     */
+    use_soon_days: number | null;
+};
+
+/**
+ * IngredientIn
+ */
+export type IngredientIn = {
+    /**
+     * Aliases
+     */
+    aliases?: Array<string>;
+    /**
+     * Allergens
+     */
+    allergens?: {
+        [key: string]: 'contains' | 'may_contain' | 'free' | 'unknown';
+    };
+    /**
+     * Category
+     */
+    category: 'produce' | 'dairy_eggs' | 'protein' | 'grains' | 'pulses' | 'spices' | 'pantry' | 'staples';
+    /**
+     * Cuisines
+     */
+    cuisines?: Array<'indian' | 'american' | 'canadian'>;
+    /**
+     * Default Unit
+     */
+    default_unit: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup';
+    /**
+     * Diet Tags
+     */
+    diet_tags?: Array<string>;
+    /**
+     * Emoji
+     */
+    emoji?: string | null;
+    /**
+     * Food State
+     */
+    food_state?: string;
+    /**
+     * Is Staple
+     */
+    is_staple?: boolean;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Review Status
+     */
+    review_status?: 'draft' | 'reviewed' | 'retired';
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Use Soon Days
+     */
+    use_soon_days?: number | null;
+};
+
+/**
+ * IngredientOut
+ */
+export type IngredientOut = {
+    /**
+     * Aliases
+     */
+    aliases: Array<string>;
+    /**
+     * Allergens
+     */
+    allergens: Array<AllergenLink>;
+    /**
+     * Category
+     */
+    category: string;
+    /**
+     * Cuisines
+     */
+    cuisines: Array<string>;
+    /**
+     * Default Unit
+     */
+    default_unit: string;
+    /**
+     * Diet Tags
+     */
+    diet_tags: Array<string>;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Staple
+     */
+    is_staple: boolean;
+    /**
+     * Matched Alias
+     */
+    matched_alias?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Review Status
+     */
+    review_status: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Use Soon Days
+     */
+    use_soon_days: number | null;
+};
+
+/**
+ * IngredientPatch
+ */
+export type IngredientPatch = {
+    /**
+     * Category
+     */
+    category?: 'produce' | 'dairy_eggs' | 'protein' | 'grains' | 'pulses' | 'spices' | 'pantry' | 'staples' | null;
+    /**
+     * Cuisines
+     */
+    cuisines?: Array<'indian' | 'american' | 'canadian'> | null;
+    /**
+     * Default Unit
+     */
+    default_unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+    /**
+     * Diet Tags
+     */
+    diet_tags?: Array<string> | null;
+    /**
+     * Emoji
+     */
+    emoji?: string | null;
+    /**
+     * Is Staple
+     */
+    is_staple?: boolean | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+    /**
+     * Review Status
+     */
+    review_status?: 'draft' | 'reviewed' | 'retired' | null;
+    /**
+     * Use Soon Days
+     */
+    use_soon_days?: number | null;
+};
+
+/**
+ * InviteCreated
+ */
+export type InviteCreated = {
+    /**
+     * Code
+     *
+     * Human-readable code, shown once
+     */
+    code: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Url
+     *
+     * Universal link, shown once
+     */
+    url: string;
+};
+
+/**
+ * InviteIn
+ */
+export type InviteIn = {
+    /**
+     * Email
+     */
+    email: string;
+};
+
+/**
+ * InviteOut
+ */
+export type InviteOut = {
+    /**
+     * Accepted At
+     */
+    accepted_at: string | null;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Revoked At
+     */
+    revoked_at: string | null;
+};
+
+/**
+ * MappedFood
+ */
+export type MappedFood = {
+    /**
+     * Confidence
+     */
+    confidence: string;
+    /**
+     * Data Version
+     */
+    data_version: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Food Id
+     */
+    food_id: string;
+    /**
+     * Provider
+     */
+    provider: string;
+};
+
+/**
+ * MappingDecision
+ */
+export type MappingDecision = {
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * MappingIn
+ */
+export type MappingIn = {
+    /**
+     * Confidence
+     */
+    confidence?: number | string;
+    /**
+     * Food Source Id
+     */
+    food_source_id: string;
+    /**
+     * Food State
+     */
+    food_state?: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+};
+
+/**
+ * MappingOut
+ */
+export type MappingOut = {
+    /**
+     * Confidence
+     */
+    confidence: string;
+    /**
+     * Data Version
+     */
+    data_version: string;
+    /**
+     * Food Description
+     */
+    food_description: string;
+    /**
+     * Food Source Id
+     */
+    food_source_id: string;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Ingredient Name
+     */
+    ingredient_name: string;
+    /**
+     * Method
+     */
+    method: string;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Review Note
+     */
+    review_note: string | null;
+    /**
+     * Review Status
+     */
+    review_status: string;
+    /**
+     * Reviewed At
+     */
+    reviewed_at: string | null;
+    /**
+     * Reviewed By
+     */
+    reviewed_by: string | null;
+    /**
+     * Supersedes Id
+     */
+    supersedes_id: string | null;
+};
+
+/**
+ * MeOut
+ */
+export type MeOut = {
+    consents: ConsentState;
+    household: HouseholdOut;
+    /**
+     * Pending Deletion At
+     */
+    pending_deletion_at: string | null;
+    preferences: Preferences;
+    profile: ProfileOut;
+    /**
+     * Staff Roles
+     */
+    staff_roles: Array<string>;
+    targets: TargetsOut | null;
+};
+
+/**
+ * MemberOut
+ */
+export type MemberOut = {
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Is Me
+     */
+    is_me: boolean;
+    /**
+     * Joined At
+     */
+    joined_at: string;
+    /**
+     * Role
+     */
+    role: 'owner' | 'member';
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * NotificationPref
+ */
+export type NotificationPref = {
+    /**
+     * Channel
+     */
+    channel: 'push' | 'email' | 'in_app';
+    /**
+     * Enabled
+     */
+    enabled: boolean;
+    /**
+     * Kind
+     */
+    kind: 'cook_reminder' | 'household' | 'social' | 'chat' | 'digest';
+    /**
+     * Quiet End
+     */
+    quiet_end?: number | null;
+    /**
+     * Quiet Start
+     */
+    quiet_start?: number | null;
+};
+
+/**
+ * NutrientValue
+ */
+export type NutrientValue = {
+    /**
+     * Display
+     *
+     * Rounded by the shared server rule; show this
+     */
+    display: string;
+    /**
+     * Value
+     *
+     * Unrounded decimal string; use for arithmetic
+     */
+    value: string;
+};
+
+/**
+ * Nutrition
+ *
+ * Part 1d snapshot. A null nutrient is unknown and must display as "—", never 0.
+ */
+export type Nutrition = {
+    /**
+     * Amount
+     */
+    amount?: string | null;
+    /**
+     * Assumptions
+     */
+    assumptions: Array<string>;
+    /**
+     * Basis
+     */
+    basis: string;
+    /**
+     * Grams
+     */
+    grams?: string | null;
+    /**
+     * Missing
+     */
+    missing: Array<string>;
+    /**
+     * Nutrients
+     */
+    nutrients: {
+        [key: string]: NutrientValue | null;
+    };
+    /**
+     * Portions
+     */
+    portions?: string | null;
+    /**
+     * Servings
+     */
+    servings?: number | null;
+    /**
+     * Sources
+     */
+    sources: Array<NutritionSource>;
+    /**
+     * Status
+     */
+    status: 'complete' | 'partial' | 'unknown';
+    /**
+     * Unit
+     */
+    unit?: string | null;
+};
+
+/**
+ * NutritionSource
+ */
+export type NutritionSource = {
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Version
+     */
+    version: string;
+};
+
+/**
+ * Preferences
+ */
+export type Preferences = {
+    /**
+     * Allergens
+     */
+    allergens?: Array<'peanut' | 'tree_nut' | 'milk' | 'egg' | 'wheat' | 'soy' | 'fish' | 'shellfish' | 'sesame' | 'mustard' | 'sulphites'>;
+    /**
+     * Cuisines
+     */
+    cuisines?: Array<'indian' | 'american' | 'canadian'>;
+    /**
+     * Diet Pattern
+     */
+    diet_pattern?: 'none' | 'vegetarian' | 'eggetarian' | 'vegan' | 'jain' | 'pescatarian';
+    /**
+     * Disliked Ingredient Ids
+     */
+    disliked_ingredient_ids?: Array<string>;
+    /**
+     * Exclusions
+     */
+    exclusions?: Array<'no_beef' | 'no_pork' | 'halal'>;
+    /**
+     * Share Exclusions With Household
+     */
+    share_exclusions_with_household?: boolean;
+    /**
+     * Spice Level
+     */
+    spice_level?: number;
+};
+
+/**
+ * PrivacyRequestOut
+ */
+export type PrivacyRequestOut = {
+    /**
+     * Completed At
+     */
+    completed_at: string | null;
+    /**
+     * Due At
+     */
+    due_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'export' | 'delete_account';
+    /**
+     * Requested At
+     */
+    requested_at: string;
+    /**
+     * Status
+     */
+    status: string;
+};
+
+/**
+ * ProfileOut
+ */
+export type ProfileOut = {
+    /**
+     * Adult Attested
+     */
+    adult_attested: boolean;
+    /**
+     * Country
+     */
+    country: string;
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Locale
+     */
+    locale: string;
+    /**
+     * Onboarded
+     */
+    onboarded: boolean;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Time Zone
+     */
+    time_zone: string;
+    /**
+     * Unit System
+     */
+    unit_system: string;
+};
+
+/**
+ * ProfilePatch
+ */
+export type ProfilePatch = {
+    /**
+     * Country
+     */
+    country?: 'CA' | 'US' | null;
+    /**
+     * Display Name
+     */
+    display_name?: string | null;
+    /**
+     * Locale
+     */
+    locale?: 'en-CA' | 'fr-CA' | 'en-US' | null;
+    /**
+     * Onboarded
+     */
+    onboarded?: boolean | null;
+    /**
+     * Time Zone
+     */
+    time_zone?: string | null;
+    /**
+     * Unit System
+     */
+    unit_system?: 'metric' | 'us' | null;
+};
+
+/**
+ * PublishCheck
+ */
+export type PublishCheck = {
+    /**
+     * Blockers
+     */
+    blockers: Array<string>;
+    nutrition: Nutrition;
+    /**
+     * Ready
+     */
+    ready: boolean;
+    /**
+     * Unmapped Ingredients
+     */
+    unmapped_ingredients: Array<string>;
+    /**
+     * Version Id
+     */
+    version_id: string;
+};
+
+/**
+ * PublishIn
+ */
+export type PublishIn = {
+    /**
+     * Allow Partial Nutrition
+     *
+     * Publish with partial nutrition; the snapshot lists what is missing
+     */
+    allow_partial_nutrition?: boolean;
+    /**
+     * Version Id
+     */
+    version_id: string;
+};
+
+/**
+ * RecipeCreate
+ */
+export type RecipeCreate = {
+    /**
+     * Slug
+     */
+    slug: string;
+    version: VersionIn;
+};
+
+/**
+ * RecipeDetail
+ */
+export type RecipeDetail = {
+    /**
+     * Categories
+     */
+    categories: Array<string>;
+    /**
+     * Cuisine
+     */
+    cuisine: string;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Equipment
+     */
+    equipment: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ingredients
+     */
+    ingredients: Array<RecipeIngredientOut>;
+    /**
+     * Meal Types
+     */
+    meal_types: Array<string>;
+    /**
+     * Per serving; null when never computed
+     */
+    nutrition: Nutrition | null;
+    /**
+     * Nutrition Attribution
+     */
+    nutrition_attribution: string | null;
+    nutrition_for_servings: Nutrition | null;
+    /**
+     * Review Label
+     *
+     * "reviewed" or "draft, not yet reviewed"
+     */
+    review_label: string;
+    /**
+     * Review State
+     */
+    review_state: string;
+    /**
+     * Scale
+     */
+    scale: string;
+    /**
+     * Servings
+     *
+     * Requested servings the ingredient amounts are scaled to
+     */
+    servings: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    source: RecipeSource | null;
+    /**
+     * Spice
+     */
+    spice: number;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Steps
+     */
+    steps: Array<string>;
+    /**
+     * Summary
+     */
+    summary: string | null;
+    /**
+     * Time Minutes
+     */
+    time_minutes: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    /**
+     * Yield Servings
+     */
+    yield_servings: number;
+};
+
+/**
+ * RecipeIngredientOut
+ */
+export type RecipeIngredientOut = {
+    /**
+     * Amount
+     *
+     * Scaled to the requested servings; null = unknown amount
+     */
+    amount: string | null;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Optional
+     */
+    optional: boolean;
+    /**
+     * Preparation Note
+     */
+    preparation_note: string | null;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Unit
+     */
+    unit: string;
+};
+
+/**
+ * RecipeLineIn
+ */
+export type RecipeLineIn = {
+    /**
+     * Amount
+     */
+    amount?: number | string | null;
+    /**
+     * Food State
+     */
+    food_state?: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Optional
+     */
+    optional?: boolean;
+    /**
+     * Preparation Note
+     */
+    preparation_note?: string | null;
+    /**
+     * Unit
+     */
+    unit: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup';
+};
+
+/**
+ * RecipeSource
+ */
+export type RecipeSource = {
+    /**
+     * Attribution
+     */
+    attribution: string | null;
+    /**
+     * License Type
+     */
+    license_type: string;
+    /**
+     * Owner
+     */
+    owner: string;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+};
+
+/**
+ * RecipeSummary
+ */
+export type RecipeSummary = {
+    /**
+     * Categories
+     */
+    categories: Array<string>;
+    /**
+     * Cuisine
+     */
+    cuisine: string;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Meal Types
+     */
+    meal_types: Array<string>;
+    /**
+     * Per serving; null when never computed
+     */
+    nutrition: Nutrition | null;
+    /**
+     * Review Label
+     *
+     * "reviewed" or "draft, not yet reviewed"
+     */
+    review_label: string;
+    /**
+     * Review State
+     */
+    review_state: string;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Spice
+     */
+    spice: number;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Time Minutes
+     */
+    time_minutes: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    /**
+     * Yield Servings
+     */
+    yield_servings: number;
+};
+
+/**
+ * RepointIn
+ */
+export type RepointIn = {
+    /**
+     * Food Source Id
+     */
+    food_source_id: string;
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * TargetsIn
+ */
+export type TargetsIn = {
+    /**
+     * Carb G
+     */
+    carb_g?: number | string | null;
+    /**
+     * Fat G
+     */
+    fat_g?: number | string | null;
+    /**
+     * Kcal
+     */
+    kcal?: number | string | null;
+    /**
+     * Mode
+     */
+    mode: 'none' | 'more_protein' | 'custom';
+    /**
+     * Protein G
+     */
+    protein_g?: number | string | null;
+};
+
+/**
+ * TargetsOut
+ */
+export type TargetsOut = {
+    /**
+     * Carb G
+     */
+    carb_g: string | null;
+    /**
+     * Effective From
+     */
+    effective_from: string;
+    /**
+     * Fat G
+     */
+    fat_g: string | null;
+    /**
+     * Implied Kcal
+     *
+     * 4/4/9 energy implied by the gram targets (FR-04)
+     */
+    implied_kcal: string | null;
+    /**
+     * Kcal
+     */
+    kcal: string | null;
+    /**
+     * Mode
+     */
+    mode: 'none' | 'more_protein' | 'custom';
+    /**
+     * Protein G
+     */
+    protein_g: string | null;
+};
+
+/**
+ * TransferOwnership
+ */
+export type TransferOwnership = {
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * ValidationError
+ */
+export type ValidationError = {
+    /**
+     * Context
+     */
+    ctx?: {
+        [key: string]: unknown;
+    };
+    /**
+     * Input
+     */
+    input?: unknown;
+    /**
+     * Location
+     */
+    loc: Array<string | number>;
+    /**
+     * Message
+     */
+    msg: string;
+    /**
+     * Error Type
+     */
+    type: string;
+};
+
+/**
+ * VersionIn
+ */
+export type VersionIn = {
+    /**
+     * Categories
+     */
+    categories?: Array<string>;
+    /**
+     * Cuisine
+     */
+    cuisine: 'indian' | 'american' | 'canadian';
+    /**
+     * Emoji
+     */
+    emoji?: string | null;
+    /**
+     * Equipment
+     */
+    equipment?: Array<string>;
+    /**
+     * Ingredients
+     */
+    ingredients: Array<RecipeLineIn>;
+    /**
+     * Meal Types
+     */
+    meal_types?: Array<'breakfast' | 'lunch' | 'dinner' | 'snack'>;
+    /**
+     * Nutrition Assumptions
+     */
+    nutrition_assumptions?: Array<string>;
+    /**
+     * Rights Id
+     */
+    rights_id?: string | null;
+    /**
+     * Spice
+     */
+    spice?: number;
+    /**
+     * Steps
+     */
+    steps: Array<string>;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+    /**
+     * Time Minutes
+     */
+    time_minutes: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Yield Servings
+     */
+    yield_servings: number;
+};
+
+/**
+ * VersionOut
+ */
+export type VersionOut = {
+    /**
+     * Id
+     */
+    id: string;
+    nutrition: Nutrition | null;
+    /**
+     * Published At
+     */
+    published_at: string | null;
+    /**
+     * Review State
+     */
+    review_state: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version Number
+     */
+    version_number: number;
+};
+
+/**
+ * VersionReview
+ */
+export type VersionReview = {
+    /**
+     * Decision
+     */
+    decision: 'reviewed' | 'rejected';
+    /**
+     * Note
+     */
+    note?: string | null;
+};
+
+/**
+ * WithdrawIn
+ */
+export type WithdrawIn = {
+    /**
+     * Reason
+     */
+    reason: string;
+};
+
+export type AdminCreateIngredientData = {
+    body: IngredientIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/ingredients';
+};
+
+export type AdminCreateIngredientErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminCreateIngredientError = AdminCreateIngredientErrors[keyof AdminCreateIngredientErrors];
+
+export type AdminCreateIngredientResponses = {
+    /**
+     * Successful Response
+     */
+    201: IngredientDetail;
+};
+
+export type AdminCreateIngredientResponse = AdminCreateIngredientResponses[keyof AdminCreateIngredientResponses];
+
+export type AdminUpdateIngredientData = {
+    body: IngredientPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}';
+};
+
+export type AdminUpdateIngredientErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminUpdateIngredientError = AdminUpdateIngredientErrors[keyof AdminUpdateIngredientErrors];
+
+export type AdminUpdateIngredientResponses = {
+    /**
+     * Successful Response
+     */
+    200: IngredientDetail;
+};
+
+export type AdminUpdateIngredientResponse = AdminUpdateIngredientResponses[keyof AdminUpdateIngredientResponses];
+
+export type AdminAddAliasData = {
+    body: AliasIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}/aliases';
+};
+
+export type AdminAddAliasErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminAddAliasError = AdminAddAliasErrors[keyof AdminAddAliasErrors];
+
+export type AdminAddAliasResponses = {
+    /**
+     * Successful Response
+     */
+    201: AliasOut;
+};
+
+export type AdminAddAliasResponse = AdminAddAliasResponses[keyof AdminAddAliasResponses];
+
+export type AdminDeleteAliasData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+        /**
+         * Alias Id
+         */
+        alias_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}/aliases/{alias_id}';
+};
+
+export type AdminDeleteAliasErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminDeleteAliasError = AdminDeleteAliasErrors[keyof AdminDeleteAliasErrors];
+
+export type AdminDeleteAliasResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AdminDeleteAliasResponse = AdminDeleteAliasResponses[keyof AdminDeleteAliasResponses];
+
+export type AdminDeleteAllergenData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+        /**
+         * Code
+         */
+        code: 'peanut' | 'tree_nut' | 'milk' | 'egg' | 'wheat' | 'soy' | 'fish' | 'shellfish' | 'sesame' | 'mustard' | 'sulphites';
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}/allergens/{code}';
+};
+
+export type AdminDeleteAllergenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminDeleteAllergenError = AdminDeleteAllergenErrors[keyof AdminDeleteAllergenErrors];
+
+export type AdminDeleteAllergenResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type AdminDeleteAllergenResponse = AdminDeleteAllergenResponses[keyof AdminDeleteAllergenResponses];
+
+export type AdminSetAllergenData = {
+    body: AllergenIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+        /**
+         * Code
+         */
+        code: 'peanut' | 'tree_nut' | 'milk' | 'egg' | 'wheat' | 'soy' | 'fish' | 'shellfish' | 'sesame' | 'mustard' | 'sulphites';
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}/allergens/{code}';
+};
+
+export type AdminSetAllergenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminSetAllergenError = AdminSetAllergenErrors[keyof AdminSetAllergenErrors];
+
+export type AdminSetAllergenResponses = {
+    /**
+     * Successful Response
+     */
+    200: IngredientDetail;
+};
+
+export type AdminSetAllergenResponse = AdminSetAllergenResponses[keyof AdminSetAllergenResponses];
+
+export type AdminSetConversionData = {
+    body: ConversionIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+        /**
+         * Unit
+         */
+        unit: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup';
+    };
+    query?: never;
+    url: '/v1/admin/ingredients/{ingredient_id}/conversions/{unit}';
+};
+
+export type AdminSetConversionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminSetConversionError = AdminSetConversionErrors[keyof AdminSetConversionErrors];
+
+export type AdminSetConversionResponses = {
+    /**
+     * Successful Response
+     */
+    200: IngredientDetail;
+};
+
+export type AdminSetConversionResponse = AdminSetConversionResponses[keyof AdminSetConversionResponses];
+
+export type AdminListMappingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'proposed' | 'reviewed' | 'superseded' | 'rejected';
+        /**
+         * Ingredient Id
+         */
+        ingredient_id?: string | null;
+    };
+    url: '/v1/admin/mappings';
+};
+
+export type AdminListMappingsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminListMappingsError = AdminListMappingsErrors[keyof AdminListMappingsErrors];
+
+export type AdminListMappingsResponses = {
+    /**
+     * Response Adminlistmappings
+     *
+     * Successful Response
+     */
+    200: Array<MappingOut>;
+};
+
+export type AdminListMappingsResponse = AdminListMappingsResponses[keyof AdminListMappingsResponses];
+
+export type AdminProposeMappingData = {
+    body: MappingIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/mappings';
+};
+
+export type AdminProposeMappingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminProposeMappingError = AdminProposeMappingErrors[keyof AdminProposeMappingErrors];
+
+export type AdminProposeMappingResponses = {
+    /**
+     * Successful Response
+     */
+    201: MappingOut;
+};
+
+export type AdminProposeMappingResponse = AdminProposeMappingResponses[keyof AdminProposeMappingResponses];
+
+export type AdminApproveMappingData = {
+    body: MappingDecision;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/mappings/{mapping_id}/approve';
+};
+
+export type AdminApproveMappingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminApproveMappingError = AdminApproveMappingErrors[keyof AdminApproveMappingErrors];
+
+export type AdminApproveMappingResponses = {
+    /**
+     * Successful Response
+     */
+    200: MappingOut;
+};
+
+export type AdminApproveMappingResponse = AdminApproveMappingResponses[keyof AdminApproveMappingResponses];
+
+export type AdminRejectMappingData = {
+    body: MappingDecision;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/mappings/{mapping_id}/reject';
+};
+
+export type AdminRejectMappingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminRejectMappingError = AdminRejectMappingErrors[keyof AdminRejectMappingErrors];
+
+export type AdminRejectMappingResponses = {
+    /**
+     * Successful Response
+     */
+    200: MappingOut;
+};
+
+export type AdminRejectMappingResponse = AdminRejectMappingResponses[keyof AdminRejectMappingResponses];
+
+export type AdminRepointMappingData = {
+    body: RepointIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Mapping Id
+         */
+        mapping_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/mappings/{mapping_id}/repoint';
+};
+
+export type AdminRepointMappingErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminRepointMappingError = AdminRepointMappingErrors[keyof AdminRepointMappingErrors];
+
+export type AdminRepointMappingResponses = {
+    /**
+     * Successful Response
+     */
+    200: MappingOut;
+};
+
+export type AdminRepointMappingResponse = AdminRepointMappingResponses[keyof AdminRepointMappingResponses];
+
+export type AdminPublishCheckData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Version Id
+         */
+        version_id: string;
+    };
+    query?: {
+        /**
+         * Allow Partial Nutrition
+         */
+        allow_partial_nutrition?: boolean;
+    };
+    url: '/v1/admin/recipe-versions/{version_id}/publish-check';
+};
+
+export type AdminPublishCheckErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminPublishCheckError = AdminPublishCheckErrors[keyof AdminPublishCheckErrors];
+
+export type AdminPublishCheckResponses = {
+    /**
+     * Successful Response
+     */
+    200: PublishCheck;
+};
+
+export type AdminPublishCheckResponse = AdminPublishCheckResponses[keyof AdminPublishCheckResponses];
+
+export type AdminReviewVersionData = {
+    body: VersionReview;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Version Id
+         */
+        version_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipe-versions/{version_id}/review';
+};
+
+export type AdminReviewVersionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminReviewVersionError = AdminReviewVersionErrors[keyof AdminReviewVersionErrors];
+
+export type AdminReviewVersionResponses = {
+    /**
+     * Successful Response
+     */
+    200: VersionOut;
+};
+
+export type AdminReviewVersionResponse = AdminReviewVersionResponses[keyof AdminReviewVersionResponses];
+
+export type AdminCreateRecipeData = {
+    body: RecipeCreate;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/recipes';
+};
+
+export type AdminCreateRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminCreateRecipeError = AdminCreateRecipeErrors[keyof AdminCreateRecipeErrors];
+
+export type AdminCreateRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    201: AdminRecipeOut;
+};
+
+export type AdminCreateRecipeResponse = AdminCreateRecipeResponses[keyof AdminCreateRecipeResponses];
+
+export type AdminGetRecipeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Recipe Id
+         */
+        recipe_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipes/{recipe_id}';
+};
+
+export type AdminGetRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminGetRecipeError = AdminGetRecipeErrors[keyof AdminGetRecipeErrors];
+
+export type AdminGetRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminRecipeOut;
+};
+
+export type AdminGetRecipeResponse = AdminGetRecipeResponses[keyof AdminGetRecipeResponses];
+
+export type AdminPublishRecipeData = {
+    body: PublishIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Recipe Id
+         */
+        recipe_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipes/{recipe_id}/publish';
+};
+
+export type AdminPublishRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminPublishRecipeError = AdminPublishRecipeErrors[keyof AdminPublishRecipeErrors];
+
+export type AdminPublishRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminRecipeOut;
+};
+
+export type AdminPublishRecipeResponse = AdminPublishRecipeResponses[keyof AdminPublishRecipeResponses];
+
+export type AdminCreateRecipeVersionData = {
+    body: VersionIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Recipe Id
+         */
+        recipe_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipes/{recipe_id}/versions';
+};
+
+export type AdminCreateRecipeVersionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminCreateRecipeVersionError = AdminCreateRecipeVersionErrors[keyof AdminCreateRecipeVersionErrors];
+
+export type AdminCreateRecipeVersionResponses = {
+    /**
+     * Successful Response
+     */
+    201: AdminRecipeOut;
+};
+
+export type AdminCreateRecipeVersionResponse = AdminCreateRecipeVersionResponses[keyof AdminCreateRecipeVersionResponses];
+
+export type AdminWithdrawRecipeData = {
+    body: WithdrawIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Recipe Id
+         */
+        recipe_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipes/{recipe_id}/withdraw';
+};
+
+export type AdminWithdrawRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminWithdrawRecipeError = AdminWithdrawRecipeErrors[keyof AdminWithdrawRecipeErrors];
+
+export type AdminWithdrawRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    200: AdminRecipeOut;
+};
+
+export type AdminWithdrawRecipeResponse = AdminWithdrawRecipeResponses[keyof AdminWithdrawRecipeResponses];
+
+export type GetConfigData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/config';
+};
+
+export type GetConfigResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConfigResponse;
+};
+
+export type GetConfigResponse = GetConfigResponses[keyof GetConfigResponses];
+
+export type SearchFoodsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Q
+         */
+        q: string;
+    };
+    url: '/v1/foods/search';
+};
+
+export type SearchFoodsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchFoodsError = SearchFoodsErrors[keyof SearchFoodsErrors];
+
+export type SearchFoodsResponses = {
+    /**
+     * Response Searchfoods
+     *
+     * Successful Response
+     */
+    200: Array<FoodOut>;
+};
+
+export type SearchFoodsResponse = SearchFoodsResponses[keyof SearchFoodsResponses];
+
+export type GetFoodData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Food Id
+         */
+        food_id: string;
+    };
+    query?: {
+        /**
+         * Amount
+         */
+        amount?: number | string;
+        /**
+         * Unit
+         */
+        unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup';
+    };
+    url: '/v1/foods/{food_id}';
+};
+
+export type GetFoodErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetFoodError = GetFoodErrors[keyof GetFoodErrors];
+
+export type GetFoodResponses = {
+    /**
+     * Successful Response
+     */
+    200: FoodAmountOut;
+};
+
+export type GetFoodResponse = GetFoodResponses[keyof GetFoodResponses];
 
 export type GetHealthData = {
     body?: never;
@@ -29,3 +2461,911 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type GetHouseholdData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household';
+};
+
+export type GetHouseholdErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetHouseholdError = GetHouseholdErrors[keyof GetHouseholdErrors];
+
+export type GetHouseholdResponses = {
+    /**
+     * Successful Response
+     */
+    200: HouseholdOut;
+};
+
+export type GetHouseholdResponse = GetHouseholdResponses[keyof GetHouseholdResponses];
+
+export type UpdateHouseholdData = {
+    body: HouseholdPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household';
+};
+
+export type UpdateHouseholdErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateHouseholdError = UpdateHouseholdErrors[keyof UpdateHouseholdErrors];
+
+export type UpdateHouseholdResponses = {
+    /**
+     * Successful Response
+     */
+    200: HouseholdOut;
+};
+
+export type UpdateHouseholdResponse = UpdateHouseholdResponses[keyof UpdateHouseholdResponses];
+
+export type ListInvitesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household/invites';
+};
+
+export type ListInvitesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListInvitesError = ListInvitesErrors[keyof ListInvitesErrors];
+
+export type ListInvitesResponses = {
+    /**
+     * Response Listinvites
+     *
+     * Successful Response
+     */
+    200: Array<InviteOut>;
+};
+
+export type ListInvitesResponse = ListInvitesResponses[keyof ListInvitesResponses];
+
+export type CreateInviteData = {
+    body: InviteIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household/invites';
+};
+
+export type CreateInviteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateInviteError = CreateInviteErrors[keyof CreateInviteErrors];
+
+export type CreateInviteResponses = {
+    /**
+     * Successful Response
+     */
+    201: InviteCreated;
+};
+
+export type CreateInviteResponse = CreateInviteResponses[keyof CreateInviteResponses];
+
+export type RevokeInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Invite Id
+         */
+        invite_id: string;
+    };
+    query?: never;
+    url: '/v1/household/invites/{invite_id}';
+};
+
+export type RevokeInviteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RevokeInviteError = RevokeInviteErrors[keyof RevokeInviteErrors];
+
+export type RevokeInviteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeInviteResponse = RevokeInviteResponses[keyof RevokeInviteResponses];
+
+export type LeaveHouseholdData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household/leave';
+};
+
+export type LeaveHouseholdErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LeaveHouseholdError = LeaveHouseholdErrors[keyof LeaveHouseholdErrors];
+
+export type LeaveHouseholdResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveHouseholdResponse = LeaveHouseholdResponses[keyof LeaveHouseholdResponses];
+
+export type RemoveMemberData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/household/members/{user_id}';
+};
+
+export type RemoveMemberErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveMemberError = RemoveMemberErrors[keyof RemoveMemberErrors];
+
+export type RemoveMemberResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveMemberResponse = RemoveMemberResponses[keyof RemoveMemberResponses];
+
+export type TransferOwnershipData = {
+    body: TransferOwnership;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/household/transfer-ownership';
+};
+
+export type TransferOwnershipErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type TransferOwnershipError = TransferOwnershipErrors[keyof TransferOwnershipErrors];
+
+export type TransferOwnershipResponses = {
+    /**
+     * Successful Response
+     */
+    200: HouseholdOut;
+};
+
+export type TransferOwnershipResponse = TransferOwnershipResponses[keyof TransferOwnershipResponses];
+
+export type SearchIngredientsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Cuisine
+         */
+        cuisine?: 'indian' | 'american' | 'canadian' | null;
+        /**
+         * Category
+         */
+        category?: 'produce' | 'dairy_eggs' | 'protein' | 'grains' | 'pulses' | 'spices' | 'pantry' | 'staples' | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/ingredients';
+};
+
+export type SearchIngredientsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchIngredientsError = SearchIngredientsErrors[keyof SearchIngredientsErrors];
+
+export type SearchIngredientsResponses = {
+    /**
+     * Response Searchingredients
+     *
+     * Successful Response
+     */
+    200: Array<IngredientOut>;
+};
+
+export type SearchIngredientsResponse = SearchIngredientsResponses[keyof SearchIngredientsResponses];
+
+export type GetIngredientData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Ingredient Id
+         */
+        ingredient_id: string;
+    };
+    query?: never;
+    url: '/v1/ingredients/{ingredient_id}';
+};
+
+export type GetIngredientErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetIngredientError = GetIngredientErrors[keyof GetIngredientErrors];
+
+export type GetIngredientResponses = {
+    /**
+     * Successful Response
+     */
+    200: IngredientDetail;
+};
+
+export type GetIngredientResponse = GetIngredientResponses[keyof GetIngredientResponses];
+
+export type AcceptInviteData = {
+    body: AcceptInvite;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/invites/accept';
+};
+
+export type AcceptInviteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AcceptInviteError = AcceptInviteErrors[keyof AcceptInviteErrors];
+
+export type AcceptInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: HouseholdOut;
+};
+
+export type AcceptInviteResponse = AcceptInviteResponses[keyof AcceptInviteResponses];
+
+export type GetMeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me';
+};
+
+export type GetMeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMeError = GetMeErrors[keyof GetMeErrors];
+
+export type GetMeResponses = {
+    /**
+     * Successful Response
+     */
+    200: MeOut;
+};
+
+export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
+export type AttestAgeData = {
+    body: AgeAttestation;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/age-attestation';
+};
+
+export type AttestAgeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AttestAgeError = AttestAgeErrors[keyof AttestAgeErrors];
+
+export type AttestAgeResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileOut;
+};
+
+export type AttestAgeResponse = AttestAgeResponses[keyof AttestAgeResponses];
+
+export type UpdateConsentsData = {
+    body: ConsentState;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/consents';
+};
+
+export type UpdateConsentsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateConsentsError = UpdateConsentsErrors[keyof UpdateConsentsErrors];
+
+export type UpdateConsentsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConsentState;
+};
+
+export type UpdateConsentsResponse = UpdateConsentsResponses[keyof UpdateConsentsResponses];
+
+export type CancelAccountDeletionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/deletion';
+};
+
+export type CancelAccountDeletionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelAccountDeletionError = CancelAccountDeletionErrors[keyof CancelAccountDeletionErrors];
+
+export type CancelAccountDeletionResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type CancelAccountDeletionResponse = CancelAccountDeletionResponses[keyof CancelAccountDeletionResponses];
+
+export type RequestAccountDeletionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/deletion';
+};
+
+export type RequestAccountDeletionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RequestAccountDeletionError = RequestAccountDeletionErrors[keyof RequestAccountDeletionErrors];
+
+export type RequestAccountDeletionResponses = {
+    /**
+     * Successful Response
+     */
+    202: PrivacyRequestOut;
+};
+
+export type RequestAccountDeletionResponse = RequestAccountDeletionResponses[keyof RequestAccountDeletionResponses];
+
+export type RegisterDeviceTokenData = {
+    body: DeviceTokenIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/device-tokens';
+};
+
+export type RegisterDeviceTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RegisterDeviceTokenError = RegisterDeviceTokenErrors[keyof RegisterDeviceTokenErrors];
+
+export type RegisterDeviceTokenResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RegisterDeviceTokenResponse = RegisterDeviceTokenResponses[keyof RegisterDeviceTokenResponses];
+
+export type RemoveDeviceTokenData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/me/device-tokens/{token}';
+};
+
+export type RemoveDeviceTokenErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveDeviceTokenError = RemoveDeviceTokenErrors[keyof RemoveDeviceTokenErrors];
+
+export type RemoveDeviceTokenResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveDeviceTokenResponse = RemoveDeviceTokenResponses[keyof RemoveDeviceTokenResponses];
+
+export type RequestExportData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/export';
+};
+
+export type RequestExportErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RequestExportError = RequestExportErrors[keyof RequestExportErrors];
+
+export type RequestExportResponses = {
+    /**
+     * Successful Response
+     */
+    202: PrivacyRequestOut;
+};
+
+export type RequestExportResponse = RequestExportResponses[keyof RequestExportResponses];
+
+export type GetNotificationPreferencesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/notification-preferences';
+};
+
+export type GetNotificationPreferencesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetNotificationPreferencesError = GetNotificationPreferencesErrors[keyof GetNotificationPreferencesErrors];
+
+export type GetNotificationPreferencesResponses = {
+    /**
+     * Response Getnotificationpreferences
+     *
+     * Successful Response
+     */
+    200: Array<NotificationPref>;
+};
+
+export type GetNotificationPreferencesResponse = GetNotificationPreferencesResponses[keyof GetNotificationPreferencesResponses];
+
+export type UpdateNotificationPreferencesData = {
+    /**
+     * Body
+     */
+    body: Array<NotificationPref>;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/notification-preferences';
+};
+
+export type UpdateNotificationPreferencesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateNotificationPreferencesError = UpdateNotificationPreferencesErrors[keyof UpdateNotificationPreferencesErrors];
+
+export type UpdateNotificationPreferencesResponses = {
+    /**
+     * Response Updatenotificationpreferences
+     *
+     * Successful Response
+     */
+    200: Array<NotificationPref>;
+};
+
+export type UpdateNotificationPreferencesResponse = UpdateNotificationPreferencesResponses[keyof UpdateNotificationPreferencesResponses];
+
+export type UpdatePreferencesData = {
+    body: Preferences;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/preferences';
+};
+
+export type UpdatePreferencesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdatePreferencesError = UpdatePreferencesErrors[keyof UpdatePreferencesErrors];
+
+export type UpdatePreferencesResponses = {
+    /**
+     * Successful Response
+     */
+    200: Preferences;
+};
+
+export type UpdatePreferencesResponse = UpdatePreferencesResponses[keyof UpdatePreferencesResponses];
+
+export type ListPrivacyRequestsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/privacy-requests';
+};
+
+export type ListPrivacyRequestsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListPrivacyRequestsError = ListPrivacyRequestsErrors[keyof ListPrivacyRequestsErrors];
+
+export type ListPrivacyRequestsResponses = {
+    /**
+     * Response Listprivacyrequests
+     *
+     * Successful Response
+     */
+    200: Array<PrivacyRequestOut>;
+};
+
+export type ListPrivacyRequestsResponse = ListPrivacyRequestsResponses[keyof ListPrivacyRequestsResponses];
+
+export type UpdateProfileData = {
+    body: ProfilePatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/profile';
+};
+
+export type UpdateProfileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateProfileError = UpdateProfileErrors[keyof UpdateProfileErrors];
+
+export type UpdateProfileResponses = {
+    /**
+     * Successful Response
+     */
+    200: ProfileOut;
+};
+
+export type UpdateProfileResponse = UpdateProfileResponses[keyof UpdateProfileResponses];
+
+export type UpdateTargetsData = {
+    body: TargetsIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/me/targets';
+};
+
+export type UpdateTargetsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateTargetsError = UpdateTargetsErrors[keyof UpdateTargetsErrors];
+
+export type UpdateTargetsResponses = {
+    /**
+     * Successful Response
+     */
+    200: TargetsOut;
+};
+
+export type UpdateTargetsResponse = UpdateTargetsResponses[keyof UpdateTargetsResponses];
+
+export type ListRecipesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Cuisine
+         */
+        cuisine?: 'indian' | 'american' | 'canadian' | null;
+        /**
+         * Meal Type
+         */
+        meal_type?: 'breakfast' | 'lunch' | 'dinner' | 'snack' | null;
+    };
+    url: '/v1/recipes';
+};
+
+export type ListRecipesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListRecipesError = ListRecipesErrors[keyof ListRecipesErrors];
+
+export type ListRecipesResponses = {
+    /**
+     * Response Listrecipes
+     *
+     * Successful Response
+     */
+    200: Array<RecipeSummary>;
+};
+
+export type ListRecipesResponse = ListRecipesResponses[keyof ListRecipesResponses];
+
+export type GetRecipeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Id Or Slug
+         */
+        id_or_slug: string;
+    };
+    query?: {
+        /**
+         * Servings
+         */
+        servings?: number | string | null;
+    };
+    url: '/v1/recipes/{id_or_slug}';
+};
+
+export type GetRecipeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetRecipeError = GetRecipeErrors[keyof GetRecipeErrors];
+
+export type GetRecipeResponses = {
+    /**
+     * Successful Response
+     */
+    200: RecipeDetail;
+};
+
+export type GetRecipeResponse = GetRecipeResponses[keyof GetRecipeResponses];

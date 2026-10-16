@@ -473,3 +473,89 @@ Decision:
 - Intake edits and deletes that touch the shared batch re-check membership with the T13 lock first.
 - Changing portions on an undone cook is 409 `cook_undone`.
 Open (not in this change): a purge job for expired `idempotency_keys`, honouring `expires_at` on replay, and adding the table to the account-deletion ledger (common/ops.py is shared). Tighten the `intake_revisions` WITH CHECK in 0002 to require entry ownership in a later migration.
+---
+
+## 12. Catalog and nutrition (E03, 2026-10-15)
+
+### D-100 — The dev seed publishes draft recipes locally, labelled "draft, not yet reviewed"
+Accepted · 2026-10-15 · Architect · Content
+Context: the 19 starter recipes (D-013) have not been reviewed yet, but the app and the recommender need published catalog rows to work locally.
+Decision: `cli seed` upserts by slug and sets recipes to `status = 'published'`, `trust_tier = 3`, while their versions stay `review_state = 'draft'`. The API returns `review_label: "draft, not yet reviewed"`. The seed refuses to run when `ENVIRONMENT` is staging or production. `--dev-approve-mappings` works only in local/test and marks proposals reviewed with the note "dev-seed". The seed may recompute snapshots only for seeded draft versions that never went through the publish gate (`published_at` is null). Cooks and intake keep their own snapshot copies.
+Alternatives: seeding as `draft` (the app would have nothing to show locally); seeding as reviewed (that would claim a review that never happened).
+Consequences: production content is published only through the staff publish gate (D-106).
+Revisit when: E03-C1 delivers reviewed recipes.
+
+### D-101 — Starter ingredients are seeded `reviewed`; mappings and recipe versions are not
+Accepted · 2026-10-15 · Lead + Architect · Content
+Context: RLS shows only `reviewed` ingredients to non-staff users. The recommender treats an invisible ingredient as unknown and blocks the recipe (T31).
+Decision: the seed sets `ingredients.review_status = 'reviewed'`, because their identity, aliases and allergens are set editorially (D-013, D-014). Nutrition mappings stay `proposed` until approved, and recipe versions stay `draft`. A recipe is recommendable only when `trust_tier = 3` and `status = 'published'`.
+Consequences: the publish gate also requires every ingredient in a version to be reviewed.
+
+### D-102 — CNF import runs as an owner-role CLI with raw staging and a code map
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision:
+- `download-cnf` fetches Health Canada's CNF 2015 CSV zip (canada.ca `.../fiche-nutri-data/cnf-fcen-csv.zip`) to `services/api/var/data/` (git-ignored) and prints its SHA-256 (fb77503d…4b0367 on 2026-10-15).
+- `import-cnf` stages every CSV row unchanged in `staging.cnf_rows`. That schema is owner-only, with RLS on and no grants.
+- It maps NutrientIDs through `app.nutrient_code_map` (208, 203, 205, 204, 291, 269, 606, 307), then upserts `food_sources` (`CNF`, `CNF-2015`, `crown-open`, EN+FR) and `food_nutrients`, writing only rows that differ. Re-running a release changes 0 rows (T46).
+- NutrientSourceID 12 (assumed zero) is stored as 0 with `value_basis = 'assumed_zero'`. Blank or absent values stay absent (T47). Calculated sources are flagged as `calculated`.
+- Food state is `raw` unless the description names a cooking method.
+- Conversion-factor and refuse files are staged but seed nothing yet: CNF measures are per food and need editorial mapping first.
+- Each run is logged in `app.food_import_runs`.
+Alternatives: a worker job now (deferred: the CLI is the same code and a worker wrapper is trivial); importing through the API role (it would need write grants on reference data).
+Revisit when: FDC is added or Health Canada publishes a new CNF release.
+
+### D-103 — A recipe nutrient is unknown if any required ingredient lacks it
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: the nutrition engine (`nutrition/engine.py`, Decimal only) sets a recipe nutrient to `null` when any non-optional ingredient lacks a reviewed mapping, lacks a verified unit conversion, or lacks that nutrient. Summing the rest would understate. Statuses:
+- `complete`: all four core macros are known.
+- `partial`: at least one ingredient has data.
+- `unknown`: no ingredient has data.
+The snapshot keeps the Part 1d shape exactly. Ingredient gaps are written as plain sentences in `assumptions`. Gram amounts count as edible portion. Optional ingredients are excluded, and the snapshot says so.
+Consequences: recipes with garam masala, paneer, curry leaves or vegetable stock (no CNF generic food) stay partial until an editor maps an FDC food (D-108).
+
+### D-104 — Snapshots freeze at first publication; the transport form is a 2-dp decimal string
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision:
+- A version's snapshot is computed when the version is first published, and `recipe_versions.published_at` freezes it.
+- Re-publishing reuses the frozen snapshot. Re-pointing a mapping never recomputes anything (T52). New figures need a new version.
+- `value` is the unrounded per-serving value rounded to 0.01 for transport. `display` is rounded from the unrounded value by the shared `nutrition/rounding.py`: energy to 5 kcal, macros to 1 g (0.1 g below 1 g), sodium to 5 mg.
+- Portion scaling (`scale_snapshot`) multiplies the transported `value` strings, so the app and the server get the same figure for the same portion (T48).
+Revisit when: the dietitian confirms or changes the rounding (E03-C1).
+
+### D-105 — `?servings=` scales amounts; per-serving nutrition stays separate
+Accepted · 2026-10-15 · Architect · API
+Decision: `GET /v1/recipes/{id_or_slug}?servings=N` scales ingredient amounts by N / yield (quantized to 0.001, half-up, deterministic, FR-07). The response keeps `nutrition` per serving and adds `nutrition_for_servings` = `scale_snapshot(per_serving, N)`. The same call therefore serves "make 8 servings" and "I ate 1.5 servings". Withdrawn catalog recipes return 410 through a SECURITY DEFINER function that reveals only that the recipe was withdrawn.
+
+### D-106 — Publish gate
+Accepted · 2026-10-15 · Architect · Content · FR-12
+Decision: `POST /v1/admin/recipes/{id}/publish` (editor, aal2) requires:
+- the version is `reviewed`;
+- its rights row exists, has `display_allowed` and has not expired;
+- every ingredient is reviewed;
+- the snapshot is `complete`, unless `allow_partial_nutrition = true`. In that case the snapshot is published as partial with `missing` listed, and the audit record notes the choice.
+Blockers return 409 `publish_blocked` with `blockers` and `unmapped_ingredients`. Withdrawal sets `withdrawn`, audits, and writes outbox `recipe.withdrawn`. Every staff write is audited, and staff POSTs take an Idempotency-Key.
+
+### D-107 — Mapping review: role separation and a supersede chain
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: only `nutrition_reviewer` (or admin) manages mappings and unit conversions; editors cannot. Migration 0004 adds a read policy so reviewers can see draft ingredients. Rules:
+- Approving a proposal supersedes the current reviewed mapping.
+- Re-pointing inserts a new reviewed row with `supersedes_id`. The old row only changes status to `superseded`; its food is never edited.
+- The food's state must match the mapping's state (422 `food_state_mismatch`).
+- The partial unique index keeps one reviewed mapping per ingredient and state.
+
+### D-108 — Curated CNF terms, proxies and editorial estimates
+Accepted · 2026-10-15 · Architect · Content
+Decision:
+- Each starter ingredient has a curated list of exact CNF 2015 descriptions. All were checked against the real release. `propose-mappings` inserts one `proposed` mapping per ingredient and never reviews anything.
+- Paneer, garam masala, curry leaves and vegetable stock have no CNF generic food and stay unmapped.
+- Proxy foods get lower confidence so a reviewer looks twice: ghee to butter oil 0.70, cheese curds to cheddar 0.50, Dijon to yellow mustard 0.50, moong dal to whole mung 0.70, toor dal to pigeon peas 0.80.
+- Unit conversions (count weights, spoon densities, edible fractions) and `use_soon_days` are labelled "CookCircle editorial estimate — needs nutrition review".
+Revisit when: the dietitian review (E03-C1) or the FDC import.
+
+### D-109 — Public catalog reads take an optional token
+Accepted · 2026-10-15 · Architect · Security
+Decision:
+- Catalog GETs work anonymously (RLS with no user). A bearer token, if sent, is fully verified and its identity is set in RLS, so an aal2 editor can preview a draft through the public detail endpoint.
+- The list endpoint returns only `published` recipes.
+- Migration 0004 grants USAGE on `extensions` (pg_trgm) to the app and worker roles, and lets the public read the `content_rights` attribution of viewable recipes.
+- `Recipe` disables ORM eager defaults: an `INSERT … RETURNING` cannot pass the `can_view_recipe` read policy for a row inserted in the same statement.

@@ -22,6 +22,8 @@ from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import ECAlgorithm
 from testcontainers.postgres import PostgresContainer
 
+pytest_plugins = ["tests.catalog_helpers"]
+
 API_DIR = Path(__file__).resolve().parents[1]
 ISSUER = "http://test.local/auth/v1"
 KID = "test-key-1"
