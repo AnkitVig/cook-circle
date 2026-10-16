@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { RoleRequired } from '@/components/RoleRequired';
+import { loadRights } from '@/lib/catalog-data';
 import { getStaffRoles, hasRole } from '@/lib/staff';
 
-import { createRecipeAction, searchIngredientsAction } from '../actions';
+import { createRecipeAction, createRightsAction, searchIngredientsAction } from '../actions';
+import { NewRightsForm } from '../NewRightsForm';
 import { VersionEditor } from '../VersionEditor';
 
 export const metadata: Metadata = { title: 'New draft recipe' };
@@ -13,6 +15,7 @@ export default async function NewRecipePage() {
   if (!hasRole(await getStaffRoles(), 'editor')) {
     return <RoleRequired role="editor" what="create recipes" />;
   }
+  const rights = await loadRights();
   return (
     <div className="stack">
       <p>
@@ -28,7 +31,9 @@ export default async function NewRecipePage() {
         initial={{}}
         action={createRecipeAction}
         searchIngredients={searchIngredientsAction}
+        rights={rights}
       />
+      <NewRightsForm action={createRightsAction} />
     </div>
   );
 }

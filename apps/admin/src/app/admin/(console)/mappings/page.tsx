@@ -2,16 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ProblemAlert } from '@/components/Alerts';
+import { Notice } from '@/components/Notice';
 import { RoleRequired } from '@/components/RoleRequired';
 import { query } from '@/lib/api';
 import { getStaffRoles, hasRole, staffApi } from '@/lib/staff';
 import { MAPPING_STATUSES, type MappingOut } from '@/lib/types';
 
-import {
-  decideMappingAction,
-  repointMappingAction,
-  searchFoodsAction,
-} from './actions';
+import { decideMappingAction, repointMappingAction, searchFoodsAction } from './actions';
 import { DecisionForm, RepointForm } from './MappingControls';
 
 export const metadata: Metadata = { title: 'Mapping review' };
@@ -40,6 +37,7 @@ export default async function MappingsPage({ searchParams }: PageProps<'/admin/m
           Unit conversions
         </Link>
       </div>
+      <Notice code={sp.notice} />
       <p className="prose muted">
         Each ingredient maps to one reviewed source food that its nutrition is calculated from.
         Approving or re-pointing affects <strong>new</strong> calculations only: published nutrition
@@ -94,10 +92,7 @@ export default async function MappingsPage({ searchParams }: PageProps<'/admin/m
                 ) : null}
               </p>
               {m.review_status === 'proposed' ? (
-                <DecisionForm
-                  mappingId={m.id}
-                  action={decideMappingAction}
-                />
+                <DecisionForm mappingId={m.id} action={decideMappingAction} />
               ) : null}
               {m.review_status === 'reviewed' ? (
                 <RepointForm

@@ -8,7 +8,7 @@ import { blockerText } from '@/lib/catalog-text';
 import { RECIPES_TAG, recipeTag } from '@/lib/public-recipe';
 import type { ActionResult } from '@/lib/form-state';
 import { idempotencyKey, isUuid, problemMessage, requireRole, staffApi } from '@/lib/staff';
-import type { AdminRecipeOut, IngredientOut, VersionOut } from '@/lib/types';
+import type { AdminRecipeOut, IngredientOut, RightsOut, VersionOut } from '@/lib/types';
 import { parseVersion } from '@/lib/version-form';
 
 const NO_KEY = { error: 'This form expired. Reload the page and try again.' };
@@ -156,14 +156,57 @@ export async function withdrawAction(_prev: ActionResult, fd: FormData): Promise
   revalidatePath(`/admin/catalog/${recipeId}`);
   revalidatePath('/admin/catalog');
   invalidatePublic(result.data.slug);
-  return {
-    ok: true,
-    message: 'Withdrawn. It no longer appears in recommendations or share links.',
-  };
+  // The withdraw form disappears once the recipe is withdrawn; confirm at page level.
+  redirect(`/admin/catalog/${seg(recipeId)}?notice=withdrawn`);
 }
 
 /** Public /r pages, OG images and the sitemap must reflect publish/withdraw at once. */
 function invalidatePublic(slug: string) {
   revalidateTag(recipeTag(slug), { expire: 0 });
   revalidateTag(RECIPES_TAG, { expire: 0 });
+}
+
+/** POST /v1/admin/content-rights. Every permission flag is independent and off unless ticked. */
+export async function createRightsAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const denied = await requireRole('editor');
+  if (denied) return denied;
+  const key = idempotencyKey(fd);
+  if (!key) return NO_KEY;
+  const owner = String(fd.get('owner') ?? '').trim();
+  const licenseType = String(fd.get('license_type') ?? '').trim();
+  const sourceUrl = String(fd.get('source_url') ?? '').trim();
+  const attribution = String(fd.get('attribution') ?? '').trim();
+  const expires = String(fd.get('expires_at') ?? '').trim();
+  if (owner.length < 1 || owner.length > 200) {
+    return { error: 'Owner is required (up to 200 characters).' };
+  }
+  if (licenseType.length < 1 || licenseType.length > 80)
+    return { error: 'Licence type is required.' };
+  if (sourceUrl && (!/^https:\/\//.test(sourceUrl) || sourceUrl.length > 500)) {
+    return { error: 'Source URL must start with https:// (up to 500 characters).' };
+  }
+  if (attribution.length > 300) return { error: 'Attribution is too long.' };
+  if (expires && !/^\d{4}-\d{2}-\d{2}$/.test(expires)) return { error: 'Expiry must be a date.' };
+  const flag = (name: string) => fd.get(name) === 'yes';
+  const result = await staffApi<RightsOut>('/v1/admin/content-rights', {
+    method: 'POST',
+    body: {
+      owner,
+      license_type: licenseType,
+      source_url: sourceUrl || null,
+      attribution: attribution || null,
+      display_allowed: flag('display_allowed'),
+      store_allowed: flag('store_allowed'),
+      offline_allowed: flag('offline_allowed'),
+      training_allowed: flag('training_allowed'),
+      expires_at: expires ? `${expires}T23:59:59Z` : null,
+    },
+    idempotencyKey: key,
+  });
+  if (!result.ok) return { error: problemMessage(result.problem) };
+  revalidatePath('/admin/catalog', 'layout');
+  return {
+    ok: true,
+    message: `Rights record created for ${result.data.owner}. Pick it in the editor's rights list.`,
+  };
 }

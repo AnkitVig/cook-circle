@@ -747,3 +747,13 @@ Context: App Router pages can only produce 404 via `notFound()`; there is no 410
 Decision: `src/proxy.ts` checks `GET /r/<slug>` against the API, with a 1-minute in-memory cache per instance. A withdrawn recipe gets a self-contained 410 page (no scripts, nonce'd style). Any other result, or an API failure, falls through to the page, which also renders a "no longer available" message on a race.
 Consequences: one extra anonymous API read per uncached `/r/*` view.
 Revisit when: Next.js supports custom status codes from pages, or the edge (Cloudflare) can cache the API's 410.
+
+### D-145 — Admin consoles use the admin read endpoints; page-level notices after removing mutations
+Accepted · 2026-10-15 · Architect · Web / FR-12 · amends D-142
+Decision:
+- `/admin/catalog` lists every catalog recipe, drafts included, from `GET /v1/admin/recipes?status=&q=`.
+- The version editor prefills from `GET /v1/admin/recipe-versions/{id}`, using the latest version even when it's a draft. That includes each line's real food state, the rights id and the nutrition assumptions; ingredient names are looked up per distinct ingredient.
+- Content rights are picked from `GET /v1/admin/content-rights`. A separate "new rights record" form creates one, with each permission an independent, unticked checkbox (training off by default).
+- Re-pointing searches `GET /v1/admin/foods`, which covers every imported food, mapped or not, and shows kcal/100 g, state and reviewed-mapping count. Pasting a food ID still works as a fallback.
+- Some actions make their item leave the list: approve, reject, re-point and withdraw. These redirect with `?notice=<code>`, and the page shows a fixed, allow-listed confirmation (`components/Notice.tsx`). An inline message would unmount with its card.
+Revisit when: the console gets a shared toast/flash mechanism.
