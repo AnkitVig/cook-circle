@@ -509,6 +509,14 @@ async def block(ctx: CtxDep, handle: str) -> Response:
         "insert into app.blocks (blocker_id, blocked_id) values (:me, :o) on conflict do nothing",
     ):
         await ctx.session.execute(text(sql), {"me": ctx.user_id, "o": other})
+    # A block ends the direct conversation for both sides (D-071).
+    await ctx.session.execute(
+        text(
+            "update app.conversations set ended_at = now() where kind = 'direct' and ended_at is null"
+            " and direct_key = :k"
+        ),
+        {"k": ":".join(sorted([str(ctx.user_id), str(other)]))},
+    )
     return Response(status_code=204)
 
 

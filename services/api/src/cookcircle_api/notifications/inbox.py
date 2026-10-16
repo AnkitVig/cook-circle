@@ -52,6 +52,11 @@ SYSTEM_MESSAGES = {
 def summary(kind: str, names: list[str], count: int, data: dict[str, Any]) -> str:
     if kind == "system":
         return SYSTEM_MESSAGES.get(str(data.get("message_key")), "An update about your account.")
+    if kind == "message":
+        who = names[0] if names else "someone"
+        return f"New message from {who}" + (
+            f" and {count - 1} other" + ("s" if count > 2 else "") if count > 1 else ""
+        )
     lead = names[0] if names else "Someone"
     others = count - 1
     if others >= 1:
@@ -283,6 +288,35 @@ def _quiet_until(now_local: datetime, start: int | None, end: int | None) -> dat
     return end_today if end_today > now_local else end_today + timedelta(days=1)
 
 
+async def _preview_opted_in(session: AsyncSession, user_id: Any) -> bool:
+    """Chat pushes say only who wrote; the text needs an explicit opt-in (D-071, D-195)."""
+    enabled = (
+        await session.execute(
+            text(
+                "select enabled from app.social_notification_prefs where user_id = :u"
+                " and kind = 'message_preview' and channel = 'push'"
+            ),
+            {"u": user_id},
+        )
+    ).scalar_one_or_none()
+    return bool(enabled)
+
+
+async def _message_preview(session: AsyncSession, object_ref: str) -> str | None:
+    if not object_ref.startswith("message:"):
+        return None
+    body = (
+        await session.execute(
+            text("select body from app.messages where id = cast(:m as uuid) and deleted_at is null"),
+            {"m": object_ref.removeprefix("message:")},
+        )
+    ).scalar_one_or_none()
+    if not body:
+        return None
+    text_body = str(body)
+    return text_body if len(text_body) <= 80 else text_body[:79] + "…"
+
+
 async def send_push(session: AsyncSession, payload: dict[str, Any]) -> None:
     n = (
         await session.execute(
@@ -357,6 +391,10 @@ async def send_push(session: AsyncSession, payload: dict[str, Any]) -> None:
         .all()
     )
     body = summary(n.kind, list(names), n.actor_count, dict(n.data or {}))
+    if n.kind == "message" and await _preview_opted_in(session, n.recipient_id):
+        preview = await _message_preview(session, n.object_ref)
+        if preview:
+            body = f"{body}: {preview}"
     await push.send_to_user(
         session,
         str(n.recipient_id),

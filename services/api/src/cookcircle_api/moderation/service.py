@@ -36,6 +36,9 @@ TARGET_SQL = {
     " where id = :t and status <> 'deleted'",
     "profile": "select user_id as owner, concat_ws(' ', handle::text, display_name, bio) as body,"
     " 'user' as owner_type from app.public_profiles where user_id = :t",
+    # Members only (RLS): staff get chat context from the case snapshot, never from here.
+    "message": "select sender_id as owner, body, 'user' as owner_type from app.messages"
+    " where id = :t and deleted_at is null",
     "recipe": "select r.author_id as owner, concat_ws(' ', v.title, v.summary, array_to_string(v.steps, ' '))"
     " as body, r.owner_type from app.recipes r left join app.recipe_versions v on v.id = r.current_version_id"
     " where r.id = :t and r.status <> 'withdrawn'",
@@ -185,6 +188,9 @@ async def _recount_comment(session: AsyncSession, comment_id: uuid.UUID) -> None
 
 async def hide(session: AsyncSession, case: Any) -> None:
     t, tid = case.target_type, case.target_id
+    if t == "message":
+        await session.execute(text("select app.moderate_message(:i)"), {"i": tid})
+        return
     if t == "post":
         await session.execute(
             text(
@@ -227,6 +233,9 @@ async def restore(session: AsyncSession, case: Any) -> None:
 
 async def remove(session: AsyncSession, case: Any) -> None:
     t, tid = case.target_type, case.target_id
+    if t == "message":
+        await session.execute(text("select app.moderate_message(:i)"), {"i": tid})
+        return
     if t == "post":
         await session.execute(
             text(

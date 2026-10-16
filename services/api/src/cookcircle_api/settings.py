@@ -88,6 +88,9 @@ class Settings(BaseSettings):
     csam_api_key: SecretStr | None = None
     csam_endpoint: str | None = None
 
+    # Chat (D-070, gap 25): Realtime plan connection limit used by the scale trigger.
+    chat_realtime_connection_limit: int = 500
+
     # Device attestation (D-024).
     apple_team_id: str | None = None
     ios_bundle_id: str = "app.cookcircle.mobile"

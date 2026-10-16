@@ -47,6 +47,12 @@ STATEMENTS = [
     "update app.notifications set actor_ids = array_remove(actor_ids, cast(:u as uuid)),"
     " actor_count = greatest(actor_count - 1, 0) where cast(:u as uuid) = any(actor_ids)",
     "delete from app.social_notification_prefs where user_id = :u",
+    # Chat (D-071, gap 15): content removed, sender shown as "Deleted user", their DMs end.
+    "update app.messages set body = null, media_asset_id = null, deleted_at = coalesce(deleted_at, now()),"
+    " sender_id = null where sender_id = :u",
+    "update app.conversations set ended_at = coalesce(ended_at, now()) where kind = 'direct'"
+    " and id in (select conversation_id from app.conversation_members where user_id = :u)",
+    "update app.conversation_members set left_at = coalesce(left_at, now()) where user_id = :u",
 ]
 
 

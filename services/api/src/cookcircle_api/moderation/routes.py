@@ -87,7 +87,14 @@ class AppealOut(BaseModel):
 
 async def _report(ctx: CtxDep, body: ReportIn) -> ReportOut:
     if body.target_type == "message":
-        raise ApiError(404, "not_found", "We couldn't find that")  # chat is not live (Cycle 4)
+        # Chat reports carry a surrounding-messages snapshot; same path as the chat endpoint.
+        from cookcircle_api.chat.service import report as report_message
+        from cookcircle_api.common.switches import is_enabled
+
+        if not await is_enabled(ctx.session, "chat.enabled"):
+            raise ApiError(404, "not_found", "We couldn't find that")
+        out = await report_message(ctx, body.target_id, body.reason, body.details)
+        return ReportOut(id=out.id, status="received", message=out.message)
     info = await target_info(ctx.session, body.target_type, body.target_id)
     if info is None:
         raise ApiError(404, "not_found", "We couldn't find that")

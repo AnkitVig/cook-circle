@@ -82,6 +82,8 @@ asyncio_default_test_loop_scope = "session"
 "src/cookcircle_api/recommendations/jobs.py" = ["S608"]
 "src/cookcircle_api/recommendations/data.py" = ["S608"]
 "src/cookcircle_api/privacy/jobs.py" = ["S608"]
+# Column lists and intervals are module constants; values are always bound parameters.
+"src/cookcircle_api/chat/*.py" = ["S608"]
 "src/cookcircle_api/planning/leftovers.py" = ["S608"]
 
 [tool.uv]

@@ -15,7 +15,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from cookcircle_api.db import Base, timestamp_now, uuid_pk
 
-KINDS = "('reaction','comment','reply','follow','follow_request','tag','system')"
+KINDS = "('reaction','comment','reply','follow','follow_request','tag','system','message')"
+PREF_KINDS = (
+    "('reaction','comment','reply','follow','follow_request','tag','system','message','message_preview')"
+)
 
 
 class Notification(Base):
@@ -46,7 +49,7 @@ class Notification(Base):
 class SocialNotificationPref(Base):
     __tablename__ = "social_notification_prefs"
     __table_args__ = (
-        CheckConstraint(f"kind in {KINDS}", name="kind"),
+        CheckConstraint(f"kind in {PREF_KINDS}", name="kind"),
         CheckConstraint("channel in ('push','email','in_app')", name="channel"),
     )
     user_id: Mapped[uuid.UUID] = mapped_column(
