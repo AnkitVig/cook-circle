@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, GetConfigData, GetConfigResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses } from './types.gen';
+import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, GetConfigData, GetConfigResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,6 +17,13 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Health
+ *
+ * Redacted service health: counts only, no payloads (FR-12).
+ */
+export const adminHealth = <ThrowOnError extends boolean = false>(options?: Options<AdminHealthData, ThrowOnError>): RequestResult<AdminHealthResponses, AdminHealthErrors, ThrowOnError> => (options?.client ?? client).get<AdminHealthResponses, AdminHealthErrors, ThrowOnError>({ url: '/v1/admin/health', ...options });
 
 /**
  * Create Ingredient
@@ -214,11 +221,102 @@ export const adminWithdrawRecipe = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * Grant Role
+ */
+export const adminGrantStaffRole = <ThrowOnError extends boolean = false>(options: Options<AdminGrantStaffRoleData, ThrowOnError>): RequestResult<AdminGrantStaffRoleResponses, AdminGrantStaffRoleErrors, ThrowOnError> => (options.client ?? client).post<AdminGrantStaffRoleResponses, AdminGrantStaffRoleErrors, ThrowOnError>({
+    url: '/v1/admin/staff-roles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke Role
+ */
+export const adminRevokeStaffRole = <ThrowOnError extends boolean = false>(options: Options<AdminRevokeStaffRoleData, ThrowOnError>): RequestResult<AdminRevokeStaffRoleResponses, AdminRevokeStaffRoleErrors, ThrowOnError> => (options.client ?? client).delete<AdminRevokeStaffRoleResponses, AdminRevokeStaffRoleErrors, ThrowOnError>({ url: '/v1/admin/staff-roles/{user_id}/{role}', ...options });
+
+/**
+ * List Switches
+ */
+export const adminListSwitches = <ThrowOnError extends boolean = false>(options?: Options<AdminListSwitchesData, ThrowOnError>): RequestResult<AdminListSwitchesResponses, AdminListSwitchesErrors, ThrowOnError> => (options?.client ?? client).get<AdminListSwitchesResponses, AdminListSwitchesErrors, ThrowOnError>({ url: '/v1/admin/switches', ...options });
+
+/**
+ * Set Switch
+ */
+export const adminSetSwitch = <ThrowOnError extends boolean = false>(options: Options<AdminSetSwitchData, ThrowOnError>): RequestResult<AdminSetSwitchResponses, AdminSetSwitchErrors, ThrowOnError> => (options.client ?? client).put<AdminSetSwitchResponses, AdminSetSwitchErrors, ThrowOnError>({
+    url: '/v1/admin/switches/{key}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Challenge
+ */
+export const attestationChallenge = <ThrowOnError extends boolean = false>(options?: Options<AttestationChallengeData, ThrowOnError>): RequestResult<AttestationChallengeResponses, AttestationChallengeErrors, ThrowOnError> => (options?.client ?? client).post<AttestationChallengeResponses, AttestationChallengeErrors, ThrowOnError>({ url: '/v1/attestation/challenge', ...options });
+
+/**
+ * Verify
+ */
+export const attestationVerify = <ThrowOnError extends boolean = false>(options: Options<AttestationVerifyData, ThrowOnError>): RequestResult<AttestationVerifyResponses, AttestationVerifyErrors, ThrowOnError> => (options.client ?? client).post<AttestationVerifyResponses, AttestationVerifyErrors, ThrowOnError>({
+    url: '/v1/attestation/verify',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Config
  *
  * Kill switches for the app, refreshed on foreground (D-041).
  */
 export const getConfig = <ThrowOnError extends boolean = false>(options?: Options<GetConfigData, ThrowOnError>): RequestResult<GetConfigResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetConfigResponses, unknown, ThrowOnError>({ url: '/v1/config', ...options });
+
+/**
+ * List Cook Events
+ */
+export const listCookEvents = <ThrowOnError extends boolean = false>(options?: Options<ListCookEventsData, ThrowOnError>): RequestResult<ListCookEventsResponses, ListCookEventsErrors, ThrowOnError> => (options?.client ?? client).get<ListCookEventsResponses, ListCookEventsErrors, ThrowOnError>({ url: '/v1/cook-events', ...options });
+
+/**
+ * Confirm Cook
+ *
+ * Record a household batch and deduct confirmed known stock. Never logs anyone's intake.
+ */
+export const confirmCook = <ThrowOnError extends boolean = false>(options: Options<ConfirmCookData, ThrowOnError>): RequestResult<ConfirmCookResponses, ConfirmCookErrors, ThrowOnError> => (options.client ?? client).post<ConfirmCookResponses, ConfirmCookErrors, ThrowOnError>({
+    url: '/v1/cook-events',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Preview Cook
+ *
+ * What confirming would do to the pantry right now. Writes nothing.
+ */
+export const previewCook = <ThrowOnError extends boolean = false>(options: Options<PreviewCookData, ThrowOnError>): RequestResult<PreviewCookResponses, PreviewCookErrors, ThrowOnError> => (options.client ?? client).post<PreviewCookResponses, PreviewCookErrors, ThrowOnError>({
+    url: '/v1/cook-events/preview',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Undo Cook
+ *
+ * Compensating stock change. Diary entries are never touched; see `dependent_intake_entries`.
+ */
+export const undoCook = <ThrowOnError extends boolean = false>(options: Options<UndoCookData, ThrowOnError>): RequestResult<UndoCookResponses, UndoCookErrors, ThrowOnError> => (options.client ?? client).post<UndoCookResponses, UndoCookErrors, ThrowOnError>({ url: '/v1/cook-events/{cook_event_id}/undo', ...options });
 
 /**
  * Search Foods
@@ -317,6 +415,39 @@ export const searchIngredients = <ThrowOnError extends boolean = false>(options?
 export const getIngredient = <ThrowOnError extends boolean = false>(options: Options<GetIngredientData, ThrowOnError>): RequestResult<GetIngredientResponses, GetIngredientErrors, ThrowOnError> => (options.client ?? client).get<GetIngredientResponses, GetIngredientErrors, ThrowOnError>({ url: '/v1/ingredients/{ingredient_id}', ...options });
 
 /**
+ * Log Intake
+ */
+export const logIntake = <ThrowOnError extends boolean = false>(options: Options<LogIntakeData, ThrowOnError>): RequestResult<LogIntakeResponses, LogIntakeErrors, ThrowOnError> => (options.client ?? client).post<LogIntakeResponses, LogIntakeErrors, ThrowOnError>({
+    url: '/v1/intake',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Intake
+ *
+ * Tombstone with a revision; an uneaten portion goes back to the batch.
+ */
+export const deleteIntake = <ThrowOnError extends boolean = false>(options: Options<DeleteIntakeData, ThrowOnError>): RequestResult<DeleteIntakeResponses, DeleteIntakeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteIntakeResponses, DeleteIntakeErrors, ThrowOnError>({ url: '/v1/intake/{entry_id}', ...options });
+
+/**
+ * Update Intake
+ *
+ * Amend your own entry. The previous state is kept in `intake_revisions` (FR-09).
+ */
+export const updateIntake = <ThrowOnError extends boolean = false>(options: Options<UpdateIntakeData, ThrowOnError>): RequestResult<UpdateIntakeResponses, UpdateIntakeErrors, ThrowOnError> => (options.client ?? client).patch<UpdateIntakeResponses, UpdateIntakeErrors, ThrowOnError>({
+    url: '/v1/intake/{entry_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Accept Invite
  *
  * Explicit acceptance only (FR-02). Codes are rate limited because they are short.
@@ -396,6 +527,18 @@ export const removeDeviceToken = <ThrowOnError extends boolean = false>(options:
 export const requestExport = <ThrowOnError extends boolean = false>(options?: Options<RequestExportData, ThrowOnError>): RequestResult<RequestExportResponses, RequestExportErrors, ThrowOnError> => (options?.client ?? client).post<RequestExportResponses, RequestExportErrors, ThrowOnError>({ url: '/v1/me/export', ...options });
 
 /**
+ * List My Intake
+ */
+export const listMyIntake = <ThrowOnError extends boolean = false>(options?: Options<ListMyIntakeData, ThrowOnError>): RequestResult<ListMyIntakeResponses, ListMyIntakeErrors, ThrowOnError> => (options?.client ?? client).get<ListMyIntakeResponses, ListMyIntakeErrors, ThrowOnError>({ url: '/v1/me/intake', ...options });
+
+/**
+ * My Intake Summary
+ *
+ * Totals of active entries for the day, based on logged food only; partial data is flagged (T49).
+ */
+export const getMyIntakeSummary = <ThrowOnError extends boolean = false>(options?: Options<GetMyIntakeSummaryData, ThrowOnError>): RequestResult<GetMyIntakeSummaryResponses, GetMyIntakeSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetMyIntakeSummaryResponses, GetMyIntakeSummaryErrors, ThrowOnError>({ url: '/v1/me/intake/summary', ...options });
+
+/**
  * Get Notification Prefs
  */
 export const getNotificationPreferences = <ThrowOnError extends boolean = false>(options?: Options<GetNotificationPreferencesData, ThrowOnError>): RequestResult<GetNotificationPreferencesResponses, GetNotificationPreferencesErrors, ThrowOnError> => (options?.client ?? client).get<GetNotificationPreferencesResponses, GetNotificationPreferencesErrors, ThrowOnError>({ url: '/v1/me/notification-preferences', ...options });
@@ -430,6 +573,11 @@ export const updatePreferences = <ThrowOnError extends boolean = false>(options:
 export const listPrivacyRequests = <ThrowOnError extends boolean = false>(options?: Options<ListPrivacyRequestsData, ThrowOnError>): RequestResult<ListPrivacyRequestsResponses, ListPrivacyRequestsErrors, ThrowOnError> => (options?.client ?? client).get<ListPrivacyRequestsResponses, ListPrivacyRequestsErrors, ThrowOnError>({ url: '/v1/me/privacy-requests', ...options });
 
 /**
+ * Download Export
+ */
+export const downloadExport = <ThrowOnError extends boolean = false>(options: Options<DownloadExportData, ThrowOnError>): RequestResult<DownloadExportResponses, DownloadExportErrors, ThrowOnError> => (options.client ?? client).get<DownloadExportResponses, DownloadExportErrors, ThrowOnError>({ url: '/v1/me/privacy-requests/{request_id}/download', ...options });
+
+/**
  * Update Profile
  */
 export const updateProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateProfileData, ThrowOnError>): RequestResult<UpdateProfileResponses, UpdateProfileErrors, ThrowOnError> => (options.client ?? client).patch<UpdateProfileResponses, UpdateProfileErrors, ThrowOnError>({
@@ -442,12 +590,55 @@ export const updateProfile = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Saved Recipes
+ */
+export const listSavedRecipes = <ThrowOnError extends boolean = false>(options?: Options<ListSavedRecipesData, ThrowOnError>): RequestResult<ListSavedRecipesResponses, ListSavedRecipesErrors, ThrowOnError> => (options?.client ?? client).get<ListSavedRecipesResponses, ListSavedRecipesErrors, ThrowOnError>({ url: '/v1/me/saved-recipes', ...options });
+
+/**
  * Update Targets
  *
  * Close the current version and open a new one; past logs keep their targets (FR-04).
  */
 export const updateTargets = <ThrowOnError extends boolean = false>(options: Options<UpdateTargetsData, ThrowOnError>): RequestResult<UpdateTargetsResponses, UpdateTargetsErrors, ThrowOnError> => (options.client ?? client).put<UpdateTargetsResponses, UpdateTargetsErrors, ThrowOnError>({
     url: '/v1/me/targets',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Pantry
+ */
+export const getPantry = <ThrowOnError extends boolean = false>(options?: Options<GetPantryData, ThrowOnError>): RequestResult<GetPantryResponses, GetPantryErrors, ThrowOnError> => (options?.client ?? client).get<GetPantryResponses, GetPantryErrors, ThrowOnError>({ url: '/v1/pantry', ...options });
+
+/**
+ * Add Pantry Items
+ *
+ * Add stock. Staples are only ever added when the user sends them explicitly (FR-03).
+ */
+export const addPantryItems = <ThrowOnError extends boolean = false>(options: Options<AddPantryItemsData, ThrowOnError>): RequestResult<AddPantryItemsResponses, AddPantryItemsErrors, ThrowOnError> => (options.client ?? client).post<AddPantryItemsResponses, AddPantryItemsErrors, ThrowOnError>({
+    url: '/v1/pantry/items',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Pantry Lot
+ */
+export const deletePantryLot = <ThrowOnError extends boolean = false>(options: Options<DeletePantryLotData, ThrowOnError>): RequestResult<DeletePantryLotResponses, DeletePantryLotErrors, ThrowOnError> => (options.client ?? client).delete<DeletePantryLotResponses, DeletePantryLotErrors, ThrowOnError>({ url: '/v1/pantry/lots/{lot_id}', ...options });
+
+/**
+ * Update Pantry Lot
+ *
+ * Optimistic correction: `expected_version` must match or the current state is returned (409).
+ */
+export const updatePantryLot = <ThrowOnError extends boolean = false>(options: Options<UpdatePantryLotData, ThrowOnError>): RequestResult<UpdatePantryLotResponses, UpdatePantryLotErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePantryLotResponses, UpdatePantryLotErrors, ThrowOnError>({
+    url: '/v1/pantry/lots/{lot_id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -470,3 +661,36 @@ export const listRecipes = <ThrowOnError extends boolean = false>(options?: Opti
  * `nutrition` stays per serving; `nutrition_for_servings` is the scaled figure (T48).
  */
 export const getRecipe = <ThrowOnError extends boolean = false>(options: Options<GetRecipeData, ThrowOnError>): RequestResult<GetRecipeResponses, GetRecipeErrors, ThrowOnError> => (options.client ?? client).get<GetRecipeResponses, GetRecipeErrors, ThrowOnError>({ url: '/v1/recipes/{id_or_slug}', ...options });
+
+/**
+ * Get Recommendations
+ */
+export const getRecommendations = <ThrowOnError extends boolean = false>(options: Options<GetRecommendationsData, ThrowOnError>): RequestResult<GetRecommendationsResponses, GetRecommendationsErrors, ThrowOnError> => (options.client ?? client).post<GetRecommendationsResponses, GetRecommendationsErrors, ThrowOnError>({
+    url: '/v1/recommendations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Feedback
+ *
+ * Save / skip-today / hide / open signals (FR-06). Swipe and buttons both call this.
+ */
+export const sendRecommendationFeedback = <ThrowOnError extends boolean = false>(options: Options<SendRecommendationFeedbackData, ThrowOnError>): RequestResult<SendRecommendationFeedbackResponses, SendRecommendationFeedbackErrors, ThrowOnError> => (options.client ?? client).post<SendRecommendationFeedbackResponses, SendRecommendationFeedbackErrors, ThrowOnError>({
+    url: '/v1/recommendations/feedback',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Undo Feedback
+ *
+ * Undo keeps history and reverses the effect (FR-06): un-skip, un-hide, un-save.
+ */
+export const undoRecommendationFeedback = <ThrowOnError extends boolean = false>(options: Options<UndoRecommendationFeedbackData, ThrowOnError>): RequestResult<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError> => (options.client ?? client).post<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError>({ url: '/v1/recommendations/feedback/{feedback_id}/undo', ...options });

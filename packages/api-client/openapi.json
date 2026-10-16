@@ -32,6 +32,193 @@
         "title": "AcceptInvite",
         "type": "object"
       },
+      "AddItem": {
+        "additionalProperties": false,
+        "properties": {
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "label_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date"
+          },
+          "label_date_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "best_before",
+                  "use_by",
+                  "packaged_on"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date Type"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fridge",
+                  "freezer",
+                  "pantry",
+                  "counter",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "new_lot": {
+            "default": false,
+            "description": "True records a separate purchase (e.g. a second bag of spinach with its own date). False never creates a duplicate lot for an ingredient already in the pantry.",
+            "title": "New Lot",
+            "type": "boolean"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "g",
+                  "ml",
+                  "pcs",
+                  "tbsp",
+                  "tsp",
+                  "cup"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "ingredient_id"
+        ],
+        "title": "AddItem",
+        "type": "object"
+      },
+      "AddItems": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AddItem"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AddItems",
+        "type": "object"
+      },
+      "AddResult": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AddedItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "pantry_revision": {
+            "title": "Pantry Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pantry_revision",
+          "items"
+        ],
+        "title": "AddResult",
+        "type": "object"
+      },
+      "AddedItem": {
+        "properties": {
+          "lot": {
+            "$ref": "#/components/schemas/LotOut"
+          },
+          "outcome": {
+            "enum": [
+              "created",
+              "existing",
+              "amount_filled"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "lot"
+        ],
+        "title": "AddedItem",
+        "type": "object"
+      },
       "AdminRecipeOut": {
         "properties": {
           "current_version_id": {
@@ -221,6 +408,213 @@
         "title": "AllergenLink",
         "type": "object"
       },
+      "Card": {
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageOut"
+          },
+          "cuisine": {
+            "title": "Cuisine",
+            "type": "string"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "impression_id": {
+            "format": "uuid",
+            "title": "Impression Id",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "nutrition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutritionBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "review_state": {
+            "title": "Review State",
+            "type": "string"
+          },
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "spice": {
+            "title": "Spice",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "impression_id",
+          "recipe_id",
+          "version_id",
+          "slug",
+          "title",
+          "emoji",
+          "cuisine",
+          "minutes",
+          "servings",
+          "spice",
+          "review_state",
+          "coverage",
+          "nutrition",
+          "reason",
+          "notes",
+          "saved"
+        ],
+        "title": "Card",
+        "type": "object"
+      },
+      "CatalogFoodIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "consumed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to now",
+            "title": "Consumed At"
+          },
+          "food_source_id": {
+            "format": "uuid",
+            "title": "Food Source Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "catalog_food",
+            "title": "Kind",
+            "type": "string"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit diary day; defaults to consumed_at in your profile's time zone",
+            "title": "Local Date"
+          },
+          "meal_slot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Slot"
+          },
+          "unit": {
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "food_source_id",
+          "amount",
+          "unit"
+        ],
+        "title": "CatalogFoodIn",
+        "type": "object"
+      },
+      "ChallengeOut": {
+        "properties": {
+          "challenge": {
+            "title": "Challenge",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challenge",
+          "expires_in"
+        ],
+        "title": "ChallengeOut",
+        "type": "object"
+      },
       "ConfigResponse": {
         "properties": {
           "min_app_version": {
@@ -350,6 +744,546 @@
         "title": "ConversionOut",
         "type": "object"
       },
+      "CookConfirm": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_shortfall": {
+            "default": false,
+            "description": "True sets short lots to 0 instead of returning 409 insufficient_stock",
+            "title": "Accept Shortfall",
+            "type": "boolean"
+          },
+          "impression_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impression Id"
+          },
+          "recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Uses the recipe's current version",
+            "title": "Recipe Id"
+          },
+          "recipe_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe Version Id"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Servings"
+          },
+          "used": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Amounts actually used, in the recipe's unit, keyed by ingredient id. 0 = not used.",
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Used",
+            "type": "object"
+          }
+        },
+        "required": [
+          "servings"
+        ],
+        "title": "CookConfirm",
+        "type": "object"
+      },
+      "CookEventOut": {
+        "properties": {
+          "cook_event_id": {
+            "format": "uuid",
+            "title": "Cook Event Id",
+            "type": "string"
+          },
+          "cooked_at": {
+            "format": "date-time",
+            "title": "Cooked At",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "pantry_revision": {
+            "title": "Pantry Revision",
+            "type": "integer"
+          },
+          "portions_remaining": {
+            "title": "Portions Remaining",
+            "type": "string"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "recipe_version_id": {
+            "format": "uuid",
+            "title": "Recipe Version Id",
+            "type": "string"
+          },
+          "servings_made": {
+            "title": "Servings Made",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "undone"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cook_event_id",
+          "status",
+          "recipe_id",
+          "recipe_version_id",
+          "title",
+          "servings_made",
+          "portions_remaining",
+          "cooked_at",
+          "pantry_revision",
+          "lines"
+        ],
+        "title": "CookEventOut",
+        "type": "object"
+      },
+      "CookHistoryItem": {
+        "properties": {
+          "actor_display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Display Name"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "cooked_at": {
+            "format": "date-time",
+            "title": "Cooked At",
+            "type": "string"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "portions_remaining": {
+            "title": "Portions Remaining",
+            "type": "string"
+          },
+          "recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null if the recipe is no longer visible (withdrawn)",
+            "title": "Recipe Id"
+          },
+          "recipe_version_id": {
+            "format": "uuid",
+            "title": "Recipe Version Id",
+            "type": "string"
+          },
+          "servings_made": {
+            "title": "Servings Made",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "undone"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
+          }
+        },
+        "required": [
+          "id",
+          "recipe_id",
+          "recipe_version_id",
+          "title",
+          "emoji",
+          "servings_made",
+          "portions_remaining",
+          "actor_id",
+          "actor_display_name",
+          "status",
+          "cooked_at",
+          "undone_at"
+        ],
+        "title": "CookHistoryItem",
+        "type": "object"
+      },
+      "CookPlan": {
+        "properties": {
+          "has_shortfall": {
+            "title": "Has Shortfall",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PlanLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "pantry_revision": {
+            "title": "Pantry Revision",
+            "type": "integer"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "recipe_version_id": {
+            "format": "uuid",
+            "title": "Recipe Version Id",
+            "type": "string"
+          },
+          "servings": {
+            "title": "Servings",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "recipe_version_id",
+          "title",
+          "servings",
+          "pantry_revision",
+          "has_shortfall",
+          "lines"
+        ],
+        "title": "CookPlan",
+        "type": "object"
+      },
+      "CookPortionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "consumed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to now",
+            "title": "Consumed At"
+          },
+          "cook_event_id": {
+            "format": "uuid",
+            "title": "Cook Event Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "cook_portion",
+            "title": "Kind",
+            "type": "string"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit diary day; defaults to consumed_at in your profile's time zone",
+            "title": "Local Date"
+          },
+          "meal_slot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Slot"
+          },
+          "portions": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Portions"
+          }
+        },
+        "required": [
+          "kind",
+          "cook_event_id",
+          "portions"
+        ],
+        "title": "CookPortionIn",
+        "type": "object"
+      },
+      "CookRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "recipe_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Uses the recipe's current version",
+            "title": "Recipe Id"
+          },
+          "recipe_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipe Version Id"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Servings"
+          },
+          "used": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Amounts actually used, in the recipe's unit, keyed by ingredient id. 0 = not used.",
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Used",
+            "type": "object"
+          }
+        },
+        "required": [
+          "servings"
+        ],
+        "title": "CookRequest",
+        "type": "object"
+      },
+      "CoverageOut": {
+        "properties": {
+          "check_amount": {
+            "items": {
+              "$ref": "#/components/schemas/cookcircle_api__recommendations__routes__IngredientRef"
+            },
+            "title": "Check Amount",
+            "type": "array"
+          },
+          "have": {
+            "title": "Have",
+            "type": "integer"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/cookcircle_api__recommendations__routes__IngredientRef"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "use_soon": {
+            "items": {
+              "$ref": "#/components/schemas/cookcircle_api__recommendations__routes__IngredientRef"
+            },
+            "title": "Use Soon",
+            "type": "array"
+          }
+        },
+        "required": [
+          "have",
+          "total",
+          "missing",
+          "check_amount",
+          "use_soon"
+        ],
+        "title": "CoverageOut",
+        "type": "object"
+      },
+      "DaySummary": {
+        "properties": {
+          "basis": {
+            "const": "logged_food",
+            "default": "logged_food",
+            "description": "Totals cover only what was logged, not everything eaten",
+            "title": "Basis",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "entries": {
+            "title": "Entries",
+            "type": "integer"
+          },
+          "is_partial": {
+            "title": "Is Partial",
+            "type": "boolean"
+          },
+          "nutrients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NutrientTotal"
+            },
+            "title": "Nutrients",
+            "type": "object"
+          }
+        },
+        "required": [
+          "date",
+          "entries",
+          "is_partial",
+          "nutrients"
+        ],
+        "title": "DaySummary",
+        "type": "object"
+      },
       "DeviceTokenIn": {
         "additionalProperties": false,
         "properties": {
@@ -373,6 +1307,83 @@
           "platform"
         ],
         "title": "DeviceTokenIn",
+        "type": "object"
+      },
+      "FeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "open",
+              "dwell",
+              "save",
+              "unsave",
+              "skip",
+              "hide"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "impression_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Impression Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_interested",
+                  "dont_like_ingredient",
+                  "too_long",
+                  "too_spicy",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "action"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FeedbackOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "title": "FeedbackOut",
         "type": "object"
       },
       "FoodAmountOut": {
@@ -476,6 +1487,54 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "dead_jobs": {
+            "title": "Dead Jobs",
+            "type": "integer"
+          },
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "integrations": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Integrations",
+            "type": "object"
+          },
+          "oldest_outbox_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Outbox Seconds"
+          },
+          "outbox_backlog": {
+            "title": "Outbox Backlog",
+            "type": "integer"
+          },
+          "pending_jobs": {
+            "title": "Pending Jobs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "environment",
+          "integrations",
+          "pending_jobs",
+          "dead_jobs",
+          "outbox_backlog",
+          "oldest_outbox_seconds"
+        ],
+        "title": "HealthOut",
         "type": "object"
       },
       "HealthResponse": {
@@ -1130,6 +2189,263 @@
         "title": "IngredientPatch",
         "type": "object"
       },
+      "IntakeOut": {
+        "properties": {
+          "consumed_at": {
+            "format": "date-time",
+            "title": "Consumed At",
+            "type": "string"
+          },
+          "cook_event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cook Event Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "cook_portion",
+              "catalog_food",
+              "manual"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "local_date": {
+            "format": "date",
+            "title": "Local Date",
+            "type": "string"
+          },
+          "meal_slot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Slot"
+          },
+          "nutrition": {
+            "additionalProperties": true,
+            "description": "Immutable snapshot; values are decimal strings or null",
+            "title": "Nutrition",
+            "type": "object"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "deleted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "quantity",
+          "unit",
+          "meal_slot",
+          "consumed_at",
+          "local_date",
+          "time_zone",
+          "cook_event_id",
+          "status",
+          "nutrition",
+          "created_at"
+        ],
+        "title": "IntakeOut",
+        "type": "object"
+      },
+      "IntakePatch": {
+        "additionalProperties": false,
+        "description": "Omitted fields are unchanged. Nutrient fields apply to manual entries only.",
+        "properties": {
+          "carb_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carb G"
+          },
+          "consumed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumed At"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Date"
+          },
+          "meal_slot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Slot"
+          },
+          "portions": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Portions"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "IntakePatch",
+        "type": "object"
+      },
       "InviteCreated": {
         "properties": {
           "code": {
@@ -1221,6 +2537,435 @@
           "revoked_at"
         ],
         "title": "InviteOut",
+        "type": "object"
+      },
+      "LotChange": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "lot_id": {
+            "format": "uuid",
+            "title": "Lot Id",
+            "type": "string"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lot_id",
+          "before",
+          "after",
+          "taken"
+        ],
+        "title": "LotChange",
+        "type": "object"
+      },
+      "LotOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredient": {
+            "$ref": "#/components/schemas/cookcircle_api__pantry__schemas__IngredientRef"
+          },
+          "label_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date"
+          },
+          "label_date_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "best_before",
+                  "use_by",
+                  "packaged_on"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date Type"
+          },
+          "location": {
+            "enum": [
+              "fridge",
+              "freezer",
+              "pantry",
+              "counter",
+              "other"
+            ],
+            "title": "Location",
+            "type": "string"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "presence_state": {
+            "enum": [
+              "present",
+              "unknown_amount",
+              "empty"
+            ],
+            "title": "Presence State",
+            "type": "string"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decimal string; null means the amount is unknown",
+            "title": "Quantity"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_soon_hint": {
+            "description": "Priority heuristic only (label date within 3 days, or typical shelf life nearly reached). It is not a food-safety judgement (FR-03).",
+            "title": "Use Soon Hint",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ingredient",
+          "quantity",
+          "unit",
+          "presence_state",
+          "location",
+          "purchased_on",
+          "label_date",
+          "label_date_type",
+          "opened_on",
+          "version",
+          "created_at",
+          "updated_at",
+          "use_soon_hint"
+        ],
+        "title": "LotOut",
+        "type": "object"
+      },
+      "LotPatch": {
+        "additionalProperties": false,
+        "description": "Omitted fields are unchanged; `quantity: null` marks the amount as unknown.",
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "label_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date"
+          },
+          "label_date_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "best_before",
+                  "use_by",
+                  "packaged_on"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Date Type"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fridge",
+                  "freezer",
+                  "pantry",
+                  "counter",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "purchased_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchased On"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "g",
+                  "ml",
+                  "pcs",
+                  "tbsp",
+                  "tsp",
+                  "cup"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "LotPatch",
+        "type": "object"
+      },
+      "ManualIn": {
+        "additionalProperties": false,
+        "properties": {
+          "carb_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carb G"
+          },
+          "consumed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to now",
+            "title": "Consumed At"
+          },
+          "fat_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fat G"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "kind": {
+            "const": "manual",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "local_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Explicit diary day; defaults to consumed_at in your profile's time zone",
+            "title": "Local Date"
+          },
+          "meal_slot": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Slot"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ],
+        "title": "ManualIn",
         "type": "object"
       },
       "MappedFood": {
@@ -1597,6 +3342,38 @@
         "title": "NotificationPref",
         "type": "object"
       },
+      "NutrientTotal": {
+        "properties": {
+          "incomplete_entries": {
+            "description": "Entries missing this nutrient, excluded from the total",
+            "title": "Incomplete Entries",
+            "type": "integer"
+          },
+          "known_entries": {
+            "title": "Known Entries",
+            "type": "integer"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sum of known values; null when no entry has this nutrient",
+            "title": "Total"
+          }
+        },
+        "required": [
+          "total",
+          "known_entries",
+          "incomplete_entries"
+        ],
+        "title": "NutrientTotal",
+        "type": "object"
+      },
       "NutrientValue": {
         "properties": {
           "display": {
@@ -1735,6 +3512,38 @@
         "title": "Nutrition",
         "type": "object"
       },
+      "NutritionBrief": {
+        "properties": {
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal"
+          },
+          "protein_g": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protein G"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein_g"
+        ],
+        "title": "NutritionBrief",
+        "type": "object"
+      },
       "NutritionSource": {
         "properties": {
           "provider": {
@@ -1751,6 +3560,141 @@
           "version"
         ],
         "title": "NutritionSource",
+        "type": "object"
+      },
+      "PantryOut": {
+        "properties": {
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotOut"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "pantry_revision": {
+            "title": "Pantry Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pantry_revision",
+          "lots"
+        ],
+        "title": "PantryOut",
+        "type": "object"
+      },
+      "PlanLine": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Known matching stock before cooking, if any",
+            "title": "Before"
+          },
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "ingredient_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingredient Name"
+          },
+          "lots": {
+            "items": {
+              "$ref": "#/components/schemas/LotChange"
+            },
+            "title": "Lots",
+            "type": "array"
+          },
+          "needed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Recipe amount scaled to the servings; null = to taste",
+            "title": "Needed"
+          },
+          "outcome": {
+            "enum": [
+              "deducted",
+              "insufficient",
+              "verify_remaining",
+              "not_in_pantry",
+              "skipped"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the recipe lists this ingredient in several units",
+            "title": "Unit"
+          },
+          "used": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used"
+          }
+        },
+        "required": [
+          "position",
+          "ingredient_id",
+          "ingredient_name",
+          "needed",
+          "used",
+          "unit",
+          "outcome",
+          "before",
+          "after",
+          "lots"
+        ],
+        "title": "PlanLine",
         "type": "object"
       },
       "Preferences": {
@@ -2101,6 +4045,27 @@
           "version_id"
         ],
         "title": "PublishIn",
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Params",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "params"
+        ],
+        "title": "Reason",
         "type": "object"
       },
       "RecipeCreate": {
@@ -2603,6 +4568,131 @@
         "title": "RecipeSummary",
         "type": "object"
       },
+      "RecommendationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cuisine": {
+            "anyOf": [
+              {
+                "enum": [
+                  "indian",
+                  "american",
+                  "canadian"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
+          "meal_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Type"
+          },
+          "mode": {
+            "default": "allow_missing",
+            "enum": [
+              "use_what_we_have",
+              "allow_missing"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "servings": {
+            "anyOf": [
+              {
+                "maximum": 24.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Servings"
+          },
+          "time_available": {
+            "anyOf": [
+              {
+                "maximum": 480.0,
+                "minimum": 5.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Available"
+          }
+        },
+        "title": "RecommendationRequest",
+        "type": "object"
+      },
+      "RecommendationsOut": {
+        "properties": {
+          "eligible_count": {
+            "title": "Eligible Count",
+            "type": "integer"
+          },
+          "personalized": {
+            "title": "Personalized",
+            "type": "boolean"
+          },
+          "policy_version": {
+            "title": "Policy Version",
+            "type": "string"
+          },
+          "ranking_mode": {
+            "title": "Ranking Mode",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "today": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "title": "Today",
+            "type": "array"
+          }
+        },
+        "required": [
+          "session_id",
+          "ranking_mode",
+          "policy_version",
+          "personalized",
+          "eligible_count",
+          "today",
+          "rows"
+        ],
+        "title": "RecommendationsOut",
+        "type": "object"
+      },
       "RepointIn": {
         "additionalProperties": false,
         "properties": {
@@ -2623,6 +4713,236 @@
           "note"
         ],
         "title": "RepointIn",
+        "type": "object"
+      },
+      "Restored": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the lot's amount is now unknown and was left so",
+            "title": "Amount"
+          },
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "lot_id": {
+            "format": "uuid",
+            "title": "Lot Id",
+            "type": "string"
+          },
+          "recreated": {
+            "title": "Recreated",
+            "type": "boolean"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "lot_id",
+          "amount",
+          "unit",
+          "recreated"
+        ],
+        "title": "Restored",
+        "type": "object"
+      },
+      "RowOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Params",
+            "type": "object"
+          },
+          "title_key": {
+            "title": "Title Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_key",
+          "params",
+          "items"
+        ],
+        "title": "RowOut",
+        "type": "object"
+      },
+      "SavedOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "cuisine": {
+            "title": "Cuisine",
+            "type": "string"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipe_id",
+          "slug",
+          "title",
+          "emoji",
+          "cuisine",
+          "minutes",
+          "saved_at",
+          "available"
+        ],
+        "title": "SavedOut",
+        "type": "object"
+      },
+      "StaffRoleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "enum": [
+              "editor",
+              "nutrition_reviewer",
+              "support",
+              "trust_safety",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "role"
+        ],
+        "title": "StaffRoleIn",
+        "type": "object"
+      },
+      "SwitchIn": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "reason": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "reason"
+        ],
+        "title": "SwitchIn",
+        "type": "object"
+      },
+      "SwitchOut": {
+        "properties": {
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "required": [
+          "key",
+          "enabled",
+          "default",
+          "reason",
+          "updated_at"
+        ],
+        "title": "SwitchOut",
         "type": "object"
       },
       "TargetsIn": {
@@ -2808,6 +5128,45 @@
         "title": "TransferOwnership",
         "type": "object"
       },
+      "UndoOut": {
+        "properties": {
+          "cook_event_id": {
+            "format": "uuid",
+            "title": "Cook Event Id",
+            "type": "string"
+          },
+          "dependent_intake_entries": {
+            "description": "Diary entries (any member's) still referencing this batch. They are not changed; each person corrects their own diary.",
+            "title": "Dependent Intake Entries",
+            "type": "integer"
+          },
+          "pantry_revision": {
+            "title": "Pantry Revision",
+            "type": "integer"
+          },
+          "restored": {
+            "items": {
+              "$ref": "#/components/schemas/Restored"
+            },
+            "title": "Restored",
+            "type": "array"
+          },
+          "status": {
+            "const": "undone",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cook_event_id",
+          "status",
+          "pantry_revision",
+          "restored",
+          "dependent_intake_entries"
+        ],
+        "title": "UndoOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -2846,6 +5205,71 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "attestation": {
+            "maxLength": 20000,
+            "title": "Attestation",
+            "type": "string"
+          },
+          "challenge": {
+            "maxLength": 200,
+            "title": "Challenge",
+            "type": "string"
+          },
+          "key_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Id"
+          },
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "title": "Platform",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "challenge",
+          "attestation"
+        ],
+        "title": "VerifyIn",
+        "type": "object"
+      },
+      "VerifyOut": {
+        "properties": {
+          "enforced": {
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "verdict": {
+            "enum": [
+              "valid",
+              "invalid",
+              "unverified"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "enforced"
+        ],
+        "title": "VerifyOut",
         "type": "object"
       },
       "VersionIn": {
@@ -3085,6 +5509,92 @@
         ],
         "title": "WithdrawIn",
         "type": "object"
+      },
+      "cookcircle_api__pantry__schemas__IngredientRef": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_staple": {
+            "title": "Is Staple",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "slug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slug"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "emoji",
+          "category",
+          "is_staple"
+        ],
+        "title": "IngredientRef",
+        "type": "object"
+      },
+      "cookcircle_api__recommendations__routes__IngredientRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "IngredientRef",
+        "type": "object"
       }
     }
   },
@@ -3094,6 +5604,56 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/health": {
+      "get": {
+        "description": "Redacted service health: counts only, no payloads (FR-12).",
+        "operationId": "adminHealth",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/ingredients": {
       "post": {
         "operationId": "adminCreateIngredient",
@@ -4592,6 +7152,348 @@
         ]
       }
     },
+    "/v1/admin/staff-roles": {
+      "post": {
+        "operationId": "adminGrantStaffRole",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffRoleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Grant Role",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/staff-roles/{user_id}/{role}": {
+      "delete": {
+        "operationId": "adminRevokeStaffRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "title": "Role",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Role",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/switches": {
+      "get": {
+        "operationId": "adminListSwitches",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SwitchOut"
+                  },
+                  "title": "Response Adminlistswitches",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Switches",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/switches/{key}": {
+      "put": {
+        "operationId": "adminSetSwitch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwitchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Switch",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/attestation/challenge": {
+      "post": {
+        "operationId": "attestationChallenge",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChallengeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Challenge",
+        "tags": [
+          "attestation"
+        ]
+      }
+    },
+    "/v1/attestation/verify": {
+      "post": {
+        "operationId": "attestationVerify",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify",
+        "tags": [
+          "attestation"
+        ]
+      }
+    },
     "/v1/config": {
       "get": {
         "description": "Kill switches for the app, refreshed on foreground (D-041).",
@@ -4611,6 +7513,291 @@
         "summary": "Config",
         "tags": [
           "meta"
+        ]
+      }
+    },
+    "/v1/cook-events": {
+      "get": {
+        "operationId": "listCookEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CookHistoryItem"
+                  },
+                  "title": "Response Listcookevents",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Cook Events",
+        "tags": [
+          "cooking"
+        ]
+      },
+      "post": {
+        "description": "Record a household batch and deduct confirmed known stock. Never logs anyone's intake.",
+        "operationId": "confirmCook",
+        "parameters": [
+          {
+            "description": "Required; retries with the same key replay",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required; retries with the same key replay",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookConfirm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "insufficient_stock (with `plan`), already_undone or request_in_progress"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Cook",
+        "tags": [
+          "cooking"
+        ]
+      }
+    },
+    "/v1/cook-events/preview": {
+      "post": {
+        "description": "What confirming would do to the pantry right now. Writes nothing.",
+        "operationId": "previewCook",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Cook",
+        "tags": [
+          "cooking"
+        ]
+      }
+    },
+    "/v1/cook-events/{cook_event_id}/undo": {
+      "post": {
+        "description": "Compensating stock change. Diary entries are never touched; see `dependent_intake_entries`.",
+        "operationId": "undoCook",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "cook_event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Cook Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Required; retries with the same key replay",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required; retries with the same key replay",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "insufficient_stock (with `plan`), already_undone or request_in_progress"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Cook",
+        "tags": [
+          "cooking"
         ]
       }
     },
@@ -5409,6 +8596,211 @@
         ]
       }
     },
+    "/v1/intake": {
+      "post": {
+        "operationId": "logIntake",
+        "parameters": [
+          {
+            "description": "Required; retries with the same key replay",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required; retries with the same key replay",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CookPortionIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ManualIn"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CatalogFoodIn"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "portion_exceeds_batch or cook_undone"
+          },
+          "422": {
+            "description": "no_conversion: log this food in grams"
+          }
+        },
+        "summary": "Log Intake",
+        "tags": [
+          "intake"
+        ]
+      }
+    },
+    "/v1/intake/{entry_id}": {
+      "delete": {
+        "description": "Tombstone with a revision; an uneaten portion goes back to the batch.",
+        "operationId": "deleteIntake",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Intake",
+        "tags": [
+          "intake"
+        ]
+      },
+      "patch": {
+        "description": "Amend your own entry. The previous state is kept in `intake_revisions` (FR-09).",
+        "operationId": "updateIntake",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Intake",
+        "tags": [
+          "intake"
+        ]
+      }
+    },
     "/v1/invites/accept": {
       "post": {
         "description": "Explicit acceptance only (FR-02). Codes are rate limited because they are short.",
@@ -5879,6 +9271,147 @@
         ]
       }
     },
+    "/v1/me/intake": {
+      "get": {
+        "operationId": "listMyIntake",
+        "parameters": [
+          {
+            "description": "Local diary day; defaults to today",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local diary day; defaults to today",
+              "title": "Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IntakeOut"
+                  },
+                  "title": "Response Listmyintake",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List My Intake",
+        "tags": [
+          "intake"
+        ]
+      }
+    },
+    "/v1/me/intake/summary": {
+      "get": {
+        "description": "Totals of active entries for the day, based on logged food only; partial data is flagged (T49).",
+        "operationId": "getMyIntakeSummary",
+        "parameters": [
+          {
+            "description": "Local diary day; defaults to today",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Local diary day; defaults to today",
+              "title": "Date"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DaySummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Intake Summary",
+        "tags": [
+          "intake"
+        ]
+      }
+    },
     "/v1/me/notification-preferences": {
       "get": {
         "operationId": "getNotificationPreferences",
@@ -6109,6 +9642,63 @@
         ]
       }
     },
+    "/v1/me/privacy-requests/{request_id}/download": {
+      "get": {
+        "operationId": "downloadExport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Download Export",
+        "tags": [
+          "privacy"
+        ]
+      }
+    },
     "/v1/me/profile": {
       "patch": {
         "operationId": "updateProfile",
@@ -6165,6 +9755,59 @@
         "summary": "Update Profile",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/me/saved-recipes": {
+      "get": {
+        "operationId": "listSavedRecipes",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SavedOut"
+                  },
+                  "title": "Response Listsavedrecipes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Saved Recipes",
+        "tags": [
+          "recommendations"
         ]
       }
     },
@@ -6225,6 +9868,280 @@
         "summary": "Update Targets",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/pantry": {
+      "get": {
+        "operationId": "getPantry",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PantryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Pantry",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
+    "/v1/pantry/items": {
+      "post": {
+        "description": "Add stock. Staples are only ever added when the user sends them explicitly (FR-03).",
+        "operationId": "addPantryItems",
+        "parameters": [
+          {
+            "description": "Required; retries with the same key replay",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required; retries with the same key replay",
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddItems"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddResult"
+                }
+              }
+            },
+            "description": "Nothing new: every item already existed"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Pantry Items",
+        "tags": [
+          "pantry"
+        ]
+      }
+    },
+    "/v1/pantry/lots/{lot_id}": {
+      "delete": {
+        "operationId": "deletePantryLot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Version"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Pantry Lot",
+        "tags": [
+          "pantry"
+        ]
+      },
+      "patch": {
+        "description": "Optimistic correction: `expected_version` must match or the current state is returned (409).",
+        "operationId": "updatePantryLot",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lot_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lot Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LotPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LotOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Pantry Lot",
+        "tags": [
+          "pantry"
         ]
       }
     },
@@ -6402,6 +10319,178 @@
         "summary": "Get Recipe",
         "tags": [
           "catalog"
+        ]
+      }
+    },
+    "/v1/recommendations": {
+      "post": {
+        "operationId": "getRecommendations",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recommendations",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/v1/recommendations/feedback": {
+      "post": {
+        "description": "Save / skip-today / hide / open signals (FR-06). Swipe and buttons both call this.",
+        "operationId": "sendRecommendationFeedback",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Feedback",
+        "tags": [
+          "recommendations"
+        ]
+      }
+    },
+    "/v1/recommendations/feedback/{feedback_id}/undo": {
+      "post": {
+        "description": "Undo keeps history and reverses the effect (FR-06): un-skip, un-hide, un-save.",
+        "operationId": "undoRecommendationFeedback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Undo Feedback",
+        "tags": [
+          "recommendations"
         ]
       }
     }
