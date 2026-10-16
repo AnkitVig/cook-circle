@@ -7,11 +7,13 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+import cookcircle_api.models  # noqa: F401  (registers every table for FK resolution)
 from cookcircle_api.auth.deps import PublicSession
 from cookcircle_api.common.errors import install_error_handlers
 from cookcircle_api.common.switches import load_switches
 from cookcircle_api.db import dispose_engines
 from cookcircle_api.identity.routes import router as identity_router
+from cookcircle_api.recommendations.routes import router as recommendations_router
 from cookcircle_api.settings import get_settings
 
 MIN_APP_VERSION = "0.1.0"
@@ -71,7 +73,7 @@ def create_app() -> FastAPI:
         """Kill switches for the app, refreshed on foreground (D-041)."""
         return ConfigResponse(switches=await load_switches(session), min_app_version=MIN_APP_VERSION)
 
-    for router in (identity_router,):
+    for router in (identity_router, recommendations_router):
         app.include_router(router)
     return app
 

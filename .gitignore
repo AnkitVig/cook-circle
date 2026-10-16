@@ -6,3 +6,5 @@ node_modules/
 .expo/
 .claude/settings.local.json
 .DS_Store
+.claude/worktrees/
+services/api/var/

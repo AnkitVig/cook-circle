@@ -66,3 +66,6 @@ asyncio_default_test_loop_scope = "session"
 # Migrations build DDL from constant table names; tests shell out to alembic.
 "migrations/**" = ["S608", "UP007", "UP035"]
 "tests/**" = ["S603", "S607", "S105", "S106"]
+# SQL composed only from module constants / fixed call sites, never from request input.
+"src/cookcircle_api/recommendations/jobs.py" = ["S608"]
+"src/cookcircle_api/recommendations/data.py" = ["S608"]
