@@ -67,7 +67,8 @@ class IngredientRef(BaseModel):
 
 
 class CoverageOut(BaseModel):
-    have: int
+    have: int = Field(description="In the kitchen in a known, sufficient amount")
+    in_kitchen: int = Field(description="Present at home, including amounts to check")
     total: int
     missing: list[IngredientRef]
     check_amount: list[IngredientRef]
@@ -267,6 +268,11 @@ async def _apply_learned_ranker(ctx: CtxDep, result: e.Result, uctx: e.UserConte
     return scores
 
 
+def _count(facts: dict[str, object], key: str) -> int:
+    value = facts.get(key, 0)
+    return value if isinstance(value, int) else 0
+
+
 def _ids(facts: dict[str, object], key: str) -> list[str]:
     value = facts.get(key) or []
     return [str(v) for v in value] if isinstance(value, list) else []
@@ -301,7 +307,6 @@ def _card(
     if facts.get("halal_note"):
         notes.append("halal_meat")
     n = s.doc.nutrition
-    total = len(_ids(facts, "uses")) + len(_ids(facts, "missing"))
     return Card(
         impression_id=impression_id,
         recipe_id=s.doc.recipe_id,
@@ -315,8 +320,9 @@ def _card(
         spice=s.doc.spice,
         review_state=s.doc.review_state,
         coverage=CoverageOut(
-            have=len(_ids(facts, "uses")) - len(_ids(facts, "check_amount")),
-            total=max(total, 1),
+            have=_count(facts, "have_count"),
+            in_kitchen=_count(facts, "have_count") + _count(facts, "check_count"),
+            total=max(_count(facts, "total_count"), 1),
             missing=refs(_ids(facts, "missing")),
             check_amount=refs(_ids(facts, "check_amount")),
             use_soon=refs(_ids(facts, "use_soon")),

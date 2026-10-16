@@ -36,6 +36,10 @@ async def test_recommends_from_pantry_and_logs_impressions(new_user, owner_sql) 
     assert body["ranking_mode"] == "deterministic" and body["personalized"] is False
     card = body["today"][0]
     assert card["coverage"]["missing"] == [] and card["reason"]["key"].startswith("reason.")
+    for c in body["today"]:  # regression: staples once made this negative
+        assert 0 <= c["coverage"]["have"] <= c["coverage"]["in_kitchen"] <= c["coverage"]["total"]
+    jeera = next(c for c in body["today"] if c["slug"] == "rx_jeera_rice")
+    assert jeera["coverage"] == {**jeera["coverage"], "have": 2, "in_kitchen": 2, "total": 2}
     logged = await owner_sql(
         "select count(*) from app.recommendation_impressions where session_id = :s", {"s": body["session_id"]}
     )

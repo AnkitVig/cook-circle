@@ -431,6 +431,11 @@ def score_candidate(
         "missing": [str(i) for i in cov.missing],
         "check_amount": [str(i) for i in cov.check_amount],
         "minutes": doc.minutes,
+        # Exact counts over every non-optional ingredient (staples included), for the coverage badge.
+        "have_count": len(cov.have),
+        "check_count": len(cov.check_amount),
+        "missing_count": len(cov.missing),
+        "total_count": cov.total,
         "cuisine_match": doc.cuisine in ctx.cuisines,
         "protein_g": str(doc.nutrition.protein_g)
         if doc.nutrition and doc.nutrition.protein_g is not None
