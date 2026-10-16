@@ -12,6 +12,8 @@ import { useConfirmCook, useLogIntake, usePreviewCook, useRecipe, useUndoCook } 
 import { useIsAccount } from '@/features/adapters';
 import { AmountRow } from '@/features/cook-row';
 import { isApiError } from '@/lib/api-error';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { useDebounced } from '@/lib/use-debounced';
 import { useAppStore } from '@/store/app-store';
 import { formatQty, parseAmount } from '@/ui/format';
@@ -56,6 +58,9 @@ function AccountCook() {
   const [shortfall, setShortfall] = useState<CookPlan | null>(null);
   const [done, setDone] = useState<CookEventOut | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // One key per confirm action: a re-tap after a timeout reuses it, so the server replays
+  // instead of deducting twice. Changed amounts or accept_shortfall make it a new action.
+  const confirmKey = useActionKey();
 
   const emoji = useMemo(
     () => new Map((recipe.data?.ingredients ?? []).map((i) => [i.ingredient_id, i.emoji ?? '🥫'])),
@@ -107,12 +112,24 @@ function AccountCook() {
       accept_shortfall: acceptShortfall,
       impression_id: params.impression ?? null,
     };
+    const key = confirmKey.for(signatureOf(body));
     try {
-      setDone(await confirm.mutateAsync(body));
+      setDone(await confirm.mutateAsync({ body, key }));
+      confirmKey.succeeded();
       setShortfall(null);
     } catch (e) {
       if (isApiError(e, 'insufficient_stock')) {
-        setShortfall((e.body.plan as CookPlan | undefined) ?? plan);
+        const fresh = e.body.plan as CookPlan | undefined;
+        if (fresh) {
+          setShortfall(fresh);
+        } else {
+          // Never show the older preview as if it were current: ask the server again.
+          try {
+            setShortfall(await preview.mutateAsync({ ...base, used }));
+          } catch {
+            setError(t('cook.shortUnknown'));
+          }
+        }
       } else if (isApiError(e, 'request_in_progress')) {
         setError(t('cook.inProgress'));
       } else {
@@ -243,7 +260,10 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
   const { t } = useTranslation();
   const undo = useUndoCook();
   const log = useLogIntake();
+  const undoKey = useActionKey();
+  const logKey = useActionKey();
   const [undone, setUndone] = useState<UndoOut | null>(null);
+  const [alreadyUndone, setAlreadyUndone] = useState(false);
   const [portions, setPortions] = useState(1);
   const [logged, setLogged] = useState(false);
   const changed = event.lines.filter(
@@ -252,11 +272,11 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
   const verify = event.lines.filter((l) => l.outcome === 'verify_remaining');
   const remaining = Number(event.portions_remaining);
 
-  if (undone) {
+  if (undone || alreadyUndone) {
     return (
       <Screen edges={[]}>
         <EmptyState emoji="↩️" title={t('common.undo')} body={t('cook.undone')}>
-          {undone.dependent_intake_entries > 0 ? (
+          {undone && undone.dependent_intake_entries > 0 ? (
             <Banner tone="caution" icon="ℹ️">
               {t('cook.dependentIntake', { count: undone.dependent_intake_entries })}
             </Banner>
@@ -314,11 +334,13 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
             disabled={log.isPending}
             onPress={async () => {
               try {
-                await log.mutateAsync({
-                  kind: 'cook_portion',
+                const body = {
+                  kind: 'cook_portion' as const,
                   cook_event_id: event.cook_event_id,
                   portions: String(portions),
-                });
+                };
+                await log.mutateAsync({ body, key: logKey.for(signatureOf(body)) });
+                logKey.succeeded();
                 setLogged(true);
               } catch {
                 // Banner below.
@@ -345,13 +367,21 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
           disabled={undo.isPending}
           onPress={async () => {
             try {
-              setUndone(await undo.mutateAsync({ id: event.cook_event_id }));
-            } catch {
-              // Banner below.
+              setUndone(
+                await undo.mutateAsync({
+                  id: event.cook_event_id,
+                  key: undoKey.for(event.cook_event_id),
+                }),
+              );
+              undoKey.succeeded();
+            } catch (e) {
+              // Already undone (e.g. an earlier tap went through, or someone else undid it):
+              // the outcome the person wanted. Data is refetched by the mutation (onSettled).
+              if (isApiError(e, 'already_undone')) setAlreadyUndone(true);
             }
           }}
         />
-        {undo.isError ? (
+        {undo.isError && !alreadyUndone ? (
           <Banner tone="caution" icon="⚠️">
             {t('errors.saveFailed')}
           </Banner>

@@ -9,6 +9,8 @@ import { useDeleteLot, useSetLotInCache, useUpdateLot } from '@/data/hooks';
 import { useKitchenItems } from '@/features/adapters';
 import { kitchenItemFromLot, type KitchenItem } from '@/features/kitchen-model';
 import { isApiError } from '@/lib/api-error';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { useAppStore } from '@/store/app-store';
 import { parseAmount } from '@/ui/format';
 import { Banner, SkeletonList } from '@/ui/kit';
@@ -42,6 +44,7 @@ function ItemForm({ item, account }: { item: KitchenItem; account: boolean }) {
   const updateLot = useUpdateLot();
   const deleteLot = useDeleteLot();
   const setLotInCache = useSetLotInCache();
+  const saveKey = useActionKey();
 
   const [known, setKnown] = useState(item.quantity !== null);
   const [text, setText] = useState(item.quantity !== null ? String(item.quantity) : '');
@@ -75,15 +78,20 @@ function ItemForm({ item, account }: { item: KitchenItem; account: boolean }) {
       return;
     }
     try {
+      const patch = {
+        expected_version: item.version ?? 0,
+        // Unknown stays unknown: null, never 0 (FR-03).
+        quantity: known && amount !== null ? String(amount) : null,
+        unit: unit as (typeof API_UNITS)[number],
+      };
+      // Re-tapping Save after a timeout reuses the key, so the server replays our own write
+      // instead of answering 409 stale_version to it (D-158).
       await updateLot.mutateAsync({
         id: item.id,
-        patch: {
-          expected_version: item.version ?? 0,
-          // Unknown stays unknown: null, never 0 (FR-03).
-          quantity: known && amount !== null ? String(amount) : null,
-          unit: unit as (typeof API_UNITS)[number],
-        },
+        patch,
+        key: saveKey.for(signatureOf([item.id, patch])),
       });
+      saveKey.succeeded();
       router.back();
     } catch (e) {
       if (!handleStale(e)) setNotice(t('errors.saveFailed'));

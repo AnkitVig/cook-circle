@@ -19,7 +19,7 @@ export type Gate =
  */
 export function useGate(): Gate {
   const mode = useSessionStore((s) => s.mode);
-  const consentReviewedFor = useSessionStore((s) => s.consentReviewedFor);
+  const consentReviewedTag = useSessionStore((s) => s.consentReviewedTag);
   const importOffered = useSessionStore((s) => s.guestImportOffered);
   const guest = useAppStore();
   const auth = useAuth();
@@ -31,11 +31,12 @@ export function useGate(): Gate {
   }
   if (!auth.ready) return { kind: 'loading' };
   if (!auth.userId) return { kind: 'redirect', href: '/welcome' };
+  if (!auth.userTag) return { kind: 'loading' };
   if (me.isPending) return { kind: 'loading' };
   if (me.isError || !me.data) return { kind: 'error', error: me.error, retry: () => me.refetch() };
   const profile = me.data.profile;
   if (!profile.adult_attested) return { kind: 'redirect', href: '/auth/age' };
-  if (!consentReviewedFor.includes(auth.userId)) return { kind: 'redirect', href: '/auth/consent' };
+  if (consentReviewedTag !== auth.userTag) return { kind: 'redirect', href: '/auth/consent' };
   if (!importOffered && hasGuestData(guest)) return { kind: 'redirect', href: '/auth/import' };
   if (!profile.onboarded) return { kind: 'redirect', href: '/onboarding' };
   return { kind: 'ready' };

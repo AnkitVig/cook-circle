@@ -1,4 +1,4 @@
-import type { FoodOut } from 'api-client';
+import type { CatalogFoodIn, CookPortionIn, FoodOut, ManualIn } from 'api-client';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,8 @@ import { View } from 'react-native';
 import { useCookEvents, useFoodAmount, useFoodSearch, useLogIntake } from '@/data/hooks';
 import { isInvalidOptional, localDate, optionalNumber } from '@/features/diary-format';
 import { isApiError } from '@/lib/api-error';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { displayWithUnit, snapshotNutrient } from '@/lib/nutrition-format';
 import { useDebounced } from '@/lib/use-debounced';
 import { parseAmount } from '@/ui/format';
@@ -37,11 +39,14 @@ export default function AddEntryScreen() {
   const [source, setSource] = useState<Source>('cook');
   const [slot, setSlot] = useState<Slot | null>(null);
   const log = useLogIntake();
+  // Same entry re-submitted after a timeout reuses the key, so it is logged once (D-158).
+  const logKey = useActionKey();
 
   const common = { local_date: date, meal_slot: slot };
-  const submit = async (body: Parameters<typeof log.mutateAsync>[0]) => {
+  const submit = async (body: CookPortionIn | ManualIn | CatalogFoodIn) => {
     try {
-      await log.mutateAsync(body);
+      await log.mutateAsync({ body, key: logKey.for(signatureOf(body)) });
+      logKey.succeeded();
       router.back();
     } catch {
       // Shown by the banner.
@@ -202,7 +207,7 @@ function FromFood({
   const [unit, setUnit] = useState<string>('g');
   const parsed = parseAmount(amount);
   const preview = useFoodAmount(food?.id ?? null, parsed ? String(parsed) : '', unit);
-  const noConversion = isApiError(preview.error, 'no_conversion') || isApiError(preview.error, 422);
+  const noConversion = isApiError(preview.error, 'no_conversion');
 
   if (food) {
     const kcal = preview.data ? snapshotNutrient(preview.data.nutrition, 'energy_kcal') : null;
@@ -244,6 +249,10 @@ function FromFood({
                 onPress={() => setUnit('g')}
               />
             </View>
+          </Banner>
+        ) : preview.isError ? (
+          <Banner tone="caution" icon="⚠️">
+            {t('diary.foodPreviewFailed')}
           </Banner>
         ) : kcal ? (
           <Txt tone="muted">{`${t('recipe.estimate')} ${displayWithUnit('energy_kcal', preview.data?.nutrition.nutrients.energy_kcal?.value)}`}</Txt>

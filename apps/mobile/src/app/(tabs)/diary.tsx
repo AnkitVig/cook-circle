@@ -155,14 +155,15 @@ function AccountDiary() {
                       {label}
                     </Txt>
                   </View>
-                  {goal !== null ? (
+                  {/* Only when the fraction is known: an unknown total never looks like 0. */}
+                  {frac !== null ? (
                     <View style={[styles.track, { backgroundColor: theme.neutralSoft }]}>
                       {/* Neutral colour at every level; capped at full, never an "over" state. */}
                       <View
                         style={[
                           styles.fill,
                           {
-                            width: `${Math.round((frac ?? 0) * 100)}%`,
+                            width: `${Math.round(frac * 100)}%`,
                             backgroundColor: theme.textMuted,
                           },
                         ]}

@@ -15,6 +15,8 @@ import {
 } from '@/data/hooks';
 import { buildImportPlan, resolveMatches, type ImportPlan } from '@/features/guest-import';
 import { unwrap } from '@/lib/api-error';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { useAppStore } from '@/store/app-store';
 import { useSessionStore } from '@/store/session-store';
 import { Banner } from '@/ui/kit';
@@ -38,26 +40,50 @@ export default function ImportScreen() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState<ImportPlan | null>(null);
+  // A retry after a partial failure resumes: finished steps are skipped and the pantry add
+  // reuses its key, so quantities can never be added twice (D-158).
+  const [plan, setPlan] = useState<ImportPlan | null>(null);
+  const [completed, setCompleted] = useState<Set<string>>(() => new Set());
+  const addKey = useActionKey();
 
   const runImport = async () => {
     setBusy(true);
     setFailed(false);
+    const finished = new Set(completed);
+    const step = async (name: string, run: () => Promise<unknown>) => {
+      if (finished.has(name)) return;
+      await run();
+      finished.add(name);
+      setCompleted(new Set(finished));
+    };
     try {
-      const locals = [...new Set(guest.pantry.map((p) => p.ingredientId))].map(getIngredient);
-      const matches = await resolveMatches(locals, (q) =>
-        unwrap(searchIngredients({ query: { q, limit: 10 } })),
-      );
-      const plan = buildImportPlan(guest, getIngredient, matches, me.data?.preferences ?? null);
-      await putPrefs.mutateAsync(plan.preferences);
-      await putTargets.mutateAsync(plan.targets);
-      if (me.data?.household.my_role === 'owner') {
-        await patchHousehold.mutateAsync({ defaultServings: plan.householdSize }).catch(() => {});
+      let current = plan;
+      if (!current) {
+        const locals = [...new Set(guest.pantry.map((p) => p.ingredientId))].map(getIngredient);
+        const matches = await resolveMatches(locals, (q) =>
+          unwrap(searchIngredients({ query: { q, limit: 10 } })),
+        );
+        current = buildImportPlan(guest, getIngredient, matches, me.data?.preferences ?? null);
+        setPlan(current);
       }
-      if (plan.items.length > 0) await addItems.mutateAsync({ items: plan.items });
-      await patchProfile.mutateAsync({ onboarded: true });
+      const p = current;
+      await step('prefs', () => putPrefs.mutateAsync(p.preferences));
+      await step('targets', () => putTargets.mutateAsync(p.targets));
+      if (me.data?.household.my_role === 'owner') {
+        await step('household', () =>
+          patchHousehold.mutateAsync({ defaultServings: p.householdSize }).catch(() => {}),
+        );
+      }
+      if (p.items.length > 0) {
+        await step('pantry', async () => {
+          await addItems.mutateAsync({ items: p.items, key: addKey.for(signatureOf(p.items)) });
+          addKey.succeeded();
+        });
+      }
+      await step('onboarded', () => patchProfile.mutateAsync({ onboarded: true }));
       markOffered();
       guest.resetAll();
-      setDone(plan);
+      setDone(p);
     } catch {
       setFailed(true);
     } finally {

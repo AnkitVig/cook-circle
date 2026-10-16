@@ -6,6 +6,8 @@ import { View } from 'react-native';
 import { useAddPantryItems } from '@/data/hooks';
 import { useIsAccount, useKitchenItems, useProfileSource } from '@/features/adapters';
 import { useAppStore } from '@/store/app-store';
+import { signatureOf } from '@/lib/idempotency';
+import { useActionKey } from '@/lib/use-action-key';
 import { IngredientPicker } from '@/ui/ingredient-picker';
 import { Banner } from '@/ui/kit';
 import { Button, Screen } from '@/ui/primitives';
@@ -18,6 +20,7 @@ export default function AddGroceriesScreen() {
   const { prefs } = useProfileSource();
   const addIngredients = useAppStore((s) => s.addIngredients);
   const addItems = useAddPantryItems();
+  const addKey = useActionKey();
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const owned = new Set(items.filter((i) => !i.empty).map((i) => i.ingredientId));
 
@@ -33,7 +36,9 @@ export default function AddGroceriesScreen() {
     if (account) {
       try {
         // Repeated taps never duplicate a lot (D-110); amounts stay unknown until added.
-        await addItems.mutateAsync({ items: [...selected].map((id) => ({ ingredient_id: id })) });
+        const items = [...selected].map((id) => ({ ingredient_id: id }));
+        await addItems.mutateAsync({ items, key: addKey.for(signatureOf(items)) });
+        addKey.succeeded();
       } catch {
         return;
       }

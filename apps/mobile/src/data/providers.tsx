@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import * as Crypto from 'expo-crypto';
 import { router } from 'expo-router';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -21,9 +22,19 @@ export const queryClient = new QueryClient({
 
 /** Removes every personal query (constitution XI: sign-out purges cached personal data). */
 export function purgeAccountCache() {
-  queryClient.cancelQueries({ queryKey: qk.allAccount() });
-  queryClient.removeQueries({ queryKey: qk.allAccount() });
+  for (const queryKey of [qk.allAccount(), ...qk.personalCatalog()]) {
+    void queryClient.cancelQueries({ queryKey });
+    queryClient.removeQueries({ queryKey });
+  }
   queryClient.getMutationCache().clear();
+}
+
+/**
+ * Opaque per-account tag for device-side flow flags (D-159): a SHA-256 of the account id,
+ * so no raw account id is written to plain SQLite.
+ */
+async function accountTag(userId: string): Promise<string> {
+  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `cookcircle:${userId}`);
 }
 
 // Refetch on app foreground (React Native has no window focus).
@@ -34,8 +45,19 @@ focusManager.setEventListener((handleFocus) => {
   return () => sub.remove();
 });
 
-type AuthState = { ready: boolean; session: Session | null; userId: string | null };
-const AuthContext = createContext<AuthState>({ ready: false, session: null, userId: null });
+type AuthState = {
+  ready: boolean;
+  session: Session | null;
+  userId: string | null;
+  /** Hashed account id for device flags; null until computed. */
+  userTag: string | null;
+};
+const AuthContext = createContext<AuthState>({
+  ready: false,
+  session: null,
+  userId: null,
+  userTag: null,
+});
 
 export function useAuth(): AuthState {
   return useContext(AuthContext);
@@ -51,6 +73,7 @@ export async function signOutEverywhere() {
     await signOut();
   } finally {
     purgeAccountCache();
+    useSessionStore.getState().clearAccountFlags();
     useSessionStore.getState().setMode('undecided');
     signingOut = false;
     try {
@@ -67,6 +90,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
     ready: !accountsAvailable,
     session: null,
     userId: null,
+    userTag: null,
   });
 
   useEffect(() => {
@@ -77,22 +101,27 @@ function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     let active = true;
+    let currentUser: string | null = null;
+    const apply = async (session: Session | null) => {
+      const userId = session?.user.id ?? null;
+      // A different user signing in must never see the previous user's cache.
+      if (currentUser && currentUser !== userId) purgeAccountCache();
+      currentUser = userId;
+      const userTag = userId ? await accountTag(userId) : null;
+      if (active && currentUser === userId) setState({ ready: true, session, userId, userTag });
+    };
     supabase.auth.getSession().then(({ data }) => {
       if (!active) return;
-      const session = data.session;
-      setState({ ready: true, session, userId: session?.user.id ?? null });
+      void apply(data.session);
       const { mode, setMode } = useSessionStore.getState();
-      if (!session && mode === 'account') setMode('undecided');
+      if (!data.session && mode === 'account') setMode('undecided');
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      setState((prev) => {
-        // A different user signing in must never see the previous user's cache.
-        if (prev.userId && prev.userId !== (session?.user.id ?? null)) purgeAccountCache();
-        return { ready: true, session, userId: session?.user.id ?? null };
-      });
+      void apply(session);
       const { mode, setMode } = useSessionStore.getState();
       if (event === 'SIGNED_OUT') {
         purgeAccountCache();
+        useSessionStore.getState().clearAccountFlags();
         if (mode === 'account') setMode('undecided');
       } else if (session && event === 'SIGNED_IN' && mode !== 'account') {
         setMode('account');

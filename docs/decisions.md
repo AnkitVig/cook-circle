@@ -704,7 +704,7 @@ Accepted · 2026-10-15 · Architect · Security · constitution XI
 Decision: every personal query key starts with `['account', userId]`; shared kitchen keys add `['household', householdId]`; the public catalog lives under `['catalog']`. Sign-out (user action, `SIGNED_OUT` event, a different user signing in, or any 401 on an authenticated request) cancels and removes all `['account']` queries and clears the mutation cache, then returns to Welcome. The TanStack cache is memory-only (no persister), so no personal API data is written to device storage; the Supabase session stays in chunked SecureStore. Queries never retry 4xx responses.
 
 ### D-154 — Idempotency keys are stable per user action
-Accepted · 2026-10-15 · Architect · Mobile · constitution V, D-112
+Superseded by D-158 for shared stock, intake and import · 2026-10-15 · Architect · Mobile · constitution V, D-112
 Decision: mutations derive their `Idempotency-Key` from the identity of the TanStack variables object (`lib/idempotency.ts`, WeakMap). Retries of the same action reuse the key; each new tap creates a new variables object and a new key. A 409 `insufficient_stock` is never replayed by the server (D-112), so "Use what's left" sends a fresh confirm with `accept_shortfall: true`.
 
 ### D-155 — Recommendations refresh lazily and survive rate limits
@@ -717,4 +717,21 @@ Decision: while the Kitchen tab is focused, the app polls `GET /v1/household` ev
 
 ### D-157 — Age gate, consent screen and time zone after first sign-in
 Accepted · 2026-10-15 · Product · Mobile · A01, T38, E07-T02
-Decision: after sign-in the order is age gate → consent → guest import → onboarding → tabs. The age gate asks for a birth year with nothing pre-selected (decade, then year) and sends a random per-install id kept in SecureStore; `under_age` or `age_gate_locked` shows a respectful block screen whose only action is sign out. The consent screen shows personalization, product analytics and model training, all off, with plain-language explanations; "seen" is a device flag per account id, and the same toggles live in Privacy & data. After a successful attestation, an account still on the default `UTC` zone is set to the device time zone, because the diary day depends on it (§16).
+Decision: after sign-in the order is age gate → consent → guest import → onboarding → tabs. The age gate asks for a birth year with nothing pre-selected (decade, then year) and sends a random per-install id kept in SecureStore; `under_age` or `age_gate_locked` shows a respectful block screen whose only action is sign out. The consent screen shows personalization, product analytics and model training, pre-filled from the account's server consents (all off for a new account), with plain-language explanations; "seen" is a hashed device flag (D-159), and the same toggles live in Privacy & data. After a successful attestation, an account still on the default `UTC` zone is set to the device time zone, because the diary day depends on it (§16).
+
+### D-158 — Idempotency keys belong to the user's action, not the request
+Accepted · 2026-10-15 · Architect · Mobile · constitution V, D-112 · privacy review B1, S4 · supersedes D-154 for these flows
+Context: mutations run with `retry: 0`, so a re-tap after a timeout or 5xx that the server had already committed built a new request with a new key, which could deduct stock or log intake twice.
+Decision: cook confirm, cook undo (Cook done screen and You history), log intake (cook done and Diary add), pantry add (Kitchen, onboarding, import) and lot edits keep an `ActionKey` in the screen (`lib/idempotency.ts`, `useActionKey`). The key is derived from a stable signature of the action's inputs. It is reused for every attempt until the server confirms success, and replaced only when the inputs change (amounts, `accept_shortfall`, portions, items) or after success. It is sent explicitly as `Idempotency-Key`. The guest import also records finished steps, so a retry resumes rather than repeating them. Recommendation requests keep one key across a fetch's automatic retries. The per-variables-object key (D-154) remains only for low-risk, naturally idempotent writes (preferences, profile, consents, feedback).
+Related: cook and intake mutations refetch on settle, not only on success, so a 409 (`insufficient_stock`, `already_undone`, `cook_undone`, `portion_exceeds_batch`) refreshes the kitchen, history and diary. A 409 `already_undone` counts as success. If an `insufficient_stock` 409 has no `plan`, the app runs a fresh preview and never shows the older one as current.
+
+### D-159 — No raw account ids or emails at rest outside SecureStore; pending invites survive sign-in
+Accepted · 2026-10-15 · Architect · Privacy · privacy review S6 + nits · E02-T05
+Decision:
+- The consent "seen" flag stores a SHA-256 tag of the account id (not the id) in the SQLite flow store and is cleared on sign-out. The old raw-id list is dropped by a persisted-state migration.
+- The email address passes from the email screen to the code screen in memory only, never in route params.
+- An invite link opened while signed out is kept in SecureStore (24 h expiry) and offered again, with explicit acceptance, once sign-in, age gate, consent and onboarding finish.
+- Sign-out also purges catalog food-search and food-amount queries, which can reveal what someone ate.
+- Cache writes after a mutation check that the key still exists, so nothing is written back after a purge.
+- A provider name from Google or Apple fills `display_name` only when the profile has none.
+- Guest data stays on the device under D-093; the guest You tab offers "Clear data on this device".

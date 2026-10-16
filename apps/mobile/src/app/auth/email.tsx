@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { isValidEmail, sendEmailCode } from '@/lib/auth';
+import { emailHandoff } from '@/store/session-store';
 import { Banner, TextField } from '@/ui/kit';
 import { Button, Screen, Txt } from '@/ui/primitives';
 import { space } from '@/ui/theme';
@@ -29,7 +30,8 @@ export default function EmailScreen() {
       setError(t(`auth.error_${err}`));
       return;
     }
-    router.push({ pathname: '/auth/code', params: { email: email.trim() } });
+    emailHandoff.set(email.trim());
+    router.push('/auth/code');
   };
 
   return (

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useAccountUserId, useUpdateConsents } from '@/data/hooks';
+import { useMe, useUpdateConsents } from '@/data/hooks';
+import { useAuth } from '@/data/providers';
 import { CONSENTS_OFF, ConsentForm, type ConsentChoices } from '@/features/consent-form';
 import { useSessionStore } from '@/store/session-store';
 import { Banner } from '@/ui/kit';
@@ -13,15 +14,27 @@ import { space } from '@/ui/theme';
 /** Data choices after sign-up (E07-T02). Everything optional is off until switched on. */
 export default function ConsentScreen() {
   const { t } = useTranslation();
-  const userId = useAccountUserId();
+  const { userTag } = useAuth();
+  const me = useMe();
   const markReviewed = useSessionStore((s) => s.markConsentReviewed);
   const update = useUpdateConsents();
-  const [value, setValue] = useState<ConsentChoices>(CONSENTS_OFF);
+  // Start from what the account already chose (e.g. on another device); a brand-new account
+  // has no consent records, which the server reports as all off.
+  const server = me.data?.consents;
+  const [value, setValue] = useState<ConsentChoices>(() =>
+    server
+      ? {
+          personalization: !!server.personalization,
+          product_analytics: !!server.product_analytics,
+          model_training: !!server.model_training,
+        }
+      : CONSENTS_OFF,
+  );
 
   const save = async () => {
     try {
       await update.mutateAsync({ ...value });
-      if (userId) markReviewed(userId);
+      if (userTag) markReviewed(userTag);
       router.replace('/');
     } catch {
       // Error banner below; nothing is assumed consented on failure.
