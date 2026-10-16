@@ -1,16 +1,51 @@
 import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, View } from 'react-native';
 
-import { useAppStore } from '@/store/app-store';
-import { useTheme } from '@/ui/theme';
+import { signOutEverywhere } from '@/data/providers';
+import { useGate } from '@/features/gate';
+import { isApiError } from '@/lib/api-error';
+import { Button, Screen } from '@/ui/primitives';
+import { ErrorState } from '@/ui/kit';
+import { space, useTheme } from '@/ui/theme';
 
 export default function TabsLayout() {
-  const onboarded = useAppStore((s) => s.onboarded);
+  const gate = useGate();
   const theme = useTheme();
   const { t } = useTranslation();
 
-  if (!onboarded) return <Redirect href="/onboarding" />;
+  if (gate.kind === 'redirect') return <Redirect href={gate.href} />;
+  if (gate.kind === 'loading') {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.bg,
+        }}
+        accessible
+        accessibilityLabel={t('common.loading')}>
+        <ActivityIndicator color={theme.primary} size="large" />
+      </View>
+    );
+  }
+  if (gate.kind === 'error') {
+    const inactive = isApiError(gate.error, 'account_inactive');
+    return (
+      <Screen>
+        <View style={{ gap: space.md, marginTop: space.xxl }}>
+          <ErrorState
+            title={inactive ? t('errors.inactiveTitle') : undefined}
+            body={inactive ? t('errors.inactiveBody') : t('errors.startBody')}
+            onRetry={inactive ? undefined : gate.retry}
+          />
+          <Button variant="ghost" label={t('settings.signOut')} onPress={signOutEverywhere} />
+        </View>
+      </Screen>
+    );
+  }
 
   return (
     <NativeTabs
@@ -31,6 +66,10 @@ export default function TabsLayout() {
           sf={{ default: 'refrigerator', selected: 'refrigerator.fill' }}
           md="kitchen"
         />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="diary">
+        <NativeTabs.Trigger.Label>{t('tabs.diary')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'book', selected: 'book.fill' }} md="menu_book" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="me">
         <NativeTabs.Trigger.Label>{t('tabs.me')}</NativeTabs.Trigger.Label>

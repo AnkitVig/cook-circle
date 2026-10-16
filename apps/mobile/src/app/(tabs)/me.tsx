@@ -1,20 +1,21 @@
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { RECIPE_BY_ID } from '@/domain/recipes';
+import type { Preferences, Targets } from '@/domain/types';
+import { useCookEvents, useMe, useUndoCook } from '@/data/hooks';
+import { signOutEverywhere } from '@/data/providers';
+import { useIsAccount, useProfileSource } from '@/features/adapters';
+import { accountsAvailable } from '@/lib/env';
 import { useAppStore } from '@/store/app-store';
+import { useSessionStore } from '@/store/session-store';
+import { Banner, LinkRow } from '@/ui/kit';
 import { Button, Card, Screen, SectionTitle, Txt } from '@/ui/primitives';
-import { CUISINE_FLAG, radius, space, useTheme } from '@/ui/theme';
+import { CUISINE_FLAG, space } from '@/ui/theme';
 
-export default function MeScreen() {
+function usePrefLines(prefs: Preferences, targets: Targets) {
   const { t } = useTranslation();
-  const prefs = useAppStore((s) => s.prefs);
-  const targets = useAppStore((s) => s.targets);
-  const cooks = useAppStore((s) => s.cooks);
-  const undoCook = useAppStore((s) => s.undoCook);
-  const resetAll = useAppStore((s) => s.resetAll);
-
   const dietLine = [
     t(`diet.${prefs.diet}`),
     ...prefs.exclusions.map((e) => t(`exclusion.${e}`)),
@@ -22,13 +23,212 @@ export default function MeScreen() {
       ? t('me.allergies', { list: prefs.allergens.map((a) => t(`allergen.${a}`)).join(', ') })
       : t('me.noAllergies'),
   ].join(' · ');
-
+  const dash = t('common.dash');
   const targetLine =
     targets.mode === 'custom'
-      ? `${targets.kcal} kcal · P ${targets.proteinG} g · C ${targets.carbsG} g · F ${targets.fatG} g`
+      ? `${targets.kcal ?? dash} kcal · P ${targets.proteinG ?? dash} g · C ${targets.carbsG ?? dash} g · F ${targets.fatG ?? dash} g`
       : targets.mode === 'more_protein'
         ? t('onboarding.targetProtein')
         : t('me.targetsNone');
+  const cuisineLine = `${prefs.cuisines.map((c) => `${CUISINE_FLAG[c]} ${t(`cuisine.${c}`)}`).join('  ') || t('me.noCuisines')} · ${t('common.people', { count: prefs.householdSize })}`;
+  return { dietLine, targetLine, cuisineLine };
+}
+
+function PreferenceRows() {
+  const { t } = useTranslation();
+  const { prefs, targets } = useProfileSource();
+  const { dietLine, targetLine, cuisineLine } = usePrefLines(prefs, targets);
+  return (
+    <View style={{ gap: space.sm }}>
+      <LinkRow
+        emoji="🌍"
+        title={t('me.cuisines')}
+        value={cuisineLine}
+        hint={t('common.edit')}
+        onPress={() => router.push('/onboarding?edit=1')}
+      />
+      <LinkRow
+        emoji="🥗"
+        title={t('me.diet')}
+        value={`${dietLine} · ${t('me.spice')}: ${t(`spice.${prefs.spice}`)}`}
+        hint={t('common.edit')}
+        onPress={() => router.push('/onboarding/diet?edit=1')}
+      />
+      <LinkRow
+        emoji="🎯"
+        title={t('me.targets')}
+        value={targetLine}
+        hint={t('common.edit')}
+        onPress={() => router.push('/onboarding/targets?edit=1')}
+      />
+    </View>
+  );
+}
+
+export default function MeScreen() {
+  return useIsAccount() ? <AccountMe /> : <GuestMe />;
+}
+
+// ---- Account ----------------------------------------------------------------------------------
+
+function AccountMe() {
+  const { t } = useTranslation();
+  const me = useMe();
+  const cooks = useCookEvents(20);
+  const undo = useUndoCook();
+  const profile = me.data?.profile;
+  const deletion = me.data?.pending_deletion_at;
+
+  return (
+    <Screen
+      refreshing={me.isRefetching}
+      onRefresh={() => {
+        void me.refetch();
+        void cooks.refetch();
+      }}>
+      <Txt variant="display" accessibilityRole="header">
+        {profile?.display_name || t('me.title')}
+      </Txt>
+      <Txt variant="caption" tone="muted" style={{ marginTop: space.xs }}>
+        {`🔒 ${t('me.accountPrivacyNote')}`}
+      </Txt>
+      {deletion ? (
+        <View style={{ marginTop: space.md }}>
+          <Banner tone="caution" icon="⏳">
+            {t('privacy.pendingBanner', { date: new Date(deletion).toLocaleDateString() })}
+          </Banner>
+        </View>
+      ) : null}
+
+      <SectionTitle>{t('me.kitchenSection')}</SectionTitle>
+      <View style={{ gap: space.sm }}>
+        <LinkRow
+          emoji="🏡"
+          title={t('household.title')}
+          value={
+            me.data
+              ? `${me.data.household.name} · ${t('household.members', { count: me.data.household.members.length })}`
+              : undefined
+          }
+          onPress={() => router.push('/household')}
+        />
+        <LinkRow emoji="⭐" title={t('saved.title')} onPress={() => router.push('/saved')} />
+      </View>
+
+      <SectionTitle>{t('me.preferencesSection')}</SectionTitle>
+      <PreferenceRows />
+
+      <SectionTitle>{t('settings.title')}</SectionTitle>
+      <View style={{ gap: space.sm }}>
+        <LinkRow
+          emoji="👤"
+          title={t('settings.profile')}
+          value={
+            profile
+              ? `${profile.time_zone} · ${t(`settings.units_${profile.unit_system}`, { defaultValue: profile.unit_system })}`
+              : undefined
+          }
+          onPress={() => router.push('/settings/profile')}
+        />
+        <LinkRow
+          emoji="🔔"
+          title={t('settings.notifications')}
+          onPress={() => router.push('/settings/notifications')}
+        />
+        <LinkRow
+          emoji="🛡️"
+          title={t('settings.privacy')}
+          value={t('settings.privacyValue')}
+          onPress={() => router.push('/settings/privacy')}
+        />
+      </View>
+
+      <SectionTitle hint={t('me.historyHint')}>{t('me.history')}</SectionTitle>
+      {(cooks.data ?? []).length === 0 ? (
+        <Txt tone="muted">{t('me.historyEmpty')}</Txt>
+      ) : (
+        <View style={{ gap: space.sm }}>
+          {(cooks.data ?? []).slice(0, 20).map((c) => (
+            <Card key={c.id} style={styles.cook}>
+              <Text style={{ fontSize: 26 }} accessible={false}>
+                {c.emoji ?? '🍽️'}
+              </Text>
+              <View style={{ flex: 1 }}>
+                <Txt variant="label">{c.title}</Txt>
+                <Txt variant="caption" tone="muted">
+                  {[
+                    new Date(c.cooked_at).toLocaleString(undefined, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }),
+                    t('common.servings', { count: Number(c.servings_made) }),
+                    c.actor_display_name,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Txt>
+              </View>
+              {c.status === 'undone' ? (
+                <Txt variant="caption" tone="muted">
+                  {t('me.undone')}
+                </Txt>
+              ) : (
+                <Button
+                  variant="ghost"
+                  label={t('common.undo')}
+                  accessibilityLabel={t('me.undoCook', { title: c.title })}
+                  disabled={undo.isPending}
+                  onPress={() =>
+                    Alert.alert(t('me.undoCook', { title: c.title }), t('me.undoCookBody'), [
+                      { text: t('common.cancel'), style: 'cancel' },
+                      {
+                        text: t('common.undo'),
+                        onPress: async () => {
+                          try {
+                            const out = await undo.mutateAsync({ id: c.id });
+                            if (out.dependent_intake_entries > 0) {
+                              Alert.alert(
+                                t('common.undo'),
+                                t('cook.dependentIntake', { count: out.dependent_intake_entries }),
+                              );
+                            }
+                          } catch {
+                            Alert.alert(t('errors.title'), t('errors.saveFailed'));
+                          }
+                        },
+                      },
+                    ])
+                  }
+                />
+              )}
+            </Card>
+          ))}
+        </View>
+      )}
+
+      <Button
+        variant="secondary"
+        label={t('settings.signOut')}
+        onPress={() =>
+          Alert.alert(t('settings.signOut'), t('settings.signOutBody'), [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('settings.signOut'), onPress: () => void signOutEverywhere() },
+          ])
+        }
+        style={{ marginTop: space.xxl }}
+      />
+    </Screen>
+  );
+}
+
+// ---- Guest -------------------------------------------------------------------------------------
+
+function GuestMe() {
+  const { t } = useTranslation();
+  const cooks = useAppStore((s) => s.cooks);
+  const undoCook = useAppStore((s) => s.undoCook);
+  const resetAll = useAppStore((s) => s.resetAll);
+  const setMode = useSessionStore((s) => s.setMode);
 
   const confirmReset = () =>
     Alert.alert(t('me.reset'), t('me.resetConfirm'), [
@@ -45,25 +245,22 @@ export default function MeScreen() {
         {`🔒 ${t('me.privacyNote')}`}
       </Txt>
 
-      <View style={{ gap: space.sm, marginTop: space.xl }}>
-        <SettingRow
-          emoji="🌍"
-          title={t('me.cuisines')}
-          value={`${prefs.cuisines.map((c) => `${CUISINE_FLAG[c]} ${t(`cuisine.${c}`)}`).join('  ')} · ${t('common.people', { count: prefs.householdSize })}`}
-          href="/onboarding?edit=1"
-        />
-        <SettingRow
-          emoji="🥗"
-          title={t('me.diet')}
-          value={`${dietLine} · ${t('me.spice')}: ${t(`spice.${prefs.spice}`)}`}
-          href="/onboarding/diet?edit=1"
-        />
-        <SettingRow
-          emoji="🎯"
-          title={t('me.targets')}
-          value={targetLine}
-          href="/onboarding/targets?edit=1"
-        />
+      {accountsAvailable ? (
+        <Card style={{ marginTop: space.lg, gap: space.sm }}>
+          <Txt variant="heading">{t('me.signInTitle')}</Txt>
+          <Txt tone="muted">{t('me.signInBody')}</Txt>
+          <Button
+            label={t('me.signInAction')}
+            onPress={() => {
+              setMode('undecided');
+              router.replace('/welcome');
+            }}
+          />
+        </Card>
+      ) : null}
+
+      <View style={{ marginTop: space.xl }}>
+        <PreferenceRows />
       </View>
 
       <SectionTitle>{t('me.history')}</SectionTitle>
@@ -75,7 +272,9 @@ export default function MeScreen() {
             const recipe = RECIPE_BY_ID.get(c.recipeId);
             return (
               <Card key={c.id} style={styles.cook}>
-                <Text style={{ fontSize: 26 }}>{recipe?.emoji ?? '🍽️'}</Text>
+                <Text style={{ fontSize: 26 }} accessible={false}>
+                  {recipe?.emoji ?? '🍽️'}
+                </Text>
                 <View style={{ flex: 1 }}>
                   <Txt variant="label">{recipe?.name ?? c.recipeId}</Txt>
                   <Txt variant="caption" tone="muted">
@@ -87,7 +286,12 @@ export default function MeScreen() {
                     {t('me.undone')}
                   </Txt>
                 ) : (
-                  <Button variant="ghost" label={t('common.undo')} onPress={() => undoCook(c.id)} />
+                  <Button
+                    variant="ghost"
+                    label={t('common.undo')}
+                    accessibilityLabel={t('me.undoCook', { title: recipe?.name ?? '' })}
+                    onPress={() => undoCook(c.id)}
+                  />
                 )}
               </Card>
             );
@@ -105,52 +309,6 @@ export default function MeScreen() {
   );
 }
 
-function SettingRow({
-  emoji,
-  title,
-  value,
-  href,
-}: {
-  emoji: string;
-  title: string;
-  value: string;
-  href: Href;
-}) {
-  const theme = useTheme();
-  const { t } = useTranslation();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}: ${value}`}
-      accessibilityHint={t('common.edit')}
-      onPress={() => router.push(href)}
-      style={({ pressed }) => [
-        styles.setting,
-        { backgroundColor: pressed ? theme.surfaceAlt : theme.surface, borderColor: theme.border },
-      ]}>
-      <Text style={{ fontSize: 24 }}>{emoji}</Text>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt variant="label">{title}</Txt>
-        <Txt variant="caption" tone="muted">
-          {value}
-        </Txt>
-      </View>
-      <Txt variant="label" tone="primary">
-        {t('common.edit')}
-      </Txt>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  setting: {
-    minHeight: 64,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    padding: space.md + 2,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-  },
   cook: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
 });

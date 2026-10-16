@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { Allergen, DietPattern, Exclusion, SpiceLevel } from '@/domain/types';
-import { useAppStore } from '@/store/app-store';
+import { useProfileSource } from '@/features/adapters';
+import { Banner } from '@/ui/kit';
 import { OnboardingFrame } from '@/ui/onboarding-frame';
 import { Chip, ChipRow, OptionCard, SectionTitle, Segmented } from '@/ui/primitives';
 import { space } from '@/ui/theme';
@@ -45,15 +46,22 @@ function toggled<T>(list: T[], value: T): T[] {
 export default function DietStep() {
   const { t } = useTranslation();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const prefs = useAppStore((s) => s.prefs);
-  const setPrefs = useAppStore((s) => s.setPrefs);
+  const source = useProfileSource();
+  const prefs = source.prefs;
+  const [failed, setFailed] = useState(false);
   const [diet, setDiet] = useState(prefs.diet);
   const [exclusions, setExclusions] = useState(prefs.exclusions);
   const [allergens, setAllergens] = useState(prefs.allergens);
   const [spice, setSpice] = useState<SpiceLevel>(prefs.spice);
 
-  const next = () => {
-    setPrefs({ diet, exclusions, allergens, spice });
+  const next = async () => {
+    setFailed(false);
+    try {
+      await source.savePrefs({ diet, exclusions, allergens, spice });
+    } catch {
+      setFailed(true);
+      return;
+    }
     if (edit) router.back();
     else router.push('/onboarding/targets');
   };
@@ -64,7 +72,8 @@ export default function DietStep() {
       edit={!!edit}
       title={t('onboarding.dietTitle')}
       body={t('onboarding.dietBody')}
-      onAction={next}>
+      onAction={next}
+      actionDisabled={source.saving}>
       <SectionTitle>{t('onboarding.dietPattern')}</SectionTitle>
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {DIETS.map((d) => (
@@ -117,6 +126,13 @@ export default function DietStep() {
           { value: '2', label: `🌶️🌶️ ${t('spice.2')}` },
         ]}
       />
+      {failed ? (
+        <View style={{ marginTop: space.md }}>
+          <Banner tone="caution" icon="⚠️">
+            {t('errors.saveFailed')}
+          </Banner>
+        </View>
+      ) : null}
     </OnboardingFrame>
   );
 }

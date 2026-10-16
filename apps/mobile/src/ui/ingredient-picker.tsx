@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { CATEGORY_ORDER, INGREDIENTS, searchIngredients } from '@/domain/catalog';
-import type { Cuisine, Ingredient } from '@/domain/types';
+import type { Cuisine } from '@/domain/types';
+import { useIngredientOptions, type PickerItem } from '@/features/adapters';
 
+import { ErrorState, SkeletonList } from './kit';
 import { Chip, ChipRow, Txt } from './primitives';
 import { CUISINE_FLAG, radius, space, useTheme } from './theme';
 
@@ -13,6 +14,8 @@ const CUISINES: Cuisine[] = ['indian', 'american', 'canadian'];
 /**
  * Tap-to-select ingredient grid with typeahead search and cuisine filter.
  * `owned` ingredients are already in the kitchen and shown as such, never added twice.
+ * Guest mode searches the device catalog; account mode uses `GET /v1/ingredients`
+ * (debounced typeahead with alias matches such as "jeera" → cumin).
  */
 export function IngredientPicker({
   selected,
@@ -32,15 +35,7 @@ export function IngredientPicker({
     defaultCuisines.length === 1 ? defaultCuisines[0] : null,
   );
 
-  const sections = useMemo(() => {
-    const pool = cuisine ? INGREDIENTS.filter((i) => i.cuisines.includes(cuisine)) : INGREDIENTS;
-    const results = searchIngredients(query, pool);
-    if (query.trim()) return [{ category: null, items: results }];
-    return CATEGORY_ORDER.map((category) => ({
-      category,
-      items: results.filter((i) => i.category === category),
-    })).filter((s) => s.items.length > 0);
-  }, [query, cuisine]);
+  const { sections, loading, error, retry } = useIngredientOptions(query, cuisine);
 
   return (
     <View style={{ gap: space.md }}>
@@ -77,7 +72,12 @@ export function IngredientPicker({
         ))}
       </ChipRow>
 
-      {sections.length === 0 || sections.every((s) => s.items.length === 0) ? (
+      {loading ? <SkeletonList count={2} height={100} /> : null}
+      {error && !loading ? <ErrorState onRetry={retry} /> : null}
+
+      {!loading &&
+      !error &&
+      (sections.length === 0 || sections.every((s) => s.items.length === 0)) ? (
         <Txt tone="muted" style={{ paddingVertical: space.lg }}>
           {tr('picker.noResults', { query })}
         </Txt>
@@ -120,18 +120,24 @@ function Tile({
   owned,
   onPress,
 }: {
-  ingredient: Ingredient;
+  ingredient: PickerItem;
   selected: boolean;
   owned: boolean;
   onPress: () => void;
 }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
+  const alias =
+    ingredient.matchedAlias &&
+    ingredient.matchedAlias.toLowerCase() !== ingredient.name.toLowerCase()
+      ? ingredient.matchedAlias
+      : null;
+  const label = alias ? `${ingredient.name} (${alias})` : ingredient.name;
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected, disabled: owned }}
-      accessibilityLabel={owned ? `${ingredient.name}, ${tr('picker.inKitchen')}` : ingredient.name}
+      accessibilityLabel={owned ? `${ingredient.name}, ${tr('picker.inKitchen')}` : label}
       disabled={owned}
       onPress={onPress}
       style={({ pressed }) => [
@@ -147,6 +153,11 @@ function Tile({
       <Text numberOfLines={2} style={[styles.tileLabel, { color: t.text }]}>
         {ingredient.name}
       </Text>
+      {alias ? (
+        <Text numberOfLines={1} style={[styles.tileOwned, { color: t.textMuted }]}>
+          {alias}
+        </Text>
+      ) : null}
       {owned ? (
         <Text style={[styles.tileOwned, { color: t.textMuted }]}>{tr('picker.inKitchen')}</Text>
       ) : selected ? (

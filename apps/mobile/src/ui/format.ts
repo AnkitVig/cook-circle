@@ -2,7 +2,7 @@ import { getIngredient } from '@/domain/catalog';
 import type { Unit } from '@/domain/types';
 
 /** "1.5 tsp", "500 g", "2 pcs": trims trailing zeros, max 2 decimals. */
-export function formatQty(quantity: number, unit: Unit): string {
+export function formatQty(quantity: number, unit: Unit | string): string {
   const n = Number.isInteger(quantity)
     ? String(quantity)
     : String(Math.round(quantity * 100) / 100);
