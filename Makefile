@@ -1,3 +1,8 @@
+# Load test against local/staging only (E09-T02).
+.PHONY: load-test
+load-test:
+	TOKENS_FILE=$${TOKENS_FILE:-tokens.txt} API=$${API:-http://127.0.0.1:8000} k6 run tests/load/k6-pilot.js
+
 .PHONY: setup db-setup dev api worker lint typecheck test-api test-mobile generate-client test-e2e eval-recommendations migrate seed verify
 
 API := services/api
