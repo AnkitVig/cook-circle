@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     public_base_url: str = "http://127.0.0.1:8000"
     web_base_url: str = "http://127.0.0.1:3000"
     cors_origins: list[str] = ["http://127.0.0.1:3000", "http://localhost:3000"]
+    # Forwarding headers are honoured only from these proxies (ALB / Cloudflare egress ranges).
+    trusted_proxy_cidrs: list[str] = []
 
     # Databases (D-094). User traffic uses the non-owner role; the worker its own role.
     database_url: str = "postgresql+asyncpg://cookcircle_api:cookcircle_api@127.0.0.1:54322/postgres"

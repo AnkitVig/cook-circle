@@ -22,6 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cookcircle_api.auth.deps import PublicSession
+from cookcircle_api.common.client_ip import client_ip
 from cookcircle_api.common.crypto import digest
 from cookcircle_api.common.ops import emit
 from cookcircle_api.common.ratelimit import enforce
@@ -56,7 +57,7 @@ class NoticeReceipt(BaseModel):
 @router.post("/copyright-notices", operation_id="submitCopyrightNotice", status_code=202)
 async def submit_notice(request: Request, body: CopyrightNoticeIn, session: PublicSession) -> NoticeReceipt:
     await check_switches(session, SOCIAL, UGC, any_of=True)
-    client = request.client.host if request.client else "unknown"
+    client = client_ip(request)
     await enforce(session, "report", f"ip:{digest(client, 'ip')[:32]}")
     complete = body.good_faith and body.accuracy_attested and bool((body.signature or "").strip())
     notice_id = uuid.uuid4()
