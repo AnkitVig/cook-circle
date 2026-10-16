@@ -3765,8 +3765,54 @@ export type PostIn = {
     visibility?: 'followers' | 'public';
 };
 
+/**
+ * PostOut
+ */
 export type PostOut = {
-    [key: string]: unknown;
+    author: AuthorOut;
+    /**
+     * Caption
+     */
+    caption: string | null;
+    counts: Counts;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Edited At
+     */
+    edited_at: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Mine
+     */
+    is_mine: boolean;
+    macros?: MacrosOut | null;
+    /**
+     * Media
+     */
+    media: Array<MediaRef>;
+    /**
+     * Moderation State
+     */
+    moderation_state?: 'hidden_by_moderation' | 'held_for_review' | null;
+    /**
+     * My Reaction
+     */
+    my_reaction: 'like' | 'yum' | 'want_to_cook' | null;
+    recipe: RecipeRef | null;
+    /**
+     * Tags
+     */
+    tags: Array<AuthorOut>;
+    /**
+     * Visibility
+     */
+    visibility: 'followers' | 'public';
 };
 
 /**

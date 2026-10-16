@@ -7371,7 +7371,139 @@
         "type": "object"
       },
       "PostOut": {
-        "additionalProperties": true,
+        "properties": {
+          "author": {
+            "$ref": "#/components/schemas/AuthorOut"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_mine": {
+            "title": "Is Mine",
+            "type": "boolean"
+          },
+          "macros": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacrosOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media": {
+            "items": {
+              "$ref": "#/components/schemas/MediaRef"
+            },
+            "title": "Media",
+            "type": "array"
+          },
+          "moderation_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hidden_by_moderation",
+                  "held_for_review"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Moderation State"
+          },
+          "my_reaction": {
+            "anyOf": [
+              {
+                "enum": [
+                  "like",
+                  "yum",
+                  "want_to_cook"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Reaction"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorOut"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "visibility": {
+            "enum": [
+              "followers",
+              "public"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "caption",
+          "visibility",
+          "recipe",
+          "media",
+          "tags",
+          "counts",
+          "my_reaction",
+          "is_mine",
+          "created_at",
+          "edited_at"
+        ],
+        "title": "PostOut",
         "type": "object"
       },
       "PostPatch": {
