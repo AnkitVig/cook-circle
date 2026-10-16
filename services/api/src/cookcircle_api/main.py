@@ -23,6 +23,10 @@ from cookcircle_api.foods.routes import router as foods_router
 from cookcircle_api.identity.routes import router as identity_router
 from cookcircle_api.intake.routes import router as intake_router
 from cookcircle_api.media.routes import router as media_router
+from cookcircle_api.moderation.admin_routes import router as moderation_admin_router
+from cookcircle_api.moderation.rights import router as legal_router
+from cookcircle_api.moderation.routes import router as moderation_router
+from cookcircle_api.notifications.routes import router as notifications_router
 from cookcircle_api.observability.setup import configure_logging, configure_sentry, request_context
 from cookcircle_api.pantry.routes import router as pantry_router
 from cookcircle_api.planning.routes import router as planning_router
@@ -30,6 +34,10 @@ from cookcircle_api.privacy.routes import router as privacy_router
 from cookcircle_api.receipts.routes import router as receipts_router
 from cookcircle_api.recommendations.routes import router as recommendations_router
 from cookcircle_api.settings import get_settings
+from cookcircle_api.social.feed import router as feed_router
+from cookcircle_api.social.posts import router as posts_router
+from cookcircle_api.social.profiles import router as profiles_router
+from cookcircle_api.ugc.routes import router as ugc_router
 
 MIN_APP_VERSION = "0.1.0"
 
@@ -109,6 +117,15 @@ def create_app() -> FastAPI:
         media_router,
         billing_router,
         admin_router,
+        # Cycle 3 community: every router answers 404 `feature_disabled` until its switch is on.
+        profiles_router,
+        posts_router,
+        feed_router,
+        notifications_router,
+        ugc_router,
+        moderation_router,
+        moderation_admin_router,
+        legal_router,
     ):
         app.include_router(router)
     return app

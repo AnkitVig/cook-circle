@@ -24,10 +24,14 @@ from cookcircle_api.common import housekeeping
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.db import worker_session
 from cookcircle_api.media import jobs as media_jobs
+from cookcircle_api.moderation import jobs as moderation_jobs
+from cookcircle_api.notifications import inbox as notification_jobs
 from cookcircle_api.planning import jobs as planning_jobs
 from cookcircle_api.privacy import jobs as privacy_jobs
 from cookcircle_api.receipts import jobs as receipt_jobs
 from cookcircle_api.recommendations import jobs as rec_jobs
+from cookcircle_api.social import jobs as social_jobs
+from cookcircle_api.ugc import jobs as ugc_jobs
 
 log = structlog.get_logger()
 
@@ -41,9 +45,19 @@ JOB_HANDLERS: dict[str, Handler] = {
     **billing_jobs.JOB_HANDLERS,
     **receipt_jobs.JOB_HANDLERS,
     **planning_jobs.JOB_HANDLERS,
+    **social_jobs.JOB_HANDLERS,
+    **notification_jobs.JOB_HANDLERS,
+    **ugc_jobs.JOB_HANDLERS,
 }
 TOPIC_HANDLERS: dict[str, list[Handler]] = {}
-for _source in (rec_jobs.TOPIC_HANDLERS, analytics.TOPIC_HANDLERS, planning_jobs.TOPIC_HANDLERS):
+for _source in (
+    rec_jobs.TOPIC_HANDLERS,
+    analytics.TOPIC_HANDLERS,
+    planning_jobs.TOPIC_HANDLERS,
+    social_jobs.TOPIC_HANDLERS,
+    notification_jobs.TOPIC_HANDLERS,
+    moderation_jobs.TOPIC_HANDLERS,
+):
     for _topic, _handlers in _source.items():
         TOPIC_HANDLERS.setdefault(_topic, []).extend(_handlers)
 SCHEDULE: list[tuple[str, int]] = [
@@ -51,6 +65,7 @@ SCHEDULE: list[tuple[str, int]] = [
     *housekeeping.SCHEDULE,
     *media_jobs.SCHEDULE,
     *receipt_jobs.SCHEDULE,
+    *social_jobs.SCHEDULE,
 ]
 
 LEASE = timedelta(minutes=5)
