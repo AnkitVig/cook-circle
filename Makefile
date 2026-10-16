@@ -40,8 +40,8 @@ eval-recommendations:
 migrate:
 	cd $(API) && uv run alembic upgrade head
 
-seed:
-	@echo "seed: no domain tables yet; fixtures land with 001-identity-household and 003-catalog-nutrition"
+seed:  # starter catalog (local/test/dev only); add CNF=path/to/cnf.zip for nutrition, DEV_APPROVE=1 to auto-review locally
+	cd $(API) && uv run python -m cookcircle_api.cli seed $(if $(CNF),--with-cnf $(CNF)) $(if $(DEV_APPROVE),--dev-approve-mappings)
 
 verify: lint typecheck test-api test-mobile generate-client
 	git diff --exit-code packages/api-client  # fails if the contract drifted without regeneration
