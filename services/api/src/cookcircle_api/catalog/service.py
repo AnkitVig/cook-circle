@@ -271,7 +271,7 @@ async def list_recipes(
     stmt = (
         select(Recipe, RecipeVersion)
         .join(RecipeVersion, RecipeVersion.id == Recipe.current_version_id)
-        .where(Recipe.status == "published")
+        .where(Recipe.status == "published", Recipe.owner_type == "catalog")
         .order_by(RecipeVersion.title)
         .limit(limit)
     )
@@ -290,7 +290,9 @@ async def find_recipe(session: AsyncSession, id_or_slug: str) -> Recipe:
     except ValueError:
         rid = None
         condition = Recipe.slug == id_or_slug
-    recipe = (await session.execute(select(Recipe).where(condition))).scalar_one_or_none()
+    recipe = (
+        await session.execute(select(Recipe).where(condition, Recipe.owner_type == "catalog"))
+    ).scalar_one_or_none()
     if recipe is None:
         withdrawn = (
             await session.execute(

@@ -119,7 +119,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E06-T01 | Cook confirmation transaction | Review of actual amounts; one transaction; lots locked in ID order; idempotency key; outbox; insufficient stock returns a reviewable conflict; T07, T08, T10 | FR-08, constitution V | E04-T02 | 2 | ✅ |
 | E06-T02 | Concurrency and retry tests | Two concurrent cooks can't deduct the same last 200 g; retries return the same result; undo is a compensating transaction | FR-08 | E06-T01 | 1 | ✅ |
 | E06-T03 | Portion logging | Log a share of a cooked batch (0.5 of 4 portions); multiple occasions; the batch is never re-deducted | FR-09 | E06-T01 | 1.5 | ✅ |
-| E06-T04 | Other-food logging | Food search from the reviewed catalog; manual calorie/macro entry; never mutates the pantry | FR-09 | E03-T06 | 1 | 🟡 |
+| E06-T04 | Other-food logging | Food search from the reviewed catalog; manual calorie/macro entry; never mutates the pantry | FR-09 | E03-T06 | 1 | ✅ |
 | E06-T05 | Day view | Totals "based on logged food", partial-data notice (T49), targets shown only if set, neutral colours, local-date semantics across time zones | FR-09, §16 | E06-T03 | 1.5 | 🟡 |
 
 ### E07 · Settings, privacy, history and sharing — 5 ew 🔒

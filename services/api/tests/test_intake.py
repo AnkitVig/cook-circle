@@ -259,7 +259,7 @@ async def test_t14_local_date_uses_profile_time_zone_with_explicit_override(new_
     assert moved.json()["local_date"] == "2026-10-15"
 
 
-async def test_intake_retry_is_idempotent_and_catalog_food_is_not_yet_available(new_user) -> None:
+async def test_intake_retry_is_idempotent_and_unknown_catalog_food_is_404(new_user) -> None:
     user: User = await new_user()
     key = str(uuid.uuid4())
     body = {"kind": "manual", "label": "Banana", "kcal": "105"}
@@ -269,4 +269,40 @@ async def test_intake_retry_is_idempotent_and_catalog_food_is_not_yet_available(
     catalog = await log(
         user, {"kind": "catalog_food", "food_source_id": str(uuid.uuid4()), "amount": "100", "unit": "g"}
     )
-    assert catalog.status_code == 501 and catalog.json()["code"] == "not_yet_available"
+    assert catalog.status_code == 404
+
+
+async def test_e06_t04_catalog_food_logs_exact_amount_and_keeps_unknowns_null(new_user, owner_sql) -> None:
+    food = uuid.uuid4()
+    await owner_sql(
+        "insert into app.food_sources (id, provider, external_id, data_version, description, rights_class)"
+        " values (:id, 'MANUAL', :ext, 'test', 'Test lentils, cooked (fixture)', 'fixture')",
+        {"id": food, "ext": food.hex},
+    )
+    for code, value, unit in (
+        ("energy_kcal", "116", "kcal"),
+        ("protein_g", "9.02", "g"),
+        ("carb_g", "20.13", "g"),
+    ):
+        await owner_sql(
+            "insert into app.food_nutrients (food_source_id, nutrient_code, value, unit) values (:f, :c, :v, :u)",
+            {"f": food, "c": code, "v": value, "u": unit},
+        )
+    user: User = await new_user()
+    logged = await log(
+        user, {"kind": "catalog_food", "food_source_id": str(food), "amount": "150", "unit": "g"}
+    )
+    assert logged.status_code == 201, logged.text
+    snapshot = (
+        await owner_sql(
+            "select nutrition_snapshot from app.intake_entries where user_id = :u and entry_kind = 'catalog_food'",
+            {"u": str(user.id)},
+        )
+    )[0][0]
+    assert Decimal(snapshot["nutrients"]["energy_kcal"]["value"]) == Decimal("174")
+    assert Decimal(snapshot["nutrients"]["protein_g"]["value"]) == Decimal("13.53")
+    assert snapshot["nutrients"]["fat_g"] is None and "fat_g" in snapshot["missing"]
+    no_conversion = await log(
+        user, {"kind": "catalog_food", "food_source_id": str(food), "amount": "1", "unit": "cup"}
+    )
+    assert no_conversion.status_code == 422 and no_conversion.json()["code"] == "no_conversion"

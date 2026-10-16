@@ -11,7 +11,7 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Query
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cookcircle_api.auth.jwt import verify_token
@@ -36,6 +36,12 @@ async def catalog_session(
         raise ApiError(401, "unauthorized", "Sign in to continue", headers={"WWW-Authenticate": "Bearer"})
     claims = await verify_token(authorization.split(" ", 1)[1].strip())
     async with scoped_session(claims.user_id, None, claims.aal) as session:
+        status = (
+            await session.execute(text("select status from app.profiles where id = app.current_user_id()"))
+        ).scalar_one_or_none()
+        if status in ("suspended", "deleted"):
+            # Same rule as get_ctx: an inactive account never acts under its identity (review item 2).
+            raise ApiError(403, "account_inactive", "This account is not active")
         yield session
 
 

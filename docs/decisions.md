@@ -559,3 +559,7 @@ Decision:
 - The list endpoint returns only `published` recipes.
 - Migration 0004 grants USAGE on `extensions` (pg_trgm) to the app and worker roles, and lets the public read the `content_rights` attribution of viewable recipes.
 - `Recipe` disables ORM eager defaults: an `INSERT … RETURNING` cannot pass the `can_view_recipe` read policy for a row inserted in the same statement.
+
+### D-140 — Catalog privacy-review fixes and catalog-food logging
+Accepted · 2026-10-15 · Architect · Privacy / Domain
+Decision: (1) rights rows are readable only for the current version of a published catalog recipe whose rights allow display and haven't expired; (2) the optional-token catalog session applies the same inactive-account check as `get_ctx`; (3) catalog editors act only on catalog recipe versions (user recipes go to trust & safety, D-023); (4) public catalog listings and lookups are catalog-only; (5) `seed` fails closed unless ENVIRONMENT is set explicitly; (6) the worker group lost USAGE on `extensions`. Unpublished draft versions are hidden from non-privileged readers, while the current version and anything ever published stay visible so cook history keeps working (migration 0010). E06-T04: `catalog_food` intake now uses the nutrition engine; unknown nutrients stay null and units without a reviewed conversion return 422 instead of guessing.

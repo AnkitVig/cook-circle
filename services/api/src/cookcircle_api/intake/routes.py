@@ -16,7 +16,7 @@ from pydantic_core import to_jsonable_python
 from sqlalchemy import select
 
 from cookcircle_api.auth.deps import Ctx, CtxDep
-from cookcircle_api.catalog.models import RecipeVersion
+from cookcircle_api.catalog.models import FoodSource, RecipeVersion
 from cookcircle_api.common.errors import ApiError, not_found
 from cookcircle_api.common.idempotent import run_idempotent
 from cookcircle_api.common.ops import utcnow
@@ -32,6 +32,7 @@ from cookcircle_api.intake.service import (
     manual_values,
     portion_snapshot,
 )
+from cookcircle_api.nutrition.engine import food_amount_snapshot
 from cookcircle_api.pantry.service import require_active_membership
 
 router = APIRouter(prefix="/v1", tags=["intake"])
@@ -101,7 +102,7 @@ async def _portion_snapshot(ctx: Ctx, cook: CookEvent, portions: Decimal) -> dic
     status_code=201,
     responses={
         409: {"description": "portion_exceeds_batch or cook_undone"},
-        501: {"description": "catalog_food is not available yet"},
+        422: {"description": "no_conversion: log this food in grams"},
     },
 )
 async def log_intake(
@@ -109,11 +110,6 @@ async def log_intake(
     body: Annotated[s.IntakeIn, Body()],
     idempotency_key: IdempotencyKey = None,
 ) -> JSONResponse:
-    if isinstance(body, s.CatalogFoodIn):
-        # TODO(E06-T04): resolve `food_source_id` + amount through the nutrition engine's service
-        # interface (catalog/nutrition branch) and store its versioned snapshot here.
-        raise ApiError(501, "not_yet_available", "Logging catalog foods is coming soon")
-
     async def handler() -> tuple[int, Any]:
         tz = await _time_zone(ctx)
         consumed_at = body.consumed_at or utcnow()
@@ -142,6 +138,25 @@ async def log_intake(
                 quantity=body.portions,
                 unit="serving",
                 nutrition_snapshot=await _portion_snapshot(ctx, cook, body.portions),
+            )
+        elif isinstance(body, s.CatalogFoodIn):
+            # Reviewed catalog food (E06-T04): nutrients for the amount via the nutrition engine,
+            # frozen as this entry's snapshot. Never touches the pantry (constitution I).
+            snapshot = await food_amount_snapshot(ctx.session, body.food_source_id, body.amount, body.unit)
+            label = (
+                await ctx.session.execute(
+                    select(FoodSource.description).where(FoodSource.id == body.food_source_id)
+                )
+            ).scalar_one()
+            entry = IntakeEntry(
+                id=uuid.uuid4(),
+                user_id=ctx.user_id,
+                entry_kind="catalog_food",
+                food_source_id=body.food_source_id,
+                label=label,
+                quantity=body.amount,
+                unit=body.unit,
+                nutrition_snapshot=snapshot,
             )
         else:
             assert isinstance(body, s.ManualIn)

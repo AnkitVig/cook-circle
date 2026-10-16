@@ -467,6 +467,12 @@ async def _version(ctx: Ctx, version_id: uuid.UUID) -> RecipeVersion:
     version = await ctx.session.get(RecipeVersion, version_id)
     if version is None:
         raise not_found("Recipe version")
+    owner_type = (
+        await ctx.session.execute(select(Recipe.owner_type).where(Recipe.id == version.recipe_id))
+    ).scalar_one_or_none()
+    if owner_type != "catalog":
+        # Catalog editors act on catalog content only; user recipes belong to trust & safety (D-023).
+        raise not_found("Recipe version")
     return version
 
 
@@ -673,7 +679,12 @@ async def approve_mapping(
         mapping = await service.approve_mapping(
             ctx.session, await _mapping(ctx, mapping_id), ctx.user_id, body.note
         )
-        await _audit_mapping(ctx, "mapping.approve", mapping, {"supersedes_id": str(mapping.supersedes_id)})
+        await _audit_mapping(
+            ctx,
+            "mapping.approve",
+            mapping,
+            {"supersedes_id": str(mapping.supersedes_id) if mapping.supersedes_id else None},
+        )
         return await service.mapping_out(ctx.session, mapping)
 
     return await _idempotent(

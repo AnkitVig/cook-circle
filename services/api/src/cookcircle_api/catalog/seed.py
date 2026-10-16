@@ -7,6 +7,7 @@ labelled "draft, not yet reviewed" (D-100). Production publishing goes through t
 publish gate (FR-12).
 """
 
+import os
 import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -57,7 +58,18 @@ def normalize_alias(alias: str) -> str:
     return " ".join(alias.strip().lower().split())
 
 
+def _env_file_sets_environment() -> bool:
+    env_file = Path(".env")
+    return env_file.is_file() and any(
+        line.strip().startswith("ENVIRONMENT=") for line in env_file.read_text().splitlines()
+    )
+
+
 def _check_environment(dev_approve: bool) -> None:
+    # Fail closed: the target environment must be stated explicitly, never inferred from the
+    # settings default, so a seed can't run against staging/production by accident (review item 5).
+    if not os.environ.get("ENVIRONMENT") and not _env_file_sets_environment():
+        raise SeedRefused("set ENVIRONMENT explicitly (local, test or dev) before seeding")
     env = get_settings().environment
     if env in ("staging", "production"):
         raise SeedRefused(f"seed refuses to run in {env}: publish through the staff workflow instead")
