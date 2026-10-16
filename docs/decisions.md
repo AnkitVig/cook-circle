@@ -1,0 +1,344 @@
+# CookCircle — Decision log
+
+The running record of every product and architecture decision. Newest entries are appended at the bottom of each section; nothing is deleted. A decision that changes is marked **Superseded by D-xxx** and the new entry explains why.
+
+- **Accepted**: in force; build against it.
+- **Proposed**: the architect's recommendation; build may start, but the named owner must confirm before the trigger date.
+- **Open**: needs a product-owner decision before dependent work starts.
+- **Superseded**: replaced; kept for history.
+
+Big decisions also get a full ADR in `docs/architecture/adr-NNNN-*.md` (alternatives, consequences, revisit trigger). This log is the index and the short form. Changing a constitution principle needs an ADR and the human owner's approval (`.specify/memory/constitution.md`).
+
+Sources: PRD v0.1 (`docs/requirements.md`, sections cited as §n), the Scaling Gaps & Dev Setup Guide (appendices in the same file, cited as "gap n"), and working sessions.
+
+---
+
+## Template
+
+```
+### D-NNN — Title
+Status · Date · Owner · Area · ADR (if any)
+Context: why a decision was needed.
+Decision: what we chose.
+Alternatives: what we rejected and why.
+Consequences: what this commits us to.
+Revisit when: the measurable trigger that reopens it.
+```
+
+---
+
+## 1. Foundation and tooling
+
+### D-001 — Monorepo with pnpm workspaces and uv
+Accepted · 2026-10-07 · Architect · Tooling
+Context: mobile, admin web, API and a generated client must change together (§20).
+Decision: one repo. `apps/*` and `packages/*` are pnpm workspaces; `services/api` is a uv project. A root Makefile is the single command surface for humans, CI and agents.
+Alternatives: polyrepo (contract drift, harder agent context); Nx/Turborepo (more tooling than 2–4 devs need now).
+Consequences: one CI pipeline; `make verify` must stay fast.
+Revisit when: CI exceeds 15 minutes, or a team owns a service independently.
+
+### D-002 — Pinned toolchain
+Accepted · 2026-10-07 · Architect · Tooling
+Decision: Node 24 (`.nvmrc`), pnpm 10, Python 3.13 (`.python-version`), Expo SDK 57 (React Native 0.86, React 19.2), Next.js 16, JDK 17, Postgres 17 in tests.
+Revisit when: an Expo SDK release, quarterly.
+
+### D-003 — Homebrew OpenJDK 17 instead of Azul Zulu
+Accepted · 2026-10-07 · Architect · Tooling
+Context: the Zulu cask needs an interactive sudo password.
+Decision: `brew install openjdk@17`; `JAVA_HOME` points at it. Both are JDK 17 for Android Gradle builds.
+Revisit when: an Android build fails on a JDK vendor difference.
+
+### D-004 — Docker Desktop, not OrbStack
+Accepted · 2026-10-07 · Architect · Tooling
+Decision: use the already-installed Docker Desktop for the Supabase local stack and testcontainers.
+
+### D-005 — Spec Kit is the feature workflow
+Accepted · 2026-10-07 · Architect · Process
+Decision: features go through `/speckit-specify → clarify → plan → checklist → tasks → analyze → implement → converge`. Specs live in `specs/NNN-*` and cite FR/T IDs. Infrastructure chores (bootstrap) skip specs.
+Consequences: the guide's `implement-fr` skill was not created.
+
+### D-006 — TypeScript 6 for the generated API client
+Accepted · 2026-10-10 · Architect · Tooling
+Context: TypeScript 7 (native compiler) removed the JS compiler API that `@hey-api/openapi-ts` uses; generation crashed.
+Decision: `packages/api-client` pins `typescript@~6.0`, matching the mobile app. Admin stays on its scaffolded TypeScript 5.
+Revisit when: hey-api supports TypeScript 7.
+
+### D-007 — Typecheck runs framework type generation first
+Accepted · 2026-10-10 · Architect · Tooling
+Decision: mobile commits `src/types/expo.d.ts` (instead of the gitignored `expo-env.d.ts`); admin runs `next typegen && tsc --noEmit`. CI then typechecks without a dev server.
+
+### D-008 — Prettier style follows the Expo template
+Accepted · 2026-10-10 · Architect · Tooling
+Decision: root `.prettierrc`: single quotes, print width 100, `bracketSameLine`. The Claude Code format hook applies it on every edit.
+
+---
+
+## 2. Platform and data
+
+### D-010 — Keep Supabase for Auth and Storage; treat the database as plain Postgres
+Accepted · 2026-10-10 · Product owner + Architect · Platform
+Context: asked whether plain PostgreSQL could replace Supabase.
+Decision: Supabase provides Auth (Apple, Google, email OTP, JWT/JWKS), private Storage with signed URLs, Canadian-region Postgres and later Realtime. The API uses Postgres only through SQLAlchemy/Alembic in a private `app` schema, with RLS keyed on a transaction-local user id, never `auth.uid()` or the generated REST API.
+Alternatives: plain Postgres + Auth0/Clerk/Cognito + S3/Blob (three vendors and three residency reviews; auth is the riskiest piece to rebuild).
+Consequences: the database can move to Azure/AWS Postgres later without code changes; auth and storage would need a replacement plan.
+Revisit when: privacy review rejects Supabase Auth data flows, or a single-cloud mandate.
+
+### D-011 — Device-only storage for the pre-auth prototype
+Accepted · 2026-10-10 · Product owner · Mobile
+Context: the owner chose to build the core UI before sign-in exists.
+Decision: preferences, targets, pantry and cook history live on the device (Zustand persisted to `expo-sqlite/kv-store`). Nothing goes to the server, analytics or logs.
+Consequences: when E02 ships, the first sign-in offers to import device data into the account once, with explicit confirmation, then clears the local copy (task E02-T07).
+Revisit when: E02 identity ships (planned), which supersedes this.
+
+### D-012 — Core UI before authentication; Spec Kit skipped for that feature
+Accepted · 2026-10-10 · Product owner · Process
+Decision: the core kitchen UI was built directly. A retrospective spec `specs/000-core-kitchen-prototype` is to be backfilled (task P0-T05) so it is traceable.
+
+### D-013 — Starter catalog and draft recipes are in-house, with nutrition unknown
+Accepted · 2026-10-10 · Architect · Content
+Decision: 63 starter ingredients and 18 draft recipes across Indian, American and Canadian cooking are written in-house and labelled "draft, not yet reviewed". They carry no nutrition values; the app shows "—" until the reviewed CNF/FDC import (§8, Part 1d).
+Consequences: every draft recipe needs editor and cultural review before launch (E03).
+Revisit when: the E03 catalog publishes; drafts are replaced or reviewed.
+
+### D-014 — Indian, American and Canadian cuisines first
+Accepted · 2026-10-10 · Product owner · Product
+Decision: catalog, aliases (jeera, haldi, dahi, atta, chana), diet patterns and recipes prioritize these three. Launch target is still ~150 reviewed recipes (A09), with at least 40 per cuisine.
+Revisit when: pilot no-match data shows another cuisine above 10% of searches.
+
+### D-015 — Diet model: patterns, exclusions and allergens are hard filters
+Accepted · 2026-10-10 · Architect · Domain
+Decision:
+- Patterns: none, vegetarian, eggetarian, vegan, Jain (excludes root vegetables), pescatarian.
+- Exclusions: no beef, no pork, halal. Halal excludes pork and shows a "use halal-certified meat" note instead of assuming certification.
+- Allergens: the Health Canada priority list.
+- A recipe with any blocked ingredient is never a candidate (§13, FR-05). Packaged ingredients trigger a "check labels" note when allergies are set (A11: no certified allergen safety claim).
+Revisit when: a dietitian review (E03) or a reported miss.
+
+### D-016 — Unknown stock stays unknown; no guessed conversions
+Accepted · 2026-10-10 · Architect · Domain
+Decision: a pantry item without an amount, or in a different unit from the recipe, is "check amount", never "have". At cook confirmation it becomes "verify remaining" and is not deducted. A shortfall is shown for review and set to 0 only on confirmation. Undo is a compensating change (FR-03, FR-07, FR-08).
+
+### D-017 — Prototype ranking v0 differs from the PRD weights
+Accepted · 2026-10-10 · Architect · Recommendations
+Context: the PRD scoring (§13: pantry 30%, use-soon 20%, macro fit 25%, taste 15%, time 10%) needs nutrition and dates the prototype lacks.
+Decision: v0 = pantry coverage + cuisine match − spice over preference − unknown-amount penalty, with at most 2 results per cuisine, top 5.
+Consequences: E05 replaces it with the PRD weights once nutrition snapshots and use-soon dates exist.
+Revisit when: E05 starts (planned).
+
+### D-018 — Localization from day one: en-CA ships, fr-CA falls back
+Accepted · 2026-10-10 · Architect · Mobile
+Decision: i18next + expo-localization; all UI strings in `src/i18n/en-CA.json`; `fr-CA.json` exists and falls back to English per key (gap 7).
+Consequences: CI check for missing keys arrives with E11; full French is required only if Quebec is in the pilot (O-001).
+
+---
+
+## 3. Identity, SSO and authorization
+
+### D-020 — Consumer sign-in: Apple, Google and email one-time code via Supabase Auth
+Proposed · 2026-10-15 · Architect · Identity · ADR-0011 to write
+Context: FR-01 requires native sign-in on iOS and Android from launch. Apple requires Sign in with Apple whenever another third-party login is offered.
+Decision:
+- iOS: `expo-apple-authentication` (native sheet) → `supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce })` with a hashed nonce.
+- Android and iOS: native Google Sign-In (`@react-native-google-signin/google-signin`) → `signInWithIdToken({ provider: 'google' })`. No web-view OAuth.
+- Email: 6-digit one-time code (not a magic link, so it works across devices), rate-limited per gap 3 (`auth.otp.send`, 5 per 15 minutes).
+- Passwords: not offered.
+- Passkeys: planned for Cycle 2 once Supabase support is confirmed on both platforms.
+- Tokens: access token about 1 hour, rotating refresh token, both in `expo-secure-store`. Sign-out revokes the refresh token and purges caches.
+Alternatives: Auth0/Clerk (another processor); web-view OAuth (worse UX, App Store friction); passwords (support burden, breach risk).
+Revisit when: Supabase Auth residency fails review, or passkey support lands.
+
+### D-021 — API token verification with asymmetric JWT signing keys
+Proposed · 2026-10-15 · Architect · Identity
+Decision: Supabase project uses asymmetric signing keys (ES256). FastAPI verifies signature via cached JWKS, algorithm allow-list, issuer, audience `authenticated`, expiry, and a user-state check (not deleted, not suspended). A body-supplied `user_id` is always ignored (T12). The JWKS cache refreshes on unknown `kid`.
+Alternatives: shared HS256 secret (secret sprawl across services, no rotation story).
+
+### D-022 — Database authorization: RLS plus domain checks, non-owner API role
+Accepted · 2026-10-07 · Architect · Identity · §10
+Decision: the API connects as `cookcircle_api` (not owner, no `BYPASSRLS`). Each transaction runs `set_config('app.user_id', …, true)` and `app.household_id`. RLS policies on every `app` table enforce owner and household scope; domain services check permissions too. Migrations use a separate owner role. Pooling is transaction-mode, so the transaction-local setting cannot leak between requests.
+
+### D-023 — Staff SSO and MFA for the admin app
+Proposed · 2026-10-15 · Architect · Identity
+Context: FR-12 requires staff MFA and role separation; the admin app also serves public pages.
+Decision:
+- Staff sign in to `apps/admin` through Supabase Auth with Google Workspace OIDC (company domain only), plus mandatory TOTP MFA (`aal2` required on every admin route).
+- Roles live in `app.staff_roles` (editor, nutrition_reviewer, support, trust_safety, admin); every privileged action writes `audit_events`.
+- `/admin/*` additionally sits behind Cloudflare Access (zero trust) in staging and production.
+- Public pages (`/r/*`, `/legal/*`, deletion request) need no login.
+Alternatives: a separate IdP like Okta (cost, overkill for under 20 staff); SAML (not needed).
+Revisit when: staff exceed 25 people or an enterprise customer requires SAML.
+
+### D-024 — Device attestation is log-only in MVP, enforced in Cycle 3
+Accepted · 2026-10-07 · Architect · Security · gap 4
+Decision: App Attest / Play Integrity verified server-side; MVP records verdicts at sign-up; Cycle 3 requires it for posting, commenting, following and DMs. Failing devices get tighter limits, not a CAPTCHA.
+
+---
+
+## 4. Infrastructure and network
+
+### D-030 — Cloud: AWS ca-central-1, co-located with Supabase
+Proposed · 2026-10-15 · Architect · Infrastructure · supersedes the PRD's Azure candidate (§18) if confirmed
+Context: the PRD named Azure Container Apps (Canada Central, Toronto) as a candidate. Supabase's Canadian region runs on AWS ca-central-1 (Montréal). Every API request makes several database round trips, so cross-cloud latency (roughly 8–12 ms per round trip) would multiply.
+Decision: run the API, worker and admin/public web on AWS ECS Fargate in ca-central-1, in the same region as the Supabase project. Infrastructure as code with Terraform in `infra/`. Separate AWS accounts for dev, staging and prod under AWS Organizations.
+Alternatives: Azure Container Apps (team familiarity, but cross-cloud database path); Vercel for Next.js (another processor, US-hosted functions by default); Fly.io (no Canadian region guarantee).
+Consequences: one cloud bill besides Supabase; SES, SQS, S3 and Secrets Manager stay in-region.
+Revisit when: a measured p95 shows the network is not a factor, or the team standardizes on Azure.
+
+### D-031 — Network topology
+Proposed · 2026-10-15 · Architect · Infrastructure
+Decision (per environment):
+- **VPC** `10.20.0.0/16` (staging `10.30.0.0/16`, dev `10.40.0.0/16`) across 2 AZs. Public subnets hold only the ALB and NAT gateways; ECS tasks run in private subnets with no public IPs.
+- **Edge**: Cloudflare in front of everything (DNS, TLS, WAF, bot management, edge rate limits, cache for public pages and media). The ALB accepts only Cloudflare traffic via Authenticated Origin Pulls plus a security group restricted to Cloudflare ranges.
+- **Hostnames** (placeholder domain `cookcircle.app`): `api.` → API; `cookcircle.app` → Next.js public pages and `/.well-known/*` deep-link files; `admin.` → admin behind Cloudflare Access; `media.` → CDN for published images.
+- **Database path**: API and worker → Supabase Supavisor pooler over TLS (`sslmode=verify-full`). Supabase network restrictions allow only the NAT gateway elastic IPs. Use AWS PrivateLink instead if the Supabase plan offers it.
+- **Egress**: through NAT only. The worker's outbound calls (AI providers, Expo push, nutrition sources) are listed in the threat model; there are no inbound webhooks except RevenueCat and Supabase Auth hooks, which are verified by signature.
+- **Secrets** in AWS Secrets Manager, injected as ECS secrets; never in images or EAS public env.
+- **Mobile → API**: HTTPS only, certificate validation by OS; no certificate pinning in MVP (it breaks on rotation), revisit in Cycle 3.
+Revisit when: an SLO miss traced to the network path, or a PrivateLink option.
+
+### D-032 — Background work: Postgres job table first, SQS later
+Accepted · 2026-10-07 · Architect · Infrastructure · §10, gap 25
+Decision: `app.jobs` with `FOR UPDATE SKIP LOCKED` leases, retries and a dead-letter state; the outbox is written in the same transaction as the domain event. The worker runs from the API image.
+Revisit when: above 500 jobs/s, or lock contention on `jobs` (then SQS).
+
+### D-033 — Rate limiting: Postgres fixed windows behind an interface
+Accepted · 2026-10-07 · Architect · Infrastructure · gap 3
+Decision: limits per the gap 3 table; `RateLimiter` interface; Cloudflare edge limits in front.
+Revisit when: limiter writes above 200/s sustained, or p95 above 5 ms (then Valkey).
+
+### D-034 — Observability
+Proposed · 2026-10-15 · Architect · Operations
+Decision: OpenTelemetry in API and worker → AWS CloudWatch/X-Ray in-region for traces and metrics; Sentry for crashes and errors in mobile, API and admin with PII scrubbing on and request bodies off. Dashboards and alerts per §18; every alert has an owner and a runbook.
+Alternatives: Grafana Cloud or Datadog (more capable, but another non-Canadian processor of telemetry).
+Revisit when: CloudWatch costs or query limits slow incident response.
+
+### D-035 — Email and push
+Proposed · 2026-10-15 · Architect · Infrastructure
+Decision: transactional email via Amazon SES (ca-central-1), with a custom SMTP configured in Supabase Auth so OTP emails also go through SES. Push via Expo Push Service with receipt checks (gap 18). Lock-screen text never contains nutrition (§16).
+
+### D-036 — Environments and releases
+Accepted · 2026-10-07 · Architect · Operations · §18
+Decision: local (Supabase CLI) → dev → staging (synthetic data only) → prod. PR: lint, types, tests, contract diff, scans. Main: build image, additive migration on staging, deploy, Maestro smoke on an EAS staging build. Production rollout and store submission need human approval. Expand/backfill/contract migrations only.
+
+---
+
+## 5. Product analytics, flags and experiments
+
+### D-040 — Analytics: PostHog, server-side for authoritative events
+Accepted (tool) / Open (hosting) · 2026-10-07 · Architect · gap 1, ADR-11
+Decision: PostHog with the gap 1 event catalog; identity is `HMAC(user_id, salt)`; no nutrient, ingredient, diary, receipt or free text in any event; every event names a consent purpose and is dropped if not granted.
+Open: PostHog Cloud has no Canadian region. Either get privacy sign-off for US/EU processing of pseudonymous events, or self-host. Self-hosting PostHog (ClickHouse, Kafka) is heavy for 2–4 developers, so the recommendation is Cloud with sign-off. See O-005.
+
+### D-041 — Kill switches in Postgres, rollouts in PostHog flags
+Accepted · 2026-10-07 · Architect · gap 2, ADR-12
+Decision: `app.feature_switches` (`<area>.<feature>.enabled`), cached 30 s, served via `/v1/config`, audited. Experiments and staged rollouts use PostHog flags. Kill switches must work with PostHog down (T21).
+
+---
+
+## 6. Recommendations and machine learning
+
+### D-050 — The safety boundary is deterministic, forever
+Accepted · 2026-10-07 · Architect · AI · §13, constitution IV
+Decision: allergies, exclusions, permissions, stock locks, nutrition maths and candidate eligibility are computed in code. Models only re-rank or explain an already-eligible set and may never add candidates, ingredients or nutrients. Every AI path has a deterministic fallback and a kill switch.
+
+### D-051 — Ranker roadmap: deterministic → logged exploration → learning to rank
+Proposed · 2026-10-15 · Architect · AI · ADR-0008 to update
+Decision, by stage:
+1. **MVP (E05)**: deterministic scorer with the PRD §13 weights. Unknown components are disabled and reweighted, never scored as perfect. Server-side, cached by pantry revision, targets revision, constraints and catalog version.
+2. **Cycle 2 (E16 prep)**: with `personalization` consent, one of the five slots becomes an exploration slot sampled from the eligible top 20, with its propensity logged. Without this, Cycle 5 models learn only from what the old ranker chose to show (position and selection bias), and offline evaluation is untrustworthy.
+3. **Cycle 5 (E16)**: a LightGBM LambdaRank model over the deterministic candidate set. Labels per impression: cooked 3, saved 2, opened detail 1, shown 0. Skips are weak negatives; hides are excluded from positives. Features: coverage, use-soon, macro fit, cuisine and category affinity, time, novelty and recency, household-level history. Never raw intake. Train only on `model_training` consent (T44).
+4. **Evaluation**: split by household and time; NDCG@5 and cook-rate; inverse-propensity-weighted estimates from the exploration logs; zero restriction violations as a hard gate.
+5. **Release**: shadow mode (log both, show deterministic) → flagged A/B → default, only on credible cook-rate lift (gap 19).
+6. **Serving**: the model file is loaded in-process by the API (gap 19 step 5). A separate inference service only if it needs a GPU or adds over 200 ms (gap 25).
+Alternatives: LLM ranking (costly, slow, hard to evaluate); deep two-tower models (needs far more data than a pilot produces); collaborative filtering alone (cold-start problem with a 150-recipe catalog).
+Revisit when: more than 50,000 consented impressions, or the catalog exceeds 2,000 recipes (consider a two-tower retrieval stage).
+
+### D-052 — "Recipes like this" via embeddings in pgvector (Cycle 5)
+Proposed · 2026-10-15 · Architect · AI
+Decision: recipe embeddings from ingredient vectors plus title and step text, stored in pgvector; used for "similar recipes" and as ranking features. No separate vector database (constitution IX).
+
+### D-053 — LLM use: explanations first, receipts in Cycle 2, behind typed interfaces
+Proposed · 2026-10-15 · Architect · AI · §13
+Decision:
+- `Explainer.explain(facts)`: template text first. An optional LLM paraphrase uses only the supplied facts, has a 3 s deadline and is validated for claims not in the facts (numbers, ingredients). The first candidate is Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) for latency and cost.
+- `ReceiptExtractor.extract(asset)` (Cycle 2): a vision LLM produces candidates; the user always confirms. Benchmark Claude Sonnet 5.5 against a dedicated OCR pipeline, alongside the PRD's Jev and Qwen candidates.
+- No personal intake, targets or receipt text in prompts beyond what the task needs; per-user quota (gap 3) and a kill switch for each task.
+- Provider selection is settled by the Cycle 0 benchmark (P0-T08); this entry records the starting candidates, not a contract.
+Revisit when: the benchmark results come in, or provider terms change on data retention.
+
+---
+
+## 7. Social network (Cycle 3)
+
+### D-060 — Public posts are explicit projections of private cooks
+Accepted · 2026-10-07 · Architect · Social · gap 8, ADR-13
+Decision: `public_activities` is authored per post and may reference a cook event; nothing is auto-published; macros are hidden unless opted in per post; pantry, household name or size and intake are never exposed. Household members appear only via accepted tags.
+
+### D-061 — Social graph model
+Proposed · 2026-10-15 · Architect · Social
+Decision:
+- Directed follows (`follows(follower_id, followee_id)`), not mutual friendship. Private accounts require a follow request (`follow_requests`, gap 9).
+- `blocks` are symmetric in effect: neither side sees the other's content, comments or profile, and a block removes existing follows both ways in one transaction (T40).
+- `mutes` are one-way and invisible.
+- Household members are suggested as follows, never auto-followed.
+- No contact-book upload in v1 (gap 23).
+- Handles: case-insensitive `citext`, 3–24 characters, a reserved list, one change per 30 days, and the old handle is held for 14 days (T30).
+Revisit when: research shows people want mutual "friends" for DMs; chat already uses mutual follows (D-071).
+
+### D-062 — Feed: chronological fan-out-on-read first
+Accepted · 2026-10-07 · Architect · Social · gap 16
+Decision: keyset pagination on `(created_at, id)`; counters updated asynchronously from the outbox.
+Revisit when: feed p95 above 300 ms or above 30% of database CPU (then materialized `feed_items` for authors under 10,000 followers, Valkey counters).
+
+### D-063 — UGC trust tiers and diet-safety policy
+Accepted · 2026-10-07 · Architect · Social · gaps 10, 13, ADR-14
+Decision: tiers 0–3 (private, followers, public community, featured); only Tier 3 enters recommendations (T31). Macros are hidden on public posts by default; no calorie leaderboards or "lowest calorie" sort; a watch-list interstitial with NEDIC resources.
+
+### D-064 — Media pipeline with CSAM scanning before visibility
+Accepted · 2026-10-07 · Architect · Trust & safety · gap 12
+Decision: quarantine bucket → worker re-encodes to WebP (strips EXIF/GPS) → hash matching (PhotoDNA, Thorn Safer or Cloudflare CSAM scanning) → classifier → public bucket behind the CDN. No video until justified.
+
+---
+
+## 8. Chat (Cycle 4)
+
+### D-070 — Chat stays in our stack: Postgres plus Supabase Realtime
+Accepted · 2026-10-07 · Architect · Chat · gap 22
+Decision: messages stored in Postgres (`conversations`, `conversation_members`, `messages`, `message_reports`); delivery via Supabase Realtime private channels authorized by RLS; same Canadian region, so no new processor sees private messages.
+
+### D-071 — Chat scope and safety rules
+Proposed · 2026-10-15 · Architect · Chat
+Decision:
+- DMs only between mutual follows or members of the same household; no message requests from strangers in v1; group chats up to 10 people, created only from mutual follows.
+- No end-to-end encryption in v1, stated plainly in the privacy policy, so reported messages can be reviewed. Encryption at rest is provided by the database.
+- Report-in-chat sends the message plus up to 10 surrounding messages to moderation; a block ends the conversation for both sides.
+- Retention: 12 months (proposed), then deletion; deleted accounts show "Deleted user".
+- Push: "New message from Maya" with no message body on the lock screen by default; the user can opt in to previews.
+- Images use the gap 12 pipeline; first-message rate limits; links are rendered as plain text until URL scanning exists.
+Revisit when: concurrent connections approach the Realtime plan limit (then a managed chat provider, gap 25), or demand for E2EE.
+
+---
+
+## 9. Monetisation and commerce
+
+### D-080 — Subscriptions via RevenueCat, entitlement per household
+Accepted · 2026-10-07 · Architect · Commerce · gap 20
+Decision: RevenueCat for store purchases; our server is the source of truth (`subscription_entitlements`); webhooks are deduplicated into `billing_events`; any adult member can buy; it covers the household.
+
+### D-081 — Grocery: always-working shopping list; partners only after validation
+Accepted · 2026-10-07 · Product owner · Commerce · gap 21
+Decision: the shopping list (share sheet, copy, PDF) ships regardless; evaluate the Instacart Developer Platform in Cycle 2; affiliate revenue is never a ranking feature; affiliate links are labelled; no retailer credentials are stored.
+
+---
+
+## 10. Open decisions (product owner)
+
+| ID | Question | Why it matters | Needed by |
+| --- | --- | --- | --- |
+| O-001 | Is Quebec in the pilot? | If yes: complete fr-CA at launch and a Law 25 privacy impact assessment | Before E11 |
+| O-002 | Launch countries: Canada only, or also the US? | US adds COPPA/state privacy laws, a DMCA agent, NCMEC reporting | Before Cycle 1 store submission |
+| O-003 | Confirm AWS ca-central-1 over Azure (D-030) | Shapes Terraform, networking and the on-call skill set | Before E08 starts |
+| O-004 | Pilot operating budget (cloud, Supabase plan, AI, Sentry, PostHog) | Sizes the Supabase plan (PITR/backups), the NAT and AI quotas | Before E08 |
+| O-005 | PostHog Cloud (US/EU) with privacy sign-off, or self-host in Canada? | Analytics must collect 8+ weeks before the Cycle 3 gate | Before E10 |
+| O-006 | Who owns the catalog and nutrition review (an in-house editor, a contracted dietitian)? | 150 reviewed recipes are on the critical path (A09) | Now |
+| O-007 | Brand domain (the `cookcircle.app` placeholder) | Universal links, email sender, store listings | Before E07 |
+| O-008 | Subscription price and what is premium | Required before the Cycle 3 subscription experiment | Cycle 2 end |

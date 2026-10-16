@@ -2,6 +2,7 @@
 
 Product: household pantry + private calorie/macro logging.
 Project principles: .specify/memory/constitution.md
+Delivery plan: docs/task-list.md · Decision log: docs/decisions.md
 
 - Read docs/requirements.md and the relevant ADR before changing a domain.
 - Use requirement IDs and acceptance criteria in plans and PR descriptions.
@@ -18,3 +19,5 @@ Project principles: .specify/memory/constitution.md
 - Keep changes within the specified release cycle and avoid speculative infrastructure.
 - Flag destructive migrations, new data uses, content-rights changes and production
   deployment to the accountable human owner under the repository release policy.
+- Log every non-trivial product or architecture decision in docs/decisions.md (next free D-number);
+  update the task's status in docs/task-list.md when it changes.
