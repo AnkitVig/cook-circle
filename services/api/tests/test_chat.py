@@ -452,3 +452,30 @@ async def chat_asset(
         },
     )
     return str(rows[0][0])
+
+
+async def test_chat_reports_reach_the_case_and_csam_ones_are_restricted(new_user, owner_sql, staff) -> None:
+    """Admin console (D-220, D-221): chat reports are listed on the case; a CSAM chat report
+    restricts it, so no snapshot, details or preview reach staff."""
+    a, b = await friends(new_user)
+    conv = await dm(a, b)
+    plain = (await send(a, conv["id"], "synthetic plain line")).json()["id"]
+    flagged = (await send(a, conv["id"], "synthetic flagged line")).json()["id"]
+    moderator: User = await staff("trust_safety")
+    case_sql = "select id from app.moderation_cases where target_id = :t"
+
+    await b.post(f"/v1/chat/messages/{plain}/report", json={"reason": "spam", "details": "spammy"})
+    plain_case = (await owner_sql(case_sql, {"t": plain}))[0][0]
+    detail = (await moderator.get(f"/v1/admin/moderation/cases/{plain_case}")).json()
+    assert detail["restricted"] is False and detail["evidence"]["chat_snapshot"]["messages"]
+    assert [(r["reason"], r["details"]) for r in detail["reports"]] == [("spam", "spammy")]
+
+    await b.post(
+        f"/v1/chat/messages/{flagged}/report", json={"reason": "csam", "details": "synthetic detail"}
+    )
+    case_id = (await owner_sql(case_sql, {"t": flagged}))[0][0]
+    response = await moderator.get(f"/v1/admin/moderation/cases/{case_id}")
+    body = response.json()
+    assert body["restricted"] is True and body["evidence"] == {} and body["target_preview"] is None
+    assert [(r["reason"], r["details"]) for r in body["reports"]] == [("csam", None)]
+    assert "synthetic" not in response.text

@@ -21,6 +21,12 @@ export type {
   StaffMemberOut,
   VersionIn,
   VersionOut,
+  ActionBrief as ModerationActionBrief,
+  ActionIn as ModerationActionIn,
+  CaseAuditEntry as ModerationAuditEntry,
+  CaseDetail as ModerationCaseDetail,
+  CaseOut as ModerationCase,
+  ReportBrief as ModerationReport,
 } from 'api-client';
 
 export const UNITS = ['g', 'ml', 'pcs', 'tbsp', 'tsp', 'cup'] as const;

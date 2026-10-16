@@ -644,6 +644,30 @@ export type Card = {
 };
 
 /**
+ * CaseAuditEntry
+ *
+ * One audit row about a case: who did what, when. Deltas (notes, terms) are not returned.
+ */
+export type CaseAuditEntry = {
+    /**
+     * Action
+     */
+    action: string;
+    /**
+     * Actor Id
+     */
+    actor_id: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Role
+     */
+    role: string;
+};
+
+/**
  * CaseDetail
  */
 export type CaseDetail = {
@@ -657,6 +681,8 @@ export type CaseDetail = {
     closed_at: string | null;
     /**
      * Evidence
+     *
+     * Snapshot taken when the case opened; empty when restricted
      */
     evidence: {
         [key: string]: unknown;
@@ -693,6 +719,12 @@ export type CaseDetail = {
      * Reports
      */
     reports: Array<ReportBrief>;
+    /**
+     * Restricted
+     *
+     * Child-safety (CSAM) case: evidence is withheld from every staff view (D-220)
+     */
+    restricted: boolean;
     /**
      * Sla Due At
      */
@@ -763,6 +795,12 @@ export type CaseOut = {
      * Report Count
      */
     report_count: number;
+    /**
+     * Restricted
+     *
+     * Child-safety (CSAM) case: evidence is withheld from every staff view (D-220)
+     */
+    restricted: boolean;
     /**
      * Sla Due At
      */
@@ -6852,6 +6890,10 @@ export type AdminListModerationCasesData = {
          */
         priority?: 'normal' | 'high' | 'urgent' | null;
         /**
+         * Target Type
+         */
+        target_type?: 'post' | 'comment' | 'profile' | 'recipe' | 'message' | null;
+        /**
          * Limit
          */
         limit?: number;
@@ -6956,6 +6998,44 @@ export type AdminModerationActionResponses = {
 };
 
 export type AdminModerationActionResponse = AdminModerationActionResponses[keyof AdminModerationActionResponses];
+
+export type AdminGetModerationCaseAuditData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Case Id
+         */
+        case_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/moderation/cases/{case_id}/audit';
+};
+
+export type AdminGetModerationCaseAuditErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminGetModerationCaseAuditError = AdminGetModerationCaseAuditErrors[keyof AdminGetModerationCaseAuditErrors];
+
+export type AdminGetModerationCaseAuditResponses = {
+    /**
+     * Response Admingetmoderationcaseaudit
+     *
+     * Successful Response
+     */
+    200: Array<CaseAuditEntry>;
+};
+
+export type AdminGetModerationCaseAuditResponse = AdminGetModerationCaseAuditResponses[keyof AdminGetModerationCaseAuditResponses];
 
 export type AdminSetVerificationData = {
     body: VerificationIn;

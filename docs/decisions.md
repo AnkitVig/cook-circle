@@ -475,7 +475,7 @@ Decision:
 Open (not in this change): a purge job for expired `idempotency_keys`, honouring `expires_at` on replay, and adding the table to the account-deletion ledger (common/ops.py is shared). Tighten the `intake_revisions` WITH CHECK in 0002 to require entry ownership in a later migration.
 ---
 
-## 12. Catalog and nutrition (E03, 2026-10-15)
+## 13. Catalog and nutrition (E03, 2026-10-15)
 
 ### D-100 — The dev seed publishes draft recipes locally, labelled "draft, not yet reviewed"
 Accepted · 2026-10-15 · Architect · Content
@@ -564,7 +564,7 @@ Decision:
 Accepted · 2026-10-15 · Architect · Privacy / Domain
 Decision: (1) rights rows are readable only for the current version of a published catalog recipe whose rights allow display and haven't expired; (2) the optional-token catalog session applies the same inactive-account check as `get_ctx`; (3) catalog editors act only on catalog recipe versions (user recipes go to trust & safety, D-023); (4) public catalog listings and lookups are catalog-only; (5) `seed` fails closed unless ENVIRONMENT is set explicitly; (6) the worker group lost USAGE on `extensions`. Unpublished draft versions are hidden from non-privileged readers, while the current version and anything ever published stay visible so cook history keeps working (migration 0010). E06-T04: `catalog_food` intake now uses the nutrition engine; unknown nutrients stay null and units without a reviewed conversion return 422 instead of guessing.
 
-## 13. Media pipeline and household subscriptions (E14-T01, E17-T01)
+## 14. Media pipeline and household subscriptions (E14-T01, E17-T01)
 
 ### D-130 — Upload target contract: API PUT now, signed URL later
 Accepted · 2026-10-15 · Architect · Media · gap 12
@@ -631,7 +631,7 @@ Revisit when: each Expo SDK upgrade, or a patched release appears (remove the en
 
 ---
 
-## 13. Cycle 2: planning, shopping, leftovers, receipts and barcodes (C2-A…C2-D)
+## 15. Cycle 2: planning, shopping, leftovers, receipts and barcodes (C2-A…C2-D)
 
 Context: the owner asked for the Cycle 2 "pantry automation and planning" backend, built ahead of the gate per D-090: `planning.enabled` defaults on; `barcode.lookup.enabled` and `receipts.import.enabled` default off. Specs: `specs/007-planning-shopping/spec.md`, `specs/008-receipts-barcode/spec.md`. Migration `0008`.
 
@@ -684,7 +684,7 @@ Accepted · 2026-10-15 · Architect · constitution V
 Decision: `common.ratelimit.exceeded_in_own_transaction` counts a rate-limit hit in a short, immediately committed transaction before any outbound call (Open Food Facts, Anthropic). Receipt upload stores the object first, then inserts the row, and deletes the object if the insert hits the duplicate guard. The extraction job reads in one short transaction, calls storage and the model with no transaction open, then writes results in another transaction that locks only the import row. The barcode lookup takes no row locks before its HTTP call, and concurrent first lookups upsert one cache row. The retention job commits each image's row update separately. API and worker engines use `hide_parameters=True`, so SQL parameters (receipt text, diary values) never appear in exception text, `jobs.last_error` or logs.
 ---
 
-## 13. Mobile app on the real API (Cycle 1, 2026-10-15)
+## 16. Mobile app on the real API (Cycle 1, 2026-10-15)
 
 ### D-150 — Mobile renders server coverage counts; it never recounts
 Accepted · 2026-10-15 · Architect · Mobile / Recommendations
@@ -764,7 +764,7 @@ Decision:
 - Cache writes after a mutation check that the key still exists, so nothing is written back after a purge.
 - A provider name from Google or Apple fills `display_name` only when the profile has none.
 - Guest data stays on the device under D-093; the guest You tab offers "Clear data on this device".
-## 13. Community build (E12–E15, Cycle 3 behind switches, 2026-10-15)
+## 17. Community build (E12–E15, Cycle 3 behind switches, 2026-10-15)
 
 ### D-160 — Community surfaces answer 404 `feature_disabled` until their switch is on
 Accepted · 2026-10-15 · Architect · Social · D-090
@@ -942,7 +942,7 @@ Decision: the recommender's candidate pool is every published Tier 3 recipe, cat
 
 ---
 
-## 14. Mobile app, Cycle 2 screens and remaining Cycle 1 gaps (2026-10-15)
+## 18. Mobile app, Cycle 2 screens and remaining Cycle 1 gaps (2026-10-15)
 
 ### D-180 — Mobile reads `/v1/config` switches and fails closed
 Accepted · 2026-10-15 · Architect · Mobile · D-090
@@ -991,7 +991,7 @@ Revisit when: the console gets a shared toast/flash mechanism.
 
 ---
 
-## 14. Chat (Cycle 4)
+## 19. Chat (Cycle 4)
 
 ### D-190 — Realtime authorization: a member-only check on `chat:<conversation_id>` topics, policy applied only on Supabase
 Accepted · 2026-10-15 · Architect · Chat · D-070
@@ -1078,7 +1078,7 @@ Decision:
 
 ---
 
-## 15. Mobile community (Cycle 3)
+## 20. Mobile community (Cycle 3)
 
 ### D-200 — Community UI is switch-gated and adults-only on the client too
 Accepted · 2026-10-15 · Architect · Mobile · D-160, D-179, FR-13
@@ -1114,7 +1114,7 @@ Decision: the editor takes free-text ingredient lines and steps (one per line). 
 Accepted · 2026-10-15 · Product · Safety · gap 13, gap 18, D-167, D-172
 Decision: community search is a POST with a 400 ms debounce, so terms never appear in URLs. When the API flags the query, the app shows "You're not alone" with tap-to-call and website actions for NEDIC before any results, and loads results only if the person chooses "Continue to results". Inbox rows are rebuilt locally from kind, the first actor's name and the actor count ("Maya and 4 others reacted to your cook") so they are localized; a test asserts the text never contains nutrition. Per-kind in-app/push preferences are editable in the inbox.
 
-## 15. Chat privacy-review hardening (E18, 2026-10-16)
+## 21. Chat privacy-review hardening (E18, 2026-10-16)
 
 ### D-210 — Chat photos need `purpose = 'chat'` and a real scan verdict
 Accepted · 2026-10-16 · Trust & safety · Chat / Media · D-064, D-199
@@ -1181,3 +1181,32 @@ Decision:
 ### D-219 — Member inserts enforce conversation shape
 Accepted · 2026-10-16 · Architect · Chat · D-071
 Decision: the `members_insert_chat` policy, through `app.chat_insert_allowed`, enforces three rules. A DM has exactly two members. Group members must be mutual follows with active accounts (`app.is_mutual_follow` now checks both profiles are active), and a group holds at most 10 active members. The person adding must still be an active member.
+---
+
+## 22. Trust & safety console (Cycle 3)
+
+### D-220 — Child-safety cases are restricted evidence everywhere in staff tooling
+Accepted · 2026-10-16 · Architect · Trust & safety · FR-13, gap 12, D-064, D-132
+Decision:
+- A moderation case is `restricted` when any signal on it is child safety: `source = 'csam'`, `reason = 'csam'`, or any report or chat report on the case with reason `csam`. A later CSAM report merged into a case opened for another reason counts too (`open_moderation_case` keeps the first source and reason).
+- For restricted cases, `GET /v1/admin/moderation/cases/{id}` does not read the target. It returns empty `evidence`, a null `target_preview` and null report `details`. Reasons, dates, decisions and the audit trail are still returned. The view audit row records `restricted: true`.
+- On a restricted case the actions endpoint refuses `restore` and `dismiss` (409 `restricted_case`), because nobody can see the evidence and so nobody may make the content visible again from the console. `hide`, `remove`, `warn` and `suspend_posting` still work.
+- `suspend_posting` now requires `suspend_days` from 1 to 365 (422 otherwise). A permanent suspension stays reserved for the repeat-infringer rule.
+- The admin console shows only that the evidence is restricted, plus the escalation path (the trust & safety lead on call and `docs/runbooks/csam-response.md`). Staff can record a decision with a note, and the note guidance says never to describe the content. No media is ever rendered, for any case.
+- The case audit trail includes rows matched by `delta.case_id` only when they were written by staff roles, so a member-side row can never expose its actor.
+Revisit when: counsel signs off the CSAM runbook and names who may access restricted evidence.
+
+### D-221 — The moderation console shows the case snapshot, never live content
+Accepted · 2026-10-16 · Architect · Trust & safety · FR-13, §13, D-168
+Decision:
+- Case pages render only `evidence`, the snapshot copied when the case opened (post or comment text, chat context, watch-list terms, near-duplicate match, claimed work). The API's live `target_preview` stays on the server and is never rendered or sent to the browser. Chat attachments appear only as "Attachment (not shown)".
+- Watch-list cases store no text snapshot, so the console shows only the matched terms. Adding a snapshot to those signals is a later API change.
+- The queue gains a `target_type` filter. Case reports now include chat reports (`message_reports`). `GET /v1/admin/moderation/cases/{id}/audit` (trust_safety or admin, aal2, audited) returns `action`, `actor_id`, `role` and `created_at` for that case's audit rows, newest first, capped at 200. It returns no deltas, so notes and terms are not exposed a second time.
+- The console requires a note (3–1000 characters) for every decision even though the API makes it optional. Each decision needs a confirmation step and sends a per-submission Idempotency-Key.
+- Navigation shows Moderation to `trust_safety` and `admin`. Pages also check the role, and the API remains the authority.
+
+### D-222 — No "escalate" action until the owner defines one
+Proposed · 2026-10-16 · Product · Trust & safety · FR-13, C2-J
+Context: the console brief asked for an escalate action. The moderation API has none (`hide`, `restore`, `remove`, `warn`, `suspend_posting`, `dismiss`), and neither the PRD nor spec 014 defines what escalation changes. Candidates are an assignee (`moderation_cases.assigned_to` exists but is unused), a priority bump, or paging.
+Decision: the console offers only the API's actions. Urgent and restricted cases show a written escalation path to the on-call trust & safety lead instead of a button.
+**Action for the accountable owner:** define escalation (who, what state change, SLA, notification) so it can be specified and built.

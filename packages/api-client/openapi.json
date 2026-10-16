@@ -1251,6 +1251,44 @@
         "title": "Card",
         "type": "object"
       },
+      "CaseAuditEntry": {
+        "description": "One audit row about a case: who did what, when. Deltas (notes, terms) are not returned.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "actor_id",
+          "role",
+          "created_at"
+        ],
+        "title": "CaseAuditEntry",
+        "type": "object"
+      },
       "CaseDetail": {
         "properties": {
           "actions": {
@@ -1274,6 +1312,7 @@
           },
           "evidence": {
             "additionalProperties": true,
+            "description": "Snapshot taken when the case opened; empty when restricted",
             "title": "Evidence",
             "type": "object"
           },
@@ -1321,6 +1360,11 @@
             },
             "title": "Reports",
             "type": "array"
+          },
+          "restricted": {
+            "description": "Child-safety (CSAM) case: evidence is withheld from every staff view (D-220)",
+            "title": "Restricted",
+            "type": "boolean"
           },
           "sla_due_at": {
             "format": "date-time",
@@ -1387,6 +1431,7 @@
           "overdue",
           "first_response_at",
           "closed_at",
+          "restricted",
           "evidence",
           "reports",
           "actions",
@@ -1448,6 +1493,11 @@
             "title": "Report Count",
             "type": "integer"
           },
+          "restricted": {
+            "description": "Child-safety (CSAM) case: evidence is withheld from every staff view (D-220)",
+            "title": "Restricted",
+            "type": "boolean"
+          },
           "sla_due_at": {
             "format": "date-time",
             "title": "Sla Due At",
@@ -1497,7 +1547,8 @@
           "sla_due_at",
           "overdue",
           "first_response_at",
-          "closed_at"
+          "closed_at",
+          "restricted"
         ],
         "title": "CaseOut",
         "type": "object"
@@ -13328,6 +13379,29 @@
           },
           {
             "in": "query",
+            "name": "target_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "post",
+                    "comment",
+                    "profile",
+                    "recipe",
+                    "message"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Type"
+            }
+          },
+          {
+            "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
@@ -13389,6 +13463,7 @@
     },
     "/v1/admin/moderation/cases/{case_id}": {
       "get": {
+        "description": "Restricted (CSAM) cases never return evidence, report details or a preview, and the target\nis not read at all: staff follow docs/runbooks/csam-response.md instead (D-220).",
         "operationId": "adminGetModerationCase",
         "parameters": [
           {
@@ -13528,6 +13603,70 @@
           }
         },
         "summary": "Act",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/moderation/cases/{case_id}/audit": {
+      "get": {
+        "description": "Audit trail of a case (views, actions, appeal and notice decisions), newest first.",
+        "operationId": "adminGetModerationCaseAudit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CaseAuditEntry"
+                  },
+                  "title": "Response Admingetmoderationcaseaudit",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Case Audit",
         "tags": [
           "admin"
         ]

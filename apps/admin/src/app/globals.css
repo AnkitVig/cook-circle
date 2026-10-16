@@ -663,3 +663,30 @@ dd {
 .recipe ul li {
   margin-bottom: 0.4rem;
 }
+
+/* ---- Trust & safety console ------------------------------------------------------------ */
+
+.badge--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.snapshot {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+blockquote.snapshot {
+  margin: 0;
+}
+.snapshot--reported {
+  border-color: var(--danger);
+  border-width: 2px;
+}
+dl.case-facts {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+dl.case-facts > div + div {
+  margin-top: 0;
+}

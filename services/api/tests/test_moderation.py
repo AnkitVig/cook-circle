@@ -273,3 +273,98 @@ async def test_notices_are_rate_limited_by_ip_and_switch_gated(owner_sql, client
     await set_switches(owner_sql, False)
     off = await client.post("/v1/legal/copyright-notices", json=body)
     assert off.status_code == 404 and off.json()["code"] == "feature_disabled"
+
+
+async def test_queue_filters_by_target_type_and_case_audit_trail(new_user, staff, owner_sql) -> None:
+    """Admin console (E14-T04, D-221): target-type filter and a per-case audit trail without deltas."""
+    author, _ = await member(new_user)
+    reporter, _ = await member(new_user)
+    p = await post(author, await cook_event(owner_sql, author), caption="Pasta night")
+    comment = (await author.post(f"/v1/posts/{p['id']}/comments", json={"body": "buy followers"})).json()
+    for target_type, target_id in (("post", p["id"]), ("comment", comment["id"])):
+        await reporter.post(
+            "/v1/reports", json={"target_type": target_type, "target_id": target_id, "reason": "spam"}
+        )
+    admin: User = await staff("admin")  # admin implies trust_safety (app.is_staff)
+    comments = (await admin.get("/v1/admin/moderation/cases?target_type=comment&limit=200")).json()
+    assert comments and {c["target_type"] for c in comments} == {"comment"}
+    assert any(c["target_id"] == comment["id"] for c in comments)
+    assert all(c["target_id"] != p["id"] for c in comments)
+    bad = await admin.get("/v1/admin/moderation/cases?target_type=household")
+    assert bad.status_code == 422
+
+    case_id = await case_for(owner_sql, comment["id"])
+    detail = (await admin.get(f"/v1/admin/moderation/cases/{case_id}")).json()
+    assert detail["restricted"] is False and detail["evidence"]["snapshot"] == "buy followers"
+    key = str(uuid.uuid4())
+    path = f"/v1/admin/moderation/cases/{case_id}/actions"
+    body = {"action": "warn", "note": "first warning"}
+    first = await admin.post(path, json=body, headers={"Idempotency-Key": key})
+    replay = await admin.post(path, json=body, headers={"Idempotency-Key": key})
+    assert first.status_code == replay.status_code == 200
+    assert replay.headers.get("Idempotent-Replay") == "true"
+
+    trail = await admin.get(f"/v1/admin/moderation/cases/{case_id}/audit")
+    assert trail.status_code == 200
+    entries = trail.json()
+    actions = [e["action"] for e in entries]
+    assert "moderation.case_viewed" in actions and actions.count("moderation.warn") == 1
+    assert all(set(e) == {"action", "actor_id", "role", "created_at"} for e in entries)  # no deltas
+    assert "first warning" not in trail.text
+    logged = await owner_sql(
+        "select count(*) from app.audit_events where action = 'moderation.case_audit_viewed'"
+        " and resource_id = :c",
+        {"c": case_id},
+    )
+    assert logged[0][0] == 1
+
+    editor: User = await staff("editor")
+    assert (await editor.get(f"/v1/admin/moderation/cases/{case_id}/audit")).status_code == 403
+    no_mfa: User = await staff("trust_safety", aal="aal1")
+    assert (await no_mfa.get(f"/v1/admin/moderation/cases/{case_id}/audit")).status_code == 403
+    missing = await admin.get(f"/v1/admin/moderation/cases/{uuid.uuid4()}/audit")
+    assert missing.status_code == 404
+
+
+async def test_csam_cases_are_restricted_and_never_return_evidence(new_user, staff, owner_sql) -> None:
+    """A child-safety signal, even merged into a case opened for another reason, withholds the
+    snapshot, report details and preview from every staff read (D-220)."""
+    author, _ = await member(new_user)
+    first, _ = await member(new_user)
+    second, _ = await member(new_user)
+    p = await post(author, await cook_event(owner_sql, author), caption="synthetic caption")
+    await first.post(
+        "/v1/reports",
+        json={"target_type": "post", "target_id": p["id"], "reason": "spam", "details": "looks like spam"},
+    )
+    await second.post(
+        "/v1/reports",
+        json={"target_type": "post", "target_id": p["id"], "reason": "csam", "details": "synthetic detail"},
+    )
+    moderator: User = await staff("trust_safety")
+    case_id = await case_for(owner_sql, p["id"])
+    queue = (await moderator.get("/v1/admin/moderation/cases?priority=urgent&limit=200")).json()
+    listed = next(c for c in queue if c["id"] == case_id)
+    assert listed["restricted"] is True and listed["source"] == "report"  # merged; first source kept
+
+    detail = await moderator.get(f"/v1/admin/moderation/cases/{case_id}")
+    body = detail.json()
+    assert body["restricted"] is True and body["evidence"] == {} and body["target_preview"] is None
+    assert {r["reason"] for r in body["reports"]} == {"spam", "csam"}
+    assert all(r["details"] is None for r in body["reports"])
+    assert "synthetic" not in detail.text and "looks like spam" not in detail.text
+    viewed = await owner_sql(
+        "select delta ->> 'restricted' from app.audit_events where action = 'moderation.case_viewed'"
+        " and resource_id = :c",
+        {"c": case_id},
+    )
+    assert viewed[0][0] == "true"
+
+    path = f"/v1/admin/moderation/cases/{case_id}/actions"
+    for blocked in ("restore", "dismiss"):
+        refused = await moderator.post(path, json={"action": blocked, "note": "n/a"})
+        assert refused.status_code == 409 and refused.json()["code"] == "restricted_case"
+    forever = await moderator.post(path, json={"action": "suspend_posting", "suspend_days": None})
+    assert forever.status_code == 422  # never a permanent suspension from the staff API
+    removed = await moderator.post(path, json={"action": "remove", "note": "escalated per runbook"})
+    assert removed.status_code == 200 and removed.json()["restricted"] is True

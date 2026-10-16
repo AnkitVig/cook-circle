@@ -25,6 +25,8 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     ...(hasRole(roles, 'nutrition_reviewer')
       ? [{ href: '/admin/mappings', label: 'Mapping review' }]
       : []),
+    // trust_safety or admin, matching app.is_staff('trust_safety'); the API enforces it.
+    ...(hasRole(roles, 'trust_safety') ? [{ href: '/admin/moderation', label: 'Moderation' }] : []),
     ...(roles.includes('admin') ? [{ href: '/admin/switches', label: 'Kill switches' }] : []),
     ...(roles.includes('admin') ? [{ href: '/admin/staff', label: 'Staff roles' }] : []),
   ];
