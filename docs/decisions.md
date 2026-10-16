@@ -415,3 +415,7 @@ Decision: the challenge/verify/record flow ships now (log-only, MVP). Apple App 
 ### D-098 — Analytics scope: authoritative server events; impressions stay in the database
 Accepted · 2026-10-15 · Architect · Analytics · gap 1
 Decision: server events come from the outbox through an allow-listed catalog (no nutrient, ingredient, diary or free-text fields; HMAC identity; per-event consent purpose). Per-card impressions are not sent to PostHog; they live in `recommendation_impressions` with features and propensities and are exported to the warehouse (E16) instead, which is cheaper and keeps exposure data under our control.
+
+### D-099 — Learning-to-rank pipeline built early; models serve in shadow first
+Accepted · 2026-10-15 · Architect · AI · amends D-051 timing (pipeline now, promotion still evidence-gated)
+Decision: E16 is implemented locally: consent-filtered dataset builder with per-user lineage (T44, fails closed), LightGBM LambdaRank trainer with household split and NDCG@5 vs the logged baseline, a model registry (`candidate → shadow → promoted → retired`, audited), and a dependency-free tree scorer so the API serves models without LightGBM. Shadow mode logs `shadow_score` per impression without changing what users see; a promoted model reorders Today only when `ml.ranker.enabled` is on, never touches eligibility (D-050), and keeps the exploration slot. A synthetic simulator exercises the pipeline locally only. Promotion to real users still needs the Cycle 5 evidence gate: consented data volume, held-out lift and zero restriction violations.

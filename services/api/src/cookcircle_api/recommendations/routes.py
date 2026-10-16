@@ -19,6 +19,8 @@ from cookcircle_api.common.ratelimit import enforce
 from cookcircle_api.common.switches import is_enabled
 from cookcircle_api.identity.service import current_consents, load_preferences
 from cookcircle_api.intake.models import SavedRecipe
+from cookcircle_api.ml.predict import vectorize
+from cookcircle_api.ml.registry import active_model
 from cookcircle_api.recommendations import engine as e
 from cookcircle_api.recommendations.data import (
     build_context,
@@ -183,6 +185,8 @@ async def get_recommendations(ctx: CtxDep, body: RecommendationRequest) -> Recom
     await ctx.session.flush()
     seed = int.from_bytes(session_row.id.bytes[:4], "big")
     result = e.recommend(uctx, world, pantry, signals, seed=seed)
+    shadow = await _apply_learned_ranker(ctx, result, uctx)
+    session_row.ranking_mode = result.ranking_mode
 
     names = {i: info.name for i, info in world.ingredients.items()}
 
@@ -202,6 +206,7 @@ async def get_recommendations(ctx: CtxDep, body: RecommendationRequest) -> Recom
             features={k: v for k, v in s.features.items()},
             propensity=s.propensity,
             explanation_facts={k: v for k, v in s.facts.items()},
+            shadow_score=shadow.get(id(s)),
         )
         ctx.session.add(impression)
         await ctx.session.flush()
@@ -236,6 +241,30 @@ async def get_recommendations(ctx: CtxDep, body: RecommendationRequest) -> Recom
         today=today,
         rows=rows,
     )
+
+
+async def _apply_learned_ranker(ctx: CtxDep, result: e.Result, uctx: e.UserContext) -> dict[int, float]:
+    """Learned ranker (D-051): logs shadow scores; re-ranks Today only when promoted and enabled.
+
+    It only reorders the already-eligible list (D-050). The exploration slot keeps its place.
+    """
+    switches = {k: await is_enabled(ctx.session, k) for k in ("ml.ranker.enabled", "ml.ranker.shadow")}
+    if not (switches["ml.ranker.enabled"] or switches["ml.ranker.shadow"]) or not uctx.personalization:
+        return {}
+    active = await active_model(ctx.session)
+    if active is None:
+        return {}
+    scores: dict[int, float] = {}
+    for item in [*result.today, *(s for row in result.rows for s in row.items)]:
+        scores[id(item)] = round(active.model.predict(vectorize(item.features)), 4)
+    if switches["ml.ranker.enabled"] and active.status == "promoted":
+        explore = [s for s in result.today if s.facts.get("source") == "explore"]
+        ranked = sorted(
+            (s for s in result.today if s not in explore), key=lambda s: scores[id(s)], reverse=True
+        )
+        result.today = ranked + explore
+        result.ranking_mode = f"learned:{active.version}"
+    return scores
 
 
 def _ids(facts: dict[str, object], key: str) -> list[str]:

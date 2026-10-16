@@ -51,8 +51,87 @@ async def create_db_logins() -> None:
     print("database logins ready: cookcircle_api (RLS enforced), cookcircle_worker (worker only)")
 
 
+def _local_only() -> None:
+    if get_settings().environment not in ("local", "test", "dev"):
+        raise SystemExit("this command only runs in local/test/dev environments")
+
+
+async def ml_simulate() -> None:
+    from cookcircle_api.db import worker_session
+    from cookcircle_api.ml.simulate import simulate
+
+    _local_only()
+    async with worker_session() as session:
+        written = await simulate(session)
+    print(f"synthetic impressions written: {written}")
+
+
+async def ml_train() -> None:
+    """Build a consent-filtered dataset, train LambdaRank, register the model as a candidate."""
+    from pathlib import Path
+
+    from sqlalchemy import text
+
+    from cookcircle_api.db import worker_session
+    from cookcircle_api.ml.dataset import build_dataset
+    from cookcircle_api.ml.train import train
+
+    async with worker_session() as session:
+        dataset = await build_dataset(session)
+    print(
+        f"dataset {dataset.version}: {len(dataset.rows)} rows from {len(dataset.user_ids)} consenting users"
+    )
+    result = train(Path(dataset.path), dataset.version)
+    async with worker_session() as session:
+        await session.execute(
+            text(
+                "insert into app.ml_model_versions (id, dataset_version, metrics, artifact_path)"
+                " values (:i, :d, cast(:m as jsonb), :p) on conflict (id) do nothing"
+            ),
+            {
+                "i": result.model_version,
+                "d": dataset.version,
+                "m": __import__("json").dumps(result.metrics),
+                "p": str(result.artifact_path.resolve()),
+            },
+        )
+    print(f"model {result.model_version}: {result.metrics}")
+
+
+async def ml_set_status() -> None:
+    """ml-status <model_version> <candidate|shadow|promoted|retired>"""
+    from sqlalchemy import text
+
+    from cookcircle_api.db import worker_session
+
+    if len(sys.argv) != 4:
+        raise SystemExit("usage: ml-status <model_version> <candidate|shadow|promoted|retired>")
+    version, status = sys.argv[2], sys.argv[3]
+    async with worker_session() as session:
+        if status == "promoted":
+            await session.execute(
+                text("update app.ml_model_versions set status = 'retired' where status = 'promoted'")
+            )
+        await session.execute(
+            text("update app.ml_model_versions set status = :s where id = :i"), {"s": status, "i": version}
+        )
+        await session.execute(
+            text(
+                "insert into app.audit_events (role, action, resource_type, resource_id, delta)"
+                " values ('operator', 'ml.status', 'ml_model', :i, jsonb_build_object('status', cast(:s as text)))"
+            ),
+            {"i": version, "s": status},
+        )
+    print(f"{version} -> {status}")
+
+
 def main() -> None:
-    commands = {"create-db-logins": create_db_logins}
+    commands = {
+        "create-db-logins": create_db_logins,
+        "ml-simulate": ml_simulate,
+        "ml-train": ml_train,
+        "ml-status": ml_set_status,
+    }
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         raise SystemExit(f"usage: python -m cookcircle_api.cli [{'|'.join(commands)}]")
     asyncio.run(commands[sys.argv[1]]())

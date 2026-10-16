@@ -163,10 +163,22 @@ async def test_stats_job_counts_only_consenting_households(new_user, owner_sql) 
     async with worker_session() as session:
         await refresh_recipe_stats(session, {})
         await refresh_similarity(session, {})
-    saves = await owner_sql(
-        "select saves from app.recipe_stats where recipe_id = :r", {"r": rid("rx_pb_oats")}
+    stats = await owner_sql(
+        "select coalesce(sum(saves), 0) from app.recipe_stats where recipe_id = :r", {"r": rid("rx_pb_oats")}
     )
-    assert saves and saves[0][0] == 1
+    # Independent oracle: saves in the last 90 days by users whose latest personalization consent is granted.
+    oracle = await owner_sql(
+        "select count(*) from app.recommendation_feedback f where f.recipe_id = :r and f.action = 'save'"
+        " and f.created_at > now() - interval '90 days' and (select c.granted from app.consent_events c"
+        "  where c.user_id = f.user_id and c.purpose = 'personalization' order by c.recorded_at desc limit 1)",
+        {"r": rid("rx_pb_oats")},
+    )
+    assert stats[0][0] == oracle[0][0] >= 1
+    private_save = await owner_sql(
+        "select count(*) from app.recommendation_feedback where recipe_id = :r and user_id = :u",
+        {"r": rid("rx_pb_oats"), "u": str(private.id)},
+    )
+    assert private_save[0][0] == 1  # recorded for the user, but excluded from the shared aggregate
     neighbours = await owner_sql(
         "select neighbour_id from app.recipe_similarity where recipe_id = :r order by score desc",
         {"r": rid("rx_jeera_rice")},
