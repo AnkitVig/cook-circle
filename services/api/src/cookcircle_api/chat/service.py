@@ -112,9 +112,9 @@ async def create_conversation(ctx: Ctx, body: s.ConversationIn) -> uuid.UUID:
     return cid
 
 
-async def members(ctx: Ctx, cid: uuid.UUID) -> list[s.MemberOut]:
+async def members(ctx: Ctx, cid: uuid.UUID) -> list[s.ConversationMemberOut]:
     rows = (await ctx.session.execute(text("select * from app.chat_members(:c)"), {"c": cid})).all()
-    return [s.MemberOut.model_validate(r._mapping) for r in rows]
+    return [s.ConversationMemberOut.model_validate(r._mapping) for r in rows]
 
 
 def preview_of(row: Any) -> str:

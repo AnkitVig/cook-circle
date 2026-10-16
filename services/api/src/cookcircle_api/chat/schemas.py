@@ -19,7 +19,7 @@ class ConversationIn(Strict):
     title: str | None = Field(default=None, min_length=1, max_length=60)
 
 
-class MemberOut(BaseModel):
+class ConversationMemberOut(BaseModel):
     user_id: uuid.UUID
     display_name: str
     handle: str | None
@@ -37,7 +37,7 @@ class ConversationOut(BaseModel):
     id: uuid.UUID
     kind: Literal["direct", "group"]
     title: str | None
-    members: list[MemberOut]
+    members: list[ConversationMemberOut]
     last_message: LastMessage | None
     unread: int
     muted: bool

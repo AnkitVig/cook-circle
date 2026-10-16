@@ -1,85 +1,520 @@
+# CookCircle — Decision log
 
+The running record of every product and architecture decision. Newest entries are appended at the bottom of each section; nothing is deleted. A decision that changes is marked **Superseded by D-xxx** and the new entry explains why.
 
-## 14. Chat build (E18, Cycle 4 behind `chat.enabled`, 2026-10-15)
+- **Accepted**: in force; build against it.
+- **Proposed**: the architect's recommendation; build may start, but the named owner must confirm before the trigger date.
+- **Open**: needs a product-owner decision before dependent work starts.
+- **Superseded**: replaced; kept for history.
 
-### D-190 — Realtime authorization: a member-only check on `chat:<conversation_id>` topics, policy applied only on Supabase
-Accepted · 2026-10-15 · Architect · Chat · D-070
+Big decisions also get a full ADR in `docs/architecture/adr-NNNN-*.md` (alternatives, consequences, revisit trigger). This log is the index and the short form. Changing a constitution principle needs an ADR and the human owner's approval (`.specify/memory/constitution.md`).
+
+Sources: PRD v0.1 (`docs/requirements.md`, sections cited as §n), the Scaling Gaps & Dev Setup Guide (appendices in the same file, cited as "gap n"), and working sessions.
+
+---
+
+## Template
+
+```
+### D-NNN — Title
+Status · Date · Owner · Area · ADR (if any)
+Context: why a decision was needed.
+Decision: what we chose.
+Alternatives: what we rejected and why.
+Consequences: what this commits us to.
+Revisit when: the measurable trigger that reopens it.
+```
+
+---
+
+## 1. Foundation and tooling
+
+### D-001 — Monorepo with pnpm workspaces and uv
+Accepted · 2026-10-07 · Architect · Tooling
+Context: mobile, admin web, API and a generated client must change together (§20).
+Decision: one repo. `apps/*` and `packages/*` are pnpm workspaces; `services/api` is a uv project. A root Makefile is the single command surface for humans, CI and agents.
+Alternatives: polyrepo (contract drift, harder agent context); Nx/Turborepo (more tooling than 2–4 devs need now).
+Consequences: one CI pipeline; `make verify` must stay fast.
+Revisit when: CI exceeds 15 minutes, or a team owns a service independently.
+
+### D-002 — Pinned toolchain
+Accepted · 2026-10-07 · Architect · Tooling
+Decision: Node 24 (`.nvmrc`), pnpm 10, Python 3.13 (`.python-version`), Expo SDK 57 (React Native 0.86, React 19.2), Next.js 16, JDK 17, Postgres 17 in tests.
+Revisit when: an Expo SDK release, quarterly.
+
+### D-003 — Homebrew OpenJDK 17 instead of Azul Zulu
+Accepted · 2026-10-07 · Architect · Tooling
+Context: the Zulu cask needs an interactive sudo password.
+Decision: `brew install openjdk@17`; `JAVA_HOME` points at it. Both are JDK 17 for Android Gradle builds.
+Revisit when: an Android build fails on a JDK vendor difference.
+
+### D-004 — Docker Desktop, not OrbStack
+Accepted · 2026-10-07 · Architect · Tooling
+Decision: use the already-installed Docker Desktop for the Supabase local stack and testcontainers.
+
+### D-005 — Spec Kit is the feature workflow
+Accepted · 2026-10-07 · Architect · Process
+Decision: features go through `/speckit-specify → clarify → plan → checklist → tasks → analyze → implement → converge`. Specs live in `specs/NNN-*` and cite FR/T IDs. Infrastructure chores (bootstrap) skip specs.
+Consequences: the guide's `implement-fr` skill was not created.
+
+### D-006 — TypeScript 6 for the generated API client
+Accepted · 2026-10-10 · Architect · Tooling
+Context: TypeScript 7 (native compiler) removed the JS compiler API that `@hey-api/openapi-ts` uses; generation crashed.
+Decision: `packages/api-client` pins `typescript@~6.0`, matching the mobile app. Admin stays on its scaffolded TypeScript 5.
+Revisit when: hey-api supports TypeScript 7.
+
+### D-007 — Typecheck runs framework type generation first
+Accepted · 2026-10-10 · Architect · Tooling
+Decision: mobile commits `src/types/expo.d.ts` (instead of the gitignored `expo-env.d.ts`); admin runs `next typegen && tsc --noEmit`. CI then typechecks without a dev server.
+
+### D-008 — Prettier style follows the Expo template
+Accepted · 2026-10-10 · Architect · Tooling
+Decision: root `.prettierrc`: single quotes, print width 100, `bracketSameLine`. The Claude Code format hook applies it on every edit.
+
+---
+
+## 2. Platform and data
+
+### D-010 — Keep Supabase for Auth and Storage; treat the database as plain Postgres
+Accepted · 2026-10-10 · Product owner + Architect · Platform
+Context: asked whether plain PostgreSQL could replace Supabase.
+Decision: Supabase provides Auth (Apple, Google, email OTP, JWT/JWKS), private Storage with signed URLs, Canadian-region Postgres and later Realtime. The API uses Postgres only through SQLAlchemy/Alembic in a private `app` schema, with RLS keyed on a transaction-local user id, never `auth.uid()` or the generated REST API.
+Alternatives: plain Postgres + Auth0/Clerk/Cognito + S3/Blob (three vendors and three residency reviews; auth is the riskiest piece to rebuild).
+Consequences: the database can move to Azure/AWS Postgres later without code changes; auth and storage would need a replacement plan.
+Revisit when: privacy review rejects Supabase Auth data flows, or a single-cloud mandate.
+
+### D-011 — Device-only storage for the pre-auth prototype
+Accepted · 2026-10-10 · Product owner · Mobile
+Context: the owner chose to build the core UI before sign-in exists.
+Decision: preferences, targets, pantry and cook history live on the device (Zustand persisted to `expo-sqlite/kv-store`). Nothing goes to the server, analytics or logs.
+Consequences: when E02 ships, the first sign-in offers to import device data into the account once, with explicit confirmation, then clears the local copy (task E02-T07).
+Revisit when: E02 identity ships (planned), which supersedes this.
+
+### D-012 — Core UI before authentication; Spec Kit skipped for that feature
+Accepted · 2026-10-10 · Product owner · Process
+Decision: the core kitchen UI was built directly. A retrospective spec `specs/000-core-kitchen-prototype` is to be backfilled (task P0-T05) so it is traceable.
+
+### D-013 — Starter catalog and draft recipes are in-house, with nutrition unknown
+Accepted · 2026-10-10 · Architect · Content
+Decision: 63 starter ingredients and 18 draft recipes across Indian, American and Canadian cooking are written in-house and labelled "draft, not yet reviewed". They carry no nutrition values; the app shows "—" until the reviewed CNF/FDC import (§8, Part 1d).
+Consequences: every draft recipe needs editor and cultural review before launch (E03).
+Revisit when: the E03 catalog publishes; drafts are replaced or reviewed.
+
+### D-014 — Indian, American and Canadian cuisines first
+Accepted · 2026-10-10 · Product owner · Product
+Decision: catalog, aliases (jeera, haldi, dahi, atta, chana), diet patterns and recipes prioritize these three. Launch target is still ~150 reviewed recipes (A09), with at least 40 per cuisine.
+Revisit when: pilot no-match data shows another cuisine above 10% of searches.
+
+### D-015 — Diet model: patterns, exclusions and allergens are hard filters
+Accepted · 2026-10-10 · Architect · Domain
 Decision:
-- Clients subscribe to private broadcast topics `chat:<conversation_id>`.
-- A `realtime.messages` SELECT policy (`extension = 'broadcast' and chat_rt.can_receive(realtime.topic())`) admits only active members, identified by the JWT `sub`.
-- The check sits in its own schema, `chat_rt`, so the `authenticated` role never gets usage on `app`.
-- Migration 0014 creates the policy only when `realtime.messages` exists, so plain Postgres CI still migrates. CI tests the function itself.
-- Clients cannot send on the channel.
-Revisit when: Realtime's authorization model changes, or a managed provider replaces it (D-198).
+- Patterns: none, vegetarian, eggetarian, vegan, Jain (excludes root vegetables), pescatarian.
+- Exclusions: no beef, no pork, halal. Halal excludes pork and shows a "use halal-certified meat" note instead of assuming certification.
+- Allergens: the Health Canada priority list.
+- A recipe with any blocked ingredient is never a candidate (§13, FR-05). Packaged ingredients trigger a "check labels" note when allergies are set (A11: no certified allergen safety claim).
+Revisit when: a dietitian review (E03) or a reported miss.
 
-### D-191 — Broadcasts carry ids only and are sent after commit by the worker
-Accepted · 2026-10-15 · Architect · Chat / Privacy · constitution V
+### D-016 — Unknown stock stays unknown; no guessed conversions
+Accepted · 2026-10-10 · Architect · Domain
+Decision: a pantry item without an amount, or in a different unit from the recipe, is "check amount", never "have". At cook confirmation it becomes "verify remaining" and is not deducted. A shortfall is shown for review and set to 0 only on confirmation. Undo is a compensating change (FR-03, FR-07, FR-08).
+
+### D-017 — Prototype ranking v0 differs from the PRD weights
+Accepted · 2026-10-10 · Architect · Recommendations
+Context: the PRD scoring (§13: pantry 30%, use-soon 20%, macro fit 25%, taste 15%, time 10%) needs nutrition and dates the prototype lacks.
+Decision: v0 = pantry coverage + cuisine match − spice over preference − unknown-amount penalty, with at most 2 results per cuisine, top 5.
+Consequences: E05 replaces it with the PRD weights once nutrition snapshots and use-soon dates exist.
+Revisit when: E05 starts (planned).
+
+### D-018 — Localization from day one: en-CA ships, fr-CA falls back
+Accepted · 2026-10-10 · Architect · Mobile
+Decision: i18next + expo-localization; all UI strings in `src/i18n/en-CA.json`; `fr-CA.json` exists and falls back to English per key (gap 7).
+Consequences: CI check for missing keys arrives with E11; full French is required only if Quebec is in the pilot (O-001).
+
+---
+
+## 3. Identity, SSO and authorization
+
+### D-020 — Consumer sign-in: Apple, Google and email one-time code via Supabase Auth
+Proposed · 2026-10-15 · Architect · Identity · ADR-0011 to write
+Context: FR-01 requires native sign-in on iOS and Android from launch. Apple requires Sign in with Apple whenever another third-party login is offered.
 Decision:
-- The API queues a `chat.broadcast` job in the message's own transaction. The worker sends it after commit to the Realtime HTTP broadcast endpoint using the server secret.
-- Events are `message.created`, `message.updated`, `message.deleted` and `read`, with ids only. Clients fetch text through the API under RLS, so message content never passes through the Realtime service's logs.
-- Without a secret the job is a no-op (D-091).
-Consequences: one extra API read per received message. That is acceptable at the gap 25 scale.
+- iOS: `expo-apple-authentication` (native sheet) → `supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce })` with a hashed nonce.
+- Android and iOS: native Google Sign-In (`@react-native-google-signin/google-signin`) → `signInWithIdToken({ provider: 'google' })`. No web-view OAuth.
+- Email: 6-digit one-time code (not a magic link, so it works across devices), rate-limited per gap 3 (`auth.otp.send`, 5 per 15 minutes).
+- Passwords: not offered.
+- Passkeys: planned for Cycle 2 once Supabase support is confirmed on both platforms.
+- Tokens: access token about 1 hour, rotating refresh token, both in `expo-secure-store`. Sign-out revokes the refresh token and purges caches.
+Alternatives: Auth0/Clerk (another processor); web-view OAuth (worse UX, App Store friction); passwords (support burden, breach risk).
+Revisit when: Supabase Auth residency fails review, or passkey support lands.
 
-### D-192 — Eligibility lives in database functions shared by RLS and the API
-Accepted · 2026-10-15 · Architect · Chat · D-071, gap 22
+### D-021 — API token verification with asymmetric JWT signing keys
+Proposed · 2026-10-15 · Architect · Identity
+Decision: Supabase project uses asymmetric signing keys (ES256). FastAPI verifies signature via cached JWKS, algorithm allow-list, issuer, audience `authenticated`, expiry, and a user-state check (not deleted, not suspended). A body-supplied `user_id` is always ignored (T12). The JWKS cache refreshes on unknown `kid`.
+Alternatives: shared HS256 secret (secret sprawl across services, no rotation story).
+
+### D-022 — Database authorization: RLS plus domain checks, non-owner API role
+Accepted · 2026-10-07 · Architect · Identity · §10
+Decision: the API connects as `cookcircle_api` (not owner, no `BYPASSRLS`). Each transaction runs `set_config('app.user_id', …, true)` and `app.household_id`. RLS policies on every `app` table enforce owner and household scope; domain services check permissions too. Migrations use a separate owner role. Pooling is transaction-mode, so the transaction-local setting cannot leak between requests.
+
+### D-023 — Staff SSO and MFA for the admin app
+Proposed · 2026-10-15 · Architect · Identity
+Context: FR-12 requires staff MFA and role separation; the admin app also serves public pages.
 Decision:
-- `app.can_chat_with` allows a DM between mutual follows or members of the same active household. A public profile isn't needed for household DMs.
-- `app.is_mutual_follow` is required for every group member. Groups hold at most 10 people.
-- No message requests.
-- A block either way stops new conversations and closes an existing DM for both people (`ended_at`). The same DM reopens if they become eligible again.
-- In a group, a block stops you creating new groups with that person but doesn't close the group.
-- One DM per pair, enforced by a unique sorted-pair key.
+- Staff sign in to `apps/admin` through Supabase Auth with Google Workspace OIDC (company domain only), plus mandatory TOTP MFA (`aal2` required on every admin route).
+- Roles live in `app.staff_roles` (editor, nutrition_reviewer, support, trust_safety, admin); every privileged action writes `audit_events`.
+- `/admin/*` additionally sits behind Cloudflare Access (zero trust) in staging and production.
+- Public pages (`/r/*`, `/legal/*`, deletion request) need no login.
+Alternatives: a separate IdP like Okta (cost, overkill for under 20 staff); SAML (not needed).
+Revisit when: staff exceed 25 people or an enterprise customer requires SAML.
 
-### D-193 — Chat reports: snapshot of the message plus up to 10 neighbours, staff never read conversations
-Accepted · 2026-10-15 · Trust & safety · Chat · D-071, D-168
+### D-024 — Device attestation is log-only in MVP, enforced in Cycle 3
+Accepted · 2026-10-07 · Architect · Security · gap 4
+Decision: App Attest / Play Integrity verified server-side; MVP records verdicts at sign-up; Cycle 3 requires it for posting, commenting, following and DMs. Failing devices get tighter limits, not a CAPTCHA.
+
+---
+
+## 4. Infrastructure and network
+
+### D-030 — Cloud: AWS ca-central-1, co-located with Supabase
+Proposed · 2026-10-15 · Architect · Infrastructure · supersedes the PRD's Azure candidate (§18) if confirmed
+Context: the PRD named Azure Container Apps (Canada Central, Toronto) as a candidate. Supabase's Canadian region runs on AWS ca-central-1 (Montréal). Every API request makes several database round trips, so cross-cloud latency (roughly 8–12 ms per round trip) would multiply.
+Decision: run the API, worker and admin/public web on AWS ECS Fargate in ca-central-1, in the same region as the Supabase project. Infrastructure as code with Terraform in `infra/`. Separate AWS accounts for dev, staging and prod under AWS Organizations.
+Alternatives: Azure Container Apps (team familiarity, but cross-cloud database path); Vercel for Next.js (another processor, US-hosted functions by default); Fly.io (no Canadian region guarantee).
+Consequences: one cloud bill besides Supabase; SES, SQS, S3 and Secrets Manager stay in-region.
+Revisit when: a measured p95 shows the network is not a factor, or the team standardizes on Azure.
+
+### D-031 — Network topology
+Proposed · 2026-10-15 · Architect · Infrastructure
+Decision (per environment):
+- **VPC** `10.20.0.0/16` (staging `10.30.0.0/16`, dev `10.40.0.0/16`) across 2 AZs. Public subnets hold only the ALB and NAT gateways; ECS tasks run in private subnets with no public IPs.
+- **Edge**: Cloudflare in front of everything (DNS, TLS, WAF, bot management, edge rate limits, cache for public pages and media). The ALB accepts only Cloudflare traffic via Authenticated Origin Pulls plus a security group restricted to Cloudflare ranges.
+- **Hostnames** (placeholder domain `cookcircle.app`): `api.` → API; `cookcircle.app` → Next.js public pages and `/.well-known/*` deep-link files; `admin.` → admin behind Cloudflare Access; `media.` → CDN for published images.
+- **Database path**: API and worker → Supabase Supavisor pooler over TLS (`sslmode=verify-full`). Supabase network restrictions allow only the NAT gateway elastic IPs. Use AWS PrivateLink instead if the Supabase plan offers it.
+- **Egress**: through NAT only. The worker's outbound calls (AI providers, Expo push, nutrition sources) are listed in the threat model; there are no inbound webhooks except RevenueCat and Supabase Auth hooks, which are verified by signature.
+- **Secrets** in AWS Secrets Manager, injected as ECS secrets; never in images or EAS public env.
+- **Mobile → API**: HTTPS only, certificate validation by OS; no certificate pinning in MVP (it breaks on rotation), revisit in Cycle 3.
+Revisit when: an SLO miss traced to the network path, or a PrivateLink option.
+
+### D-032 — Background work: Postgres job table first, SQS later
+Accepted · 2026-10-07 · Architect · Infrastructure · §10, gap 25
+Decision: `app.jobs` with `FOR UPDATE SKIP LOCKED` leases, retries and a dead-letter state; the outbox is written in the same transaction as the domain event. The worker runs from the API image.
+Revisit when: above 500 jobs/s, or lock contention on `jobs` (then SQS).
+
+### D-033 — Rate limiting: Postgres fixed windows behind an interface
+Accepted · 2026-10-07 · Architect · Infrastructure · gap 3
+Decision: limits per the gap 3 table; `RateLimiter` interface; Cloudflare edge limits in front.
+Revisit when: limiter writes above 200/s sustained, or p95 above 5 ms (then Valkey).
+
+### D-034 — Observability
+Proposed · 2026-10-15 · Architect · Operations
+Decision: OpenTelemetry in API and worker → AWS CloudWatch/X-Ray in-region for traces and metrics; Sentry for crashes and errors in mobile, API and admin with PII scrubbing on and request bodies off. Dashboards and alerts per §18; every alert has an owner and a runbook.
+Alternatives: Grafana Cloud or Datadog (more capable, but another non-Canadian processor of telemetry).
+Revisit when: CloudWatch costs or query limits slow incident response.
+
+### D-035 — Email and push
+Proposed · 2026-10-15 · Architect · Infrastructure
+Decision: transactional email via Amazon SES (ca-central-1), with a custom SMTP configured in Supabase Auth so OTP emails also go through SES. Push via Expo Push Service with receipt checks (gap 18). Lock-screen text never contains nutrition (§16).
+
+### D-036 — Environments and releases
+Accepted · 2026-10-07 · Architect · Operations · §18
+Decision: local (Supabase CLI) → dev → staging (synthetic data only) → prod. PR: lint, types, tests, contract diff, scans. Main: build image, additive migration on staging, deploy, Maestro smoke on an EAS staging build. Production rollout and store submission need human approval. Expand/backfill/contract migrations only.
+
+---
+
+## 5. Product analytics, flags and experiments
+
+### D-040 — Analytics: PostHog, server-side for authoritative events
+Accepted (tool) / Open (hosting) · 2026-10-07 · Architect · gap 1, ADR-11
+Decision: PostHog with the gap 1 event catalog; identity is `HMAC(user_id, salt)`; no nutrient, ingredient, diary, receipt or free text in any event; every event names a consent purpose and is dropped if not granted.
+Open: PostHog Cloud has no Canadian region. Either get privacy sign-off for US/EU processing of pseudonymous events, or self-host. Self-hosting PostHog (ClickHouse, Kafka) is heavy for 2–4 developers, so the recommendation is Cloud with sign-off. See O-005.
+
+### D-041 — Kill switches in Postgres, rollouts in PostHog flags
+Accepted · 2026-10-07 · Architect · gap 2, ADR-12
+Decision: `app.feature_switches` (`<area>.<feature>.enabled`), cached 30 s, served via `/v1/config`, audited. Experiments and staged rollouts use PostHog flags. Kill switches must work with PostHog down (T21).
+
+---
+
+## 6. Recommendations and machine learning
+
+### D-050 — The safety boundary is deterministic, forever
+Accepted · 2026-10-07 · Architect · AI · §13, constitution IV
+Decision: allergies, exclusions, permissions, stock locks, nutrition maths and candidate eligibility are computed in code. Models only re-rank or explain an already-eligible set and may never add candidates, ingredients or nutrients. Every AI path has a deterministic fallback and a kill switch.
+
+### D-051 — Ranker roadmap: deterministic → logged exploration → learning to rank
+Proposed · 2026-10-15 · Architect · AI · ADR-0008 to update
+Decision, by stage:
+1. **MVP (E05)**: deterministic scorer with the PRD §13 weights. Unknown components are disabled and reweighted, never scored as perfect. Server-side, cached by pantry revision, targets revision, constraints and catalog version.
+2. **Cycle 2 (E16 prep)**: with `personalization` consent, one of the five slots becomes an exploration slot sampled from the eligible top 20, with its propensity logged. Without this, Cycle 5 models learn only from what the old ranker chose to show (position and selection bias), and offline evaluation is untrustworthy.
+3. **Cycle 5 (E16)**: a LightGBM LambdaRank model over the deterministic candidate set. Labels per impression: cooked 3, saved 2, opened detail 1, shown 0. Skips are weak negatives; hides are excluded from positives. Features: coverage, use-soon, macro fit, cuisine and category affinity, time, novelty and recency, household-level history. Never raw intake. Train only on `model_training` consent (T44).
+4. **Evaluation**: split by household and time; NDCG@5 and cook-rate; inverse-propensity-weighted estimates from the exploration logs; zero restriction violations as a hard gate.
+5. **Release**: shadow mode (log both, show deterministic) → flagged A/B → default, only on credible cook-rate lift (gap 19).
+6. **Serving**: the model file is loaded in-process by the API (gap 19 step 5). A separate inference service only if it needs a GPU or adds over 200 ms (gap 25).
+Alternatives: LLM ranking (costly, slow, hard to evaluate); deep two-tower models (needs far more data than a pilot produces); collaborative filtering alone (cold-start problem with a 150-recipe catalog).
+Revisit when: more than 50,000 consented impressions, or the catalog exceeds 2,000 recipes (consider a two-tower retrieval stage).
+
+### D-052 — "Recipes like this" via embeddings in pgvector (Cycle 5)
+Proposed · 2026-10-15 · Architect · AI
+Decision: recipe embeddings from ingredient vectors plus title and step text, stored in pgvector; used for "similar recipes" and as ranking features. No separate vector database (constitution IX).
+
+### D-053 — LLM use: explanations first, receipts in Cycle 2, behind typed interfaces
+Proposed · 2026-10-15 · Architect · AI · §13
 Decision:
-- A report copies the reported message and its nearest neighbours into the moderation case evidence: up to 10 others, preferring 5 before and 5 after.
-- Each copied message keeps sender id, display name, text (null if deleted), an attachment flag and the time.
-- The case opens through the same one-case-per-target function, with the same priorities. CSAM or self-harm hides the message at once.
-- Staff can remove a message through `app.moderate_message`. They can't read the conversation, and the case preview stays empty.
-- `POST /v1/reports` with `target_type: message` takes the same path.
+- `Explainer.explain(facts)`: template text first. An optional LLM paraphrase uses only the supplied facts, has a 3 s deadline and is validated for claims not in the facts (numbers, ingredients). The first candidate is Claude Haiku 4.5 (`claude-haiku-4-5-20251001`) for latency and cost.
+- `ReceiptExtractor.extract(asset)` (Cycle 2): a vision LLM produces candidates; the user always confirms. Benchmark Claude Sonnet 5.5 against a dedicated OCR pipeline, alongside the PRD's Jev and Qwen candidates.
+- No personal intake, targets or receipt text in prompts beyond what the task needs; per-user quota (gap 3) and a kill switch for each task.
+- Provider selection is settled by the Cycle 0 benchmark (P0-T08); this entry records the starting candidates, not a contract.
+Revisit when: the benchmark results come in, or provider terms change on data retention.
 
-### D-194 — Limits and attestation for chat
-Accepted · 2026-10-15 · Architect · Chat · D-024, gap 22
+---
+
+## 7. Social network (Cycle 3)
+
+### D-060 — Public posts are explicit projections of private cooks
+Accepted · 2026-10-07 · Architect · Social · gap 8, ADR-13
+Decision: `public_activities` is authored per post and may reference a cook event; nothing is auto-published; macros are hidden unless opted in per post; pantry, household name or size and intake are never exposed. Household members appear only via accepted tags.
+
+### D-061 — Social graph model
+Proposed · 2026-10-15 · Architect · Social
 Decision:
-- Creating conversations and sending messages require attestation (enforced when `ATTESTATION_ENFORCE=true`).
-- Rate limits: `chat.message` at 40 per minute per user. Each user's first message in a conversation also counts against `chat.first_message` (10 per hour), the stricter limit gap 22 asks for.
-- Both create and send need an Idempotency-Key. A stored replay keeps only the message id and re-reads the message under RLS.
+- Directed follows (`follows(follower_id, followee_id)`), not mutual friendship. Private accounts require a follow request (`follow_requests`, gap 9).
+- `blocks` are symmetric in effect: neither side sees the other's content, comments or profile, and a block removes existing follows both ways in one transaction (T40).
+- `mutes` are one-way and invisible.
+- Household members are suggested as follows, never auto-followed.
+- No contact-book upload in v1 (gap 23).
+- Handles: case-insensitive `citext`, 3–24 characters, a reserved list, one change per 30 days, and the old handle is held for 14 days (T30).
+Revisit when: research shows people want mutual "friends" for DMs; chat already uses mutual follows (D-071).
 
-### D-195 — Chat push says who, not what, unless the person opts in
-Accepted · 2026-10-15 · Architect · Notifications · D-071, D-172
+### D-062 — Feed: chronological fan-out-on-read first
+Accepted · 2026-10-07 · Architect · Social · gap 16
+Decision: keyset pagination on `(created_at, id)`; counters updated asynchronously from the outbox.
+Revisit when: feed p95 above 300 ms or above 30% of database CPU (then materialized `feed_items` for authors under 10,000 followers, Valkey counters).
+
+### D-063 — UGC trust tiers and diet-safety policy
+Accepted · 2026-10-07 · Architect · Social · gaps 10, 13, ADR-14
+Decision: tiers 0–3 (private, followers, public community, featured); only Tier 3 enters recommendations (T31). Macros are hidden on public posts by default; no calorie leaderboards or "lowest calorie" sort; a watch-list interstitial with NEDIC resources.
+
+### D-064 — Media pipeline with CSAM scanning before visibility
+Accepted · 2026-10-07 · Architect · Trust & safety · gap 12
+Decision: quarantine bucket → worker re-encodes to WebP (strips EXIF/GPS) → hash matching (PhotoDNA, Thorn Safer or Cloudflare CSAM scanning) → classifier → public bucket behind the CDN. No video until justified.
+
+---
+
+## 8. Chat (Cycle 4)
+
+### D-070 — Chat stays in our stack: Postgres plus Supabase Realtime
+Accepted · 2026-10-07 · Architect · Chat · gap 22
+Decision: messages stored in Postgres (`conversations`, `conversation_members`, `messages`, `message_reports`); delivery via Supabase Realtime private channels authorized by RLS; same Canadian region, so no new processor sees private messages.
+
+### D-071 — Chat scope and safety rules
+Proposed · 2026-10-15 · Architect · Chat
 Decision:
-- Notification kind `message`, grouped per conversation within 15 minutes, with the same caps, quiet hours, blocks and mutes as social notifications.
-- The push text is "New message from <display name>".
-- A preview (first 80 characters) is added only when the recipient enables `message_preview`/`push`. The text is read when the push is sent and is never stored in `notifications`.
-- Muted conversations don't notify.
+- DMs only between mutual follows or members of the same household; no message requests from strangers in v1; group chats up to 10 people, created only from mutual follows.
+- No end-to-end encryption in v1, stated plainly in the privacy policy, so reported messages can be reviewed. Encryption at rest is provided by the database.
+- Report-in-chat sends the message plus up to 10 surrounding messages to moderation; a block ends the conversation for both sides.
+- Retention: 12 months (proposed), then deletion; deleted accounts show "Deleted user".
+- Push: "New message from Maya" with no message body on the lock screen by default; the user can opt in to previews.
+- Images use the gap 12 pipeline; first-message rate limits; links are rendered as plain text until URL scanning exists.
+Revisit when: concurrent connections approach the Realtime plan limit (then a managed chat provider, gap 25), or demand for E2EE.
 
-### D-196 — Chat retention: 12 months, then hard deletion
-Accepted · 2026-10-15 · Privacy · Chat · D-071
+---
+
+## 9. Monetisation and commerce
+
+### D-080 — Subscriptions via RevenueCat, entitlement per household
+Accepted · 2026-10-07 · Architect · Commerce · gap 20
+Decision: RevenueCat for store purchases; our server is the source of truth (`subscription_entitlements`); webhooks are deduplicated into `billing_events`; any adult member can buy; it covers the household.
+
+### D-081 — Grocery: always-working shopping list; partners only after validation
+Accepted · 2026-10-07 · Product owner · Commerce · gap 21
+Decision: the shopping list (share sheet, copy, PDF) ships regardless; evaluate the Instacart Developer Platform in Cycle 2; affiliate revenue is never a ranking feature; affiliate links are labelled; no retailer credentials are stored.
+
+---
+
+## 10. Open decisions (product owner)
+
+| ID | Question | Why it matters | Needed by |
+| --- | --- | --- | --- |
+| O-001 | Is Quebec in the pilot? | If yes: complete fr-CA at launch and a Law 25 privacy impact assessment | Before E11 |
+| O-002 | Launch countries: Canada only, or also the US? | US adds COPPA/state privacy laws, a DMCA agent, NCMEC reporting | Before Cycle 1 store submission |
+| O-003 | Confirm AWS ca-central-1 over Azure (D-030) | Shapes Terraform, networking and the on-call skill set | Before E08 starts |
+| O-004 | Pilot operating budget (cloud, Supabase plan, AI, Sentry, PostHog) | Sizes the Supabase plan (PITR/backups), the NAT and AI quotas | Before E08 |
+| O-005 | PostHog Cloud (US/EU) with privacy sign-off, or self-host in Canada? | Analytics must collect 8+ weeks before the Cycle 3 gate | Before E10 |
+| O-006 | Who owns the catalog and nutrition review (an in-house editor, a contracted dietitian)? | 150 reviewed recipes are on the critical path (A09) | Now |
+| O-007 | Brand domain (the `cookcircle.app` placeholder) | Universal links, email sender, store listings | Before E07 |
+| O-008 | Subscription price and what is premium | Required before the Cycle 3 subscription experiment | Cycle 2 end |
+
+---
+
+## 11. Full local build (2026-10-15)
+
+Context: the owner asked to implement every task that can run locally, leave cloud resources out (configured later through `.env` or secret files), follow Apple and security guidance, and design recommendations "like Instagram and Netflix".
+
+### D-090 — Build every local task now; cloud provisioning stays out
+Accepted · 2026-10-15 · Product owner · Process
+Decision: implement the backend, mobile app, admin web, worker, ML pipeline and Cycles 2–5 features so they run locally (Supabase CLI, Docker, simulators). Terraform/AWS (E08-T01…T03) and store submission stay as tasks. This deliberately builds ahead of the cycle gates in §4. Features from later cycles ship **behind kill switches that default to off** (`social.*`, `chat.*`, `billing.*`, `receipts.*`, `ml.ranker.*`) so the gates still control what users see.
+Consequences: constitution IX ("build only what the task list schedules") is satisfied because the owner rescheduled the task list; gates now govern enablement, not code existence.
+
+### D-091 — Every external service is optional and configured from the environment or secret files
+Accepted · 2026-10-15 · Architect · Security
+Decision: all credentials load through `pydantic-settings` from environment variables, `services/api/.env`, or one file per secret in `COOKCIRCLE_SECRETS_DIR` (Docker/ECS secrets convention, e.g. `/run/secrets/anthropic_api_key`). Secrets are `SecretStr` and never logged. Each integration reports `configured: true/false` on the staff health page; when unconfigured it is disabled with a deterministic fallback (no AI explanations, no push, no CSAM provider ⇒ public images stay unpublished, etc.). Mobile builds receive only publishable values (`EXPO_PUBLIC_*`).
+
+### D-092 — Lightweight specs per epic instead of the full interactive Spec Kit loop
+Accepted · 2026-10-15 · Product owner · Process
+Context: the full loop (specify → clarify → … → converge) pauses for human review at every step, about 8 stops per feature across ~40 features.
+Decision: each epic gets `specs/NNN-<epic>/spec.md` (scope, FR/T IDs, acceptance, decisions used), written before code, plus tests mapped to T IDs. The interactive loop returns for new features after this build.
+
+### D-093 — Guest mode keeps the device-only experience; accounts add sync, households and social
+Accepted · 2026-10-15 · Architect · Mobile / App Store 5.1.1
+Context: App Store guideline 5.1.1 says apps should not force sign-in for features that aren't account-based.
+Decision: "Continue without an account" keeps the prototype's on-device pantry, preferences and suggestions. Signing in (Apple, Google, email code) unlocks households, sync, history, intake logging and community. On first sign-in the app offers a one-time import of guest data (E02-T07). Supersedes the "until E02" part of D-011.
+
+### D-094 — Worker database role
+Accepted · 2026-10-15 · Architect · Security
+Decision: three roles. `cookcircle_owner` (migrations, owns tables); `cookcircle_app` (NOLOGIN group, no BYPASSRLS) granted to the `cookcircle_api` login; `cookcircle_worker` login with BYPASSRLS for cross-user jobs (account deletion, counters, notifications, exports, training snapshots). The worker never serves HTTP. Every worker handler is idempotent and audited when it touches personal data.
+
+### D-095 — RLS context functions
+Accepted · 2026-10-15 · Architect · Security
+Decision: policies call `app.current_user_id()` and `app.current_household_id()` (read from transaction-local settings) and `app.is_household_member(uuid)` / `app.is_staff(text)`. The last two are `SECURITY DEFINER` with a pinned `search_path` to avoid recursive RLS. Staff writes to catalog tables are allowed by policy only when `app.is_staff('editor')` and the session is MFA-verified (`aal2` claim passed into `app.aal`).
+
+### D-055 — Recommendation engine: multi-source candidates → feature ranking → diversity re-rank ("Netflix rows, Instagram signals")
+Accepted · 2026-10-15 · Architect · AI · supersedes D-017, amends D-051 (personalization moves into the MVP; learning-to-rank stays evidence-gated)
+Context: the owner wants dishes recommended the way Netflix and Instagram recommend content. Both use a funnel: many candidate sources, a ranker over rich features and engagement signals, then a re-ranker for diversity, freshness and integrity. Our constitution adds a hard safety layer in front.
+Decision: five stages, all on the server.
+1. **Eligibility (deterministic, D-050):** published and rights-cleared recipes (plus the household's own private recipes); diet pattern, exclusions and allergens; hidden and skipped-today recipes; equipment and time filters when set. Nothing downstream can add a recipe.
+2. **Candidate sources** (each tags its candidates, like Netflix rows and Instagram sources):
+   - `pantry`: quantity-aware coverage ("Cook with what you have").
+   - `use_soon`: uses lots near their use-soon date.
+   - `because_you_cooked`: item-to-item similarity to recent cooks and saves (ingredient-set Jaccard blended with co-cook counts from consenting households).
+   - `taste`: cuisine, category and ingredient affinity from the household taste profile.
+   - `trending`: decayed cooks and saves in the user's country over 7 days, from consenting households, shown only with ≥5 distinct households (k-anonymity).
+   - `quick`: within the time available.
+   - `fresh`: newly published.
+   - `explore`: random eligible recipes with logged propensity.
+3. **Ranking:** score = PRD §13 base (pantry 30, use-soon 20, macro fit 25, taste 15, time 10, disabled parts reweighted) + personalization terms (taste affinity, a Bayesian-smoothed cook-rate quality prior, context fit for meal type × time of day and weekday/weekend, a novelty bonus, a repetition penalty for recently shown or cooked). Every impression logs its feature vector so a learned model (Cycle 5, LightGBM LambdaRank, D-051) can replace the hand weights behind `ml.ranker.enabled` after shadow evaluation.
+4. **Re-ranking:** maximal-marginal-relevance diversity over cuisine, main ingredient and cooking time; no repeats within a session; one exploration slot in five (with `personalization` consent) chosen by Thompson sampling over recipe Beta(cooks+1, impressions−cooks+1), propensity logged.
+5. **Presentation:** a Today top-5 plus Netflix-style rows, each with a grounded reason ("Because you cooked Dal Tadka", "Uses your paneer before it goes off", "Popular in Canada this week", "Ready in 20 minutes").
+Signals (Instagram-style implicit feedback, recency-decayed with a 21-day half-life): cooked +3, saved +2, opened detail +1, dwell on detail >20 s +0.5, skipped −0.3 (contextual, never permanent), hidden −3 (recipe excluded; its category dampened). Intake is never a signal (constitution II).
+Consent: without `personalization` consent, the stages run with taste, history, because-you-cooked and exploration switched off. Collaborative aggregates use only consenting households.
+Cold start: onboarding cuisines, diet and pantry seed the taste profile; popularity and diversity fill the rest.
+Alternatives: an LLM-ranked feed (slow, costly, hard to evaluate, unsafe as a filter); pure collaborative filtering (fails with a small catalog and new users); a single pantry score (the old v0, not personal).
+Revisit when: more than 50,000 consented impressions (train LambdaRank), or more than 2,000 recipes (add an embedding-based retrieval source with pgvector, D-052).
+
+### D-056 — Community "For you" feed reuses the engine but stays off until the Cycle 3 gate
+Accepted · 2026-10-15 · Architect · Social
+Decision: the Following feed is chronological (D-062). A ranked "For you" tab (posts scored by predicted cook-from-post, save and reaction rates, with the same integrity and diet-safety filters) is built behind `social.for_you.enabled`, default off, as the PRD requires a chronological feed first.
+
+### D-096 — Account deletion: 7-day cancellable grace, then purge
+Accepted · 2026-10-15 · Architect · Privacy · App Store 5.1.1(v)
+Decision: deletion starts in-app (or from the public web page) and is cancellable for `DELETION_GRACE_DAYS` (7). The worker then hands a shared household to the next member (oldest join), deletes a household of one with its kitchen data, purges the user's private rows (intake, targets, preferences, exclusions, saved, hides, feedback, sessions/impressions, devices), anonymises the profile and deletes the sign-in identity via the auth admin API when configured. Consent evidence and audit rows are retained as records of lawful processing (retention to be set with counsel, proposed 2 years).
+Revisit when: counsel sets retention, or social content exists (gap 15 tombstones join this job).
+
+### D-097 — Attestation verifiers are pluggable; `unverified` until implemented
+Accepted · 2026-10-15 · Architect · Security · gap 4
+Decision: the challenge/verify/record flow ships now (log-only, MVP). Apple App Attest and Play Integrity cryptographic verification plug in behind `Verifier`; until then every verdict is `unverified`, and `ATTESTATION_ENFORCE` stays false. Enforcement (E14-T02) requires both verifiers.
+
+### D-098 — Analytics scope: authoritative server events; impressions stay in the database
+Accepted · 2026-10-15 · Architect · Analytics · gap 1
+Decision: server events come from the outbox through an allow-listed catalog (no nutrient, ingredient, diary or free-text fields; HMAC identity; per-event consent purpose). Per-card impressions are not sent to PostHog; they live in `recommendation_impressions` with features and propensities and are exported to the warehouse (E16) instead, which is cheaper and keeps exposure data under our control.
+
+### D-099 — Learning-to-rank pipeline built early; models serve in shadow first
+Accepted · 2026-10-15 · Architect · AI · amends D-051 timing (pipeline now, promotion still evidence-gated)
+Decision: E16 is implemented locally: consent-filtered dataset builder with per-user lineage (T44, fails closed), LightGBM LambdaRank trainer with household split and NDCG@5 vs the logged baseline, a model registry (`candidate → shadow → promoted → retired`, audited), and a dependency-free tree scorer so the API serves models without LightGBM. Shadow mode logs `shadow_score` per impression without changing what users see; a promoted model reorders Today only when `ml.ranker.enabled` is on, never touches eligibility (D-050), and keeps the exploration slot. A synthetic simulator exercises the pipeline locally only. Promotion to real users still needs the Cycle 5 evidence gate: consented data volume, held-out lift and zero restriction violations.
+---
+
+## 12. Kitchen: pantry, cooking and intake (E04, E06)
+
+### D-110 — Duplicate pantry taps return the existing lot; `new_lot` records a separate purchase
+Accepted · 2026-10-15 · Architect · Domain
+Decision: `POST /v1/pantry/items` with `new_lot: false` (the default) returns the household's oldest non-empty lot of that ingredient, preferring one in the same unit, and leaves it unchanged. If that lot's amount is unknown and the request has a quantity, the amount is filled in. A known amount is never overwritten by a tap. Lots that ran out (`empty`) do not absorb taps: a new lot is created. `new_lot: true` always creates a lot (two spinach purchases, FR-03). Concurrent adds of the same ingredient are serialized with `pg_advisory_xact_lock` keyed on household and ingredient, so the lots → household lock order (D-112) is preserved.
+Alternatives: a unique index on (household, ingredient) (would forbid separate purchases); dedupe only by idempotency key (two taps send two keys).
+
+### D-111 — Cook plan across several lots
+Accepted · 2026-10-15 · Architect · Domain · extends D-016
+Decision: recipe lines for the same ingredient are summed when they share a unit. With mixed units the ingredient is `verify_remaining`. Known stock in the recipe's unit that covers the amount is `deducted`, drawn oldest label date first, then purchase date, then creation. When known same-unit stock is short but other lots have an unknown amount or a different unit, the line is `verify_remaining` and nothing is deducted. Lots that ran out count as known 0, so a cook racing an earlier cook of the last 200 g gets `insufficient` (409), not a silent `not_in_pantry`. With `accept_shortfall`, every short same-unit lot is set to 0. `used` may only name recipe ingredients; substitutions come later.
+Consequences: users with an old empty lot see a reviewable shortfall until they remove it or add stock.
+
+### D-112 — Kitchen lock order, membership re-check and idempotency semantics
+Accepted · 2026-10-15 · Architect · Domain · constitution V
+Decision: every stock mutation takes locks in one order: the caller's `household_members` row `FOR SHARE` (blocks a concurrent removal, T13) → pantry lots `FOR UPDATE` by id → the household row (revision bump). Intake takes membership → cook row. Any active member may add, edit, remove, cook and undo household stock. Idempotency (`common/idempotent.py`): a concurrent request with the same key waits for the first and replays its stored response. Any error rolls back the whole transaction, including the key claim, so a 409 is not replayed and the user can retry with `accept_shortfall`. `cook_events.operation_key` = `user_id:key`, so `cook_retry_guard` is a second line of defence.
+
+### D-113 — Undo reports dependent intake as a count only (migration 0005)
+Accepted · 2026-10-15 · Architect · Privacy
+Context: §11 says undoing a cook with dependent intake must show the discrepancy, but RLS hides other members' diaries (constitution II).
+Decision: `app.cook_dependent_intake_count(uuid)`, a SECURITY DEFINER function, returns only the number of active entries on a batch in a household the caller belongs to. Undo returns it as `dependent_intake_entries` and never edits any diary. Logging a portion of an undone cook returns 409 `cook_undone`. Disclosure is no more than `portions_remaining` already reveals.
+
+### D-114 — Removing a lot is a hard delete; history survives in movements
+Accepted · 2026-10-15 · Architect · Domain
+Decision: `DELETE /v1/pantry/lots/{id}` writes a `remove` movement, then deletes the row. Movements and cook usage keep ingredient, unit and amounts, and their lot reference becomes NULL (FK `SET NULL`). Undo of a cook whose lot was removed re-creates a lot with the restored amount.
+
+### D-115 — Intake snapshots for portions and manual food
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: a `cook_portion` entry's snapshot is the cook's per-serving snapshot (Part 1d format) with every nutrient value multiplied by the portions as exact Decimal strings, `basis: "logged_portion"`. Null stays null, and the sources and assumptions are carried over. A manual entry stores what the user typed, `basis: "manual_entry"`; anything not typed is null. `portions_remaining` is decremented under a lock on the cook row. Logging more than remains returns 409 `portion_exceeds_batch`. Deleting or reducing an entry returns portions to the batch, capped at `servings_made`.
+
+### D-116 — Day totals: logged food only, partial data explicit
+Accepted · 2026-10-15 · Architect · Nutrition · T49
+Decision: `GET /v1/me/intake/summary` sums active entries for the local date. For each of energy, protein, carbohydrate and fat it returns `total` (sum of known values), `known_entries` and `incomplete_entries`. `total` is null, not 0, when entries exist but none has that nutrient. The response is labelled `basis: "logged_food"`. `local_date` is fixed at write time from the profile's time zone, and an explicit override is allowed (§16).
+
+### D-117 — "Use soon" hint thresholds
+Accepted · 2026-10-15 · Product · Domain
+Decision: `use_soon_hint` is true when the label date (any type) is within 3 days, or when `created_at + ingredient.use_soon_days` falls within 2 days, in the household's time zone. It is false for empty lots. It is named a hint because it is a priority heuristic, not a safety judgement (FR-03).
+Revisit when: E05 needs a graded use-soon score.
+
+### D-118 — Catalog-food intake waits for the nutrition engine
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: `kind: "catalog_food"` is in the contract but returns 501 `not_yet_available`. A TODO hook in `intake/routes.py` will call the nutrition module's service interface (another branch) for a versioned snapshot. No nutrient maths for catalog foods is duplicated here.
+
+### D-119 — Privacy-review hardening of kitchen idempotency and attribution
+Accepted · 2026-10-15 · Architect · Privacy
+Context: privacy review of the E04/E06 diff (no blockers).
 Decision:
-- The daily `chat.retention` job deletes messages older than 12 months, then conversations with no messages left.
-- Report rows and moderation case evidence follow the moderation retention exception (D-168).
-Revisit when: counsel confirms the period (proposed in D-071).
+- Household-scoped idempotency scopes include the household id (`pantry.add:<hid>`, `cook.confirm:<hid>`, `cook.undo:<hid>`). A user who switches households never gets a stale replay from the old one.
+- `intake.log` stores only `{id}` in `idempotency_keys`. A replay re-reads the entry under RLS, so diary content is never duplicated there.
+- `impression_id` on a cook must be one of the caller's own impressions (RLS own-only), otherwise 422 `unknown_impression`.
+- Intake edits and deletes that touch the shared batch re-check membership with the T13 lock first.
+- Changing portions on an undone cook is 409 `cook_undone`.
+Open (not in this change): a purge job for expired `idempotency_keys`, honouring `expires_at` on replay, and adding the table to the account-deletion ledger (common/ops.py is shared). Tighten the `intake_revisions` WITH CHECK in 0002 to require entry ownership in a later migration.
+---
 
-### D-197 — Account deletion in chat
-Accepted · 2026-10-15 · Privacy · Chat · gap 15, D-178
-Decision: the existing deletion job (`social/deletion.py`) also does the following for chat:
-- empties the person's messages (no text, no attachment; tombstoned) and sets `sender_id` to null, so others see "Deleted user";
-- sets `left_at` on all their memberships;
-- ends their DMs.
-`app.chat_members` also shows "Deleted user" for a deleted profile.
+## 12. Catalog and nutrition (E03, 2026-10-15)
 
-### D-198 — Gap 25 chat transport trigger as a documented metric
-Accepted · 2026-10-15 · Architect · Operations · gap 25
+### D-100 — The dev seed publishes draft recipes locally, labelled "draft, not yet reviewed"
+Accepted · 2026-10-15 · Architect · Content
+Context: the 19 starter recipes (D-013) have not been reviewed yet, but the app and the recommender need published catalog rows to work locally.
+Decision: `cli seed` upserts by slug and sets recipes to `status = 'published'`, `trust_tier = 3`, while their versions stay `review_state = 'draft'`. The API returns `review_label: "draft, not yet reviewed"`. The seed refuses to run when `ENVIRONMENT` is staging or production. `--dev-approve-mappings` works only in local/test and marks proposals reviewed with the note "dev-seed". The seed may recompute snapshots only for seeded draft versions that never went through the publish gate (`published_at` is null). Cooks and intake keep their own snapshot copies.
+Alternatives: seeding as `draft` (the app would have nothing to show locally); seeding as reviewed (that would claim a review that never happened).
+Consequences: production content is published only through the staff publish gate (D-106).
+Revisit when: E03-C1 delivers reviewed recipes.
+
+### D-101 — Starter ingredients are seeded `reviewed`; mappings and recipe versions are not
+Accepted · 2026-10-15 · Lead + Architect · Content
+Context: RLS shows only `reviewed` ingredients to non-staff users. The recommender treats an invisible ingredient as unknown and blocks the recipe (T31).
+Decision: the seed sets `ingredients.review_status = 'reviewed'`, because their identity, aliases and allergens are set editorially (D-013, D-014). Nutrition mappings stay `proposed` until approved, and recipe versions stay `draft`. A recipe is recommendable only when `trust_tier = 3` and `status = 'published'`.
+Consequences: the publish gate also requires every ingredient in a version to be reviewed.
+
+### D-102 — CNF import runs as an owner-role CLI with raw staging and a code map
+Accepted · 2026-10-15 · Architect · Nutrition
 Decision:
-- The metric `chat.realtime.estimated_peak_connections` counts distinct active members of conversations with messages in the last 24 hours. This deliberately overestimates concurrency.
-- It is compared with `CHAT_REALTIME_CONNECTION_LIMIT` (default 500, the plan's limit).
-- The hourly `chat.scale_check` job logs `chat.scale_trigger` at 80%, and alerting pages on it. Admins can see the same numbers at `GET /v1/admin/chat/scale`.
-- The counts come from `app.chat_scale_counts()`, which only admins or the worker can call and which never touches content.
-Revisit when: the alert fires. Upgrade the Realtime plan first, then evaluate a managed chat provider.
+- `download-cnf` fetches Health Canada's CNF 2015 CSV zip (canada.ca `.../fiche-nutri-data/cnf-fcen-csv.zip`) to `services/api/var/data/` (git-ignored) and prints its SHA-256 (fb77503d…4b0367 on 2026-10-15).
+- `import-cnf` stages every CSV row unchanged in `staging.cnf_rows`. That schema is owner-only, with RLS on and no grants.
+- It maps NutrientIDs through `app.nutrient_code_map` (208, 203, 205, 204, 291, 269, 606, 307), then upserts `food_sources` (`CNF`, `CNF-2015`, `crown-open`, EN+FR) and `food_nutrients`, writing only rows that differ. Re-running a release changes 0 rows (T46).
+- NutrientSourceID 12 (assumed zero) is stored as 0 with `value_basis = 'assumed_zero'`. Blank or absent values stay absent (T47). Calculated sources are flagged as `calculated`.
+- Food state is `raw` unless the description names a cooking method.
+- Conversion-factor and refuse files are staged but seed nothing yet: CNF measures are per food and need editorial mapping first.
+- Each run is logged in `app.food_import_runs`.
+Alternatives: a worker job now (deferred: the CLI is the same code and a worker wrapper is trivial); importing through the API role (it would need write grants on reference data).
+Revisit when: FDC is added or Health Canada publishes a new CNF release.
 
-### D-199 — Chat attachments: private media served by the chat API to members only
-Accepted · 2026-10-15 · Architect · Chat / Media · D-064, D-134
+### D-103 — A recipe nutrient is unknown if any required ingredient lacks it
+Accepted · 2026-10-15 · Architect · Nutrition
+Decision: the nutrition engine (`nutrition/engine.py`, Decimal only) sets a recipe nutrient to `null` when any non-optional ingredient lacks a reviewed mapping, lacks a verified unit conversion, or lacks that nutrient. Summing the rest would understate. Statuses:
+- `complete`: all four core macros are known.
+- `partial`: at least one ingredient has data.
+- `unknown`: no ingredient has data.
+The snapshot keeps the Part 1d shape exactly. Ingredient gaps are written as plain sentences in `assumptions`. Gram amounts count as edible portion. Optional ingredients are excluded, and the snapshot says so.
+Consequences: recipes with garam masala, paneer, curry leaves or vegetable stock (no CNF generic food) stay partial until an editor maps an FDC food (D-108).
+
+### D-104 — Snapshots freeze at first publication; the transport form is a 2-dp decimal string
+Accepted · 2026-10-15 · Architect · Nutrition
 Decision:
 - A version's snapshot is computed when the version is first published, and `recipe_versions.published_at` freezes it.
 - Re-publishing reuses the frozen snapshot. Re-pointing a mapping never recomputes anything (T52). New figures need a new version.
@@ -553,13 +988,97 @@ Decision:
 - Re-pointing searches `GET /v1/admin/foods`, which covers every imported food, mapped or not, and shows kcal/100 g, state and reviewed-mapping count. Pasting a food ID still works as a fallback.
 - Some actions make their item leave the list: approve, reject, re-point and withdraw. These redirect with `?notice=<code>`, and the page shows a fixed, allow-listed confirmation (`components/Notice.tsx`). An inline message would unmount with its card.
 Revisit when: the console gets a shared toast/flash mechanism.
+
+---
+
+## 14. Chat (Cycle 4)
+
+### D-190 — Realtime authorization: a member-only check on `chat:<conversation_id>` topics, policy applied only on Supabase
+Accepted · 2026-10-15 · Architect · Chat · D-070
+Decision:
+- Clients subscribe to private broadcast topics `chat:<conversation_id>`.
+- A `realtime.messages` SELECT policy (`extension = 'broadcast' and chat_rt.can_receive(realtime.topic())`) admits only active members, identified by the JWT `sub`.
+- The check sits in its own schema, `chat_rt`, so the `authenticated` role never gets usage on `app`.
+- Migration 0014 creates the policy only when `realtime.messages` exists, so plain Postgres CI still migrates. CI tests the function itself.
+- Clients cannot send on the channel.
+Revisit when: Realtime's authorization model changes, or a managed provider replaces it (D-198).
+
+### D-191 — Broadcasts carry ids only and are sent after commit by the worker
+Accepted · 2026-10-15 · Architect · Chat / Privacy · constitution V
+Decision:
+- The API queues a `chat.broadcast` job in the message's own transaction. The worker sends it after commit to the Realtime HTTP broadcast endpoint using the server secret.
+- Events are `message.created`, `message.updated`, `message.deleted` and `read`, with ids only. Clients fetch text through the API under RLS, so message content never passes through the Realtime service's logs.
+- Without a secret the job is a no-op (D-091).
+Consequences: one extra API read per received message. That is acceptable at the gap 25 scale.
+
+### D-192 — Eligibility lives in database functions shared by RLS and the API
+Accepted · 2026-10-15 · Architect · Chat · D-071, gap 22
+Decision:
+- `app.can_chat_with` allows a DM between mutual follows or members of the same active household. A public profile isn't needed for household DMs.
+- `app.is_mutual_follow` is required for every group member. Groups hold at most 10 people.
+- No message requests.
+- A block either way stops new conversations and closes an existing DM for both people (`ended_at`). The same DM reopens if they become eligible again.
+- In a group, a block stops you creating new groups with that person but doesn't close the group.
+- One DM per pair, enforced by a unique sorted-pair key.
+
+### D-193 — Chat reports: snapshot of the message plus up to 10 neighbours, staff never read conversations
+Accepted · 2026-10-15 · Trust & safety · Chat · D-071, D-168
+Decision:
+- A report copies the reported message and its nearest neighbours into the moderation case evidence: up to 10 others, preferring 5 before and 5 after.
+- Each copied message keeps sender id, display name, text (null if deleted), an attachment flag and the time.
+- The case opens through the same one-case-per-target function, with the same priorities. CSAM or self-harm hides the message at once.
+- Staff can remove a message through `app.moderate_message`. They can't read the conversation, and the case preview stays empty.
+- `POST /v1/reports` with `target_type: message` takes the same path.
+
+### D-194 — Limits and attestation for chat
+Accepted · 2026-10-15 · Architect · Chat · D-024, gap 22
+Decision:
+- Creating conversations and sending messages require attestation (enforced when `ATTESTATION_ENFORCE=true`).
+- Rate limits: `chat.message` at 40 per minute per user. Each user's first message in a conversation also counts against `chat.first_message` (10 per hour), the stricter limit gap 22 asks for.
+- Both create and send need an Idempotency-Key. A stored replay keeps only the message id and re-reads the message under RLS.
+
+### D-195 — Chat push says who, not what, unless the person opts in
+Accepted · 2026-10-15 · Architect · Notifications · D-071, D-172
+Decision:
+- Notification kind `message`, grouped per conversation within 15 minutes, with the same caps, quiet hours, blocks and mutes as social notifications.
+- The push text is "New message from <display name>".
+- A preview (first 80 characters) is added only when the recipient enables `message_preview`/`push`. The text is read when the push is sent and is never stored in `notifications`.
+- Muted conversations don't notify.
+
+### D-196 — Chat retention: 12 months, then hard deletion
+Accepted · 2026-10-15 · Privacy · Chat · D-071
+Decision:
+- The daily `chat.retention` job deletes messages older than 12 months, then conversations with no messages left.
+- Report rows and moderation case evidence follow the moderation retention exception (D-168).
+Revisit when: counsel confirms the period (proposed in D-071).
+
+### D-197 — Account deletion in chat
+Accepted · 2026-10-15 · Privacy · Chat · gap 15, D-178
+Decision: the existing deletion job (`social/deletion.py`) also does the following for chat:
+- empties the person's messages (no text, no attachment; tombstoned) and sets `sender_id` to null, so others see "Deleted user";
+- sets `left_at` on all their memberships;
+- ends their DMs.
+`app.chat_members` also shows "Deleted user" for a deleted profile.
+
+### D-198 — Gap 25 chat transport trigger as a documented metric
+Accepted · 2026-10-15 · Architect · Operations · gap 25
+Decision:
+- The metric `chat.realtime.estimated_peak_connections` counts distinct active members of conversations with messages in the last 24 hours. This deliberately overestimates concurrency.
+- It is compared with `CHAT_REALTIME_CONNECTION_LIMIT` (default 500, the plan's limit).
+- The hourly `chat.scale_check` job logs `chat.scale_trigger` at 80%, and alerting pages on it. Admins can see the same numbers at `GET /v1/admin/chat/scale`.
+- The counts come from `app.chat_scale_counts()`, which only admins or the worker can call and which never touches content.
+Revisit when: the alert fires. Upgrade the Realtime plan first, then evaluate a managed chat provider.
+
+### D-199 — Chat attachments: private media served by the chat API to members only
+Accepted · 2026-10-15 · Architect · Chat / Media · D-064, D-134
+Decision:
 - A message may attach only the sender's own `private` asset in state `clean` or `published`. Public assets and anything not yet scanned are refused (422).
 - Members fetch variants through `GET /v1/chat/messages/{id}/attachment/{size}`, authorized by `app.chat_attachment`. There is never a public URL.
 - Deleting or removing a message detaches the asset.
 
 ---
 
-## 15. Mobile community (Cycle 3: E12–E15, 2026-10-15)
+## 15. Mobile community (Cycle 3)
 
 ### D-200 — Community UI is switch-gated and adults-only on the client too
 Accepted · 2026-10-15 · Architect · Mobile · D-160, D-179, FR-13

@@ -987,6 +987,32 @@ export type ConversationIn = {
 };
 
 /**
+ * ConversationMemberOut
+ */
+export type ConversationMemberOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Display Name
+     */
+    display_name: string;
+    /**
+     * Handle
+     */
+    handle: string | null;
+    /**
+     * Role
+     */
+    role: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
  * ConversationOut
  */
 export type ConversationOut = {
@@ -1014,7 +1040,7 @@ export type ConversationOut = {
     /**
      * Members
      */
-    members: Array<CookcircleApiChatSchemasMemberOut>;
+    members: Array<ConversationMemberOut>;
     /**
      * Muted
      */
@@ -1745,7 +1771,7 @@ export type HouseholdOut = {
     /**
      * Members
      */
-    members: Array<CookcircleApiIdentitySchemasMemberOut>;
+    members: Array<MemberOut>;
     /**
      * My Role
      */
@@ -2924,6 +2950,32 @@ export type MediaRef = {
     variants: {
         [key: string]: unknown;
     };
+};
+
+/**
+ * MemberOut
+ */
+export type MemberOut = {
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Is Me
+     */
+    is_me: boolean;
+    /**
+     * Joined At
+     */
+    joined_at: string;
+    /**
+     * Role
+     */
+    role: 'owner' | 'member';
+    /**
+     * User Id
+     */
+    user_id: string;
 };
 
 /**
@@ -5868,58 +5920,6 @@ export type WithdrawIn = {
      * Reason
      */
     reason: string;
-};
-
-/**
- * MemberOut
- */
-export type CookcircleApiChatSchemasMemberOut = {
-    /**
-     * Active
-     */
-    active: boolean;
-    /**
-     * Display Name
-     */
-    display_name: string;
-    /**
-     * Handle
-     */
-    handle: string | null;
-    /**
-     * Role
-     */
-    role: string;
-    /**
-     * User Id
-     */
-    user_id: string;
-};
-
-/**
- * MemberOut
- */
-export type CookcircleApiIdentitySchemasMemberOut = {
-    /**
-     * Display Name
-     */
-    display_name: string | null;
-    /**
-     * Is Me
-     */
-    is_me: boolean;
-    /**
-     * Joined At
-     */
-    joined_at: string;
-    /**
-     * Role
-     */
-    role: 'owner' | 'member';
-    /**
-     * User Id
-     */
-    user_id: string;
 };
 
 /**

@@ -1895,6 +1895,47 @@
         "title": "ConversationIn",
         "type": "object"
       },
+      "ConversationMemberOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "handle",
+          "role",
+          "active"
+        ],
+        "title": "ConversationMemberOut",
+        "type": "object"
+      },
       "ConversationOut": {
         "properties": {
           "can_send": {
@@ -1935,7 +1976,7 @@
           },
           "members": {
             "items": {
-              "$ref": "#/components/schemas/cookcircle_api__chat__schemas__MemberOut"
+              "$ref": "#/components/schemas/ConversationMemberOut"
             },
             "title": "Members",
             "type": "array"
@@ -3242,7 +3283,7 @@
           },
           "members": {
             "items": {
-              "$ref": "#/components/schemas/cookcircle_api__identity__schemas__MemberOut"
+              "$ref": "#/components/schemas/MemberOut"
             },
             "title": "Members",
             "type": "array"
@@ -5741,6 +5782,52 @@
           "variants"
         ],
         "title": "MediaRef",
+        "type": "object"
+      },
+      "MemberOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "joined_at": {
+            "format": "date-time",
+            "title": "Joined At",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "role",
+          "joined_at",
+          "is_me"
+        ],
+        "title": "MemberOut",
         "type": "object"
       },
       "MessageEdit": {
@@ -11396,93 +11483,6 @@
           "reason"
         ],
         "title": "WithdrawIn",
-        "type": "object"
-      },
-      "cookcircle_api__chat__schemas__MemberOut": {
-        "properties": {
-          "active": {
-            "title": "Active",
-            "type": "boolean"
-          },
-          "display_name": {
-            "title": "Display Name",
-            "type": "string"
-          },
-          "handle": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Handle"
-          },
-          "role": {
-            "title": "Role",
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "user_id",
-          "display_name",
-          "handle",
-          "role",
-          "active"
-        ],
-        "title": "MemberOut",
-        "type": "object"
-      },
-      "cookcircle_api__identity__schemas__MemberOut": {
-        "properties": {
-          "display_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "is_me": {
-            "title": "Is Me",
-            "type": "boolean"
-          },
-          "joined_at": {
-            "format": "date-time",
-            "title": "Joined At",
-            "type": "string"
-          },
-          "role": {
-            "enum": [
-              "owner",
-              "member"
-            ],
-            "title": "Role",
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "title": "User Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "user_id",
-          "display_name",
-          "role",
-          "joined_at",
-          "is_me"
-        ],
-        "title": "MemberOut",
         "type": "object"
       },
       "cookcircle_api__identity__schemas__ProfileOut": {
