@@ -13,6 +13,7 @@ import {
   useRefetchOnFocusIfStale,
   useUndoFeedback,
 } from '@/data/hooks';
+import { useSwitch } from '@/data/cycle2';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
 import { cardFromApi, cardFromGuest } from '@/features/card-model';
 import { MiniCard, RecipeCard, type CardModel } from '@/features/recipe-card';
@@ -259,6 +260,7 @@ function AccountToday({
   const recs = useRecommendations(params);
   useRefetchOnFocusIfStale(recs);
   const feedback = useFeedback();
+  const planning = useSwitch('planning.enabled');
   const undo = useUndoFeedback();
   // Skip/hide take effect immediately on screen; saved state is overridden until refetch.
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
@@ -404,6 +406,19 @@ function AccountToday({
                   onSkip={() => void removeWithUndo(c, 'skip')}
                   onSave={() => void toggleSave(c)}
                   onHide={() => setHideFor(c)}
+                  onPlan={
+                    planning
+                      ? () =>
+                          router.push({
+                            pathname: '/plan/add',
+                            params: {
+                              recipeId: c.recipe_id,
+                              title: c.title,
+                              servings: String(c.servings),
+                            },
+                          })
+                      : undefined
+                  }
                 />
               ))}
             </View>

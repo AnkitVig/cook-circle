@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppProviders } from '@/data/providers';
+import { useReduceMotion } from '@/ui/kit';
 import { useTheme } from '@/ui/theme';
 
 export default function RootLayout() {
@@ -26,13 +27,19 @@ export default function RootLayout() {
     },
   };
   const back = { headerBackTitle: t('common.back') };
+  const reduceMotion = useReduceMotion();
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AppProviders>
           <ThemeProvider value={navTheme}>
-            <Stack screenOptions={{ headerTintColor: theme.primary, headerShadowVisible: false }}>
+            <Stack
+              screenOptions={{
+                headerTintColor: theme.primary,
+                headerShadowVisible: false,
+                animation: reduceMotion ? 'none' : 'default',
+              }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="welcome" options={{ headerShown: false }} />
               <Stack.Screen name="auth" options={{ headerShown: false }} />
@@ -80,6 +87,36 @@ export default function RootLayout() {
               <Stack.Screen
                 name="settings/notifications"
                 options={{ title: t('settings.notifications'), ...back }}
+              />
+              <Stack.Screen
+                name="plan/add"
+                options={{ presentation: 'modal', title: t('plan.addTitle') }}
+              />
+              <Stack.Screen name="plan/[id]" options={{ title: t('plan.itemTitle'), ...back }} />
+              <Stack.Screen
+                name="shopping/index"
+                options={{ title: t('shopping.title'), ...back }}
+              />
+              <Stack.Screen
+                name="shopping/[id]"
+                options={{ title: t('shopping.listTitle'), ...back }}
+              />
+              <Stack.Screen name="leftovers" options={{ title: t('leftovers.title'), ...back }} />
+              <Stack.Screen
+                name="receipts/index"
+                options={{ title: t('receipts.title'), ...back }}
+              />
+              <Stack.Screen
+                name="receipts/[id]"
+                options={{ title: t('receipts.reviewTitle'), ...back }}
+              />
+              <Stack.Screen
+                name="barcode"
+                options={{ presentation: 'modal', title: t('barcode.title') }}
+              />
+              <Stack.Screen
+                name="settings/reminders"
+                options={{ title: t('reminders.title'), ...back }}
               />
               <Stack.Screen
                 name="settings/privacy"

@@ -26,6 +26,17 @@ export const qk = {
   saved: (userId: string) => [...acct(userId), 'saved'] as const,
   privacyRequests: (userId: string) => [...acct(userId), 'privacy-requests'] as const,
   notificationPrefs: (userId: string) => [...acct(userId), 'notification-prefs'] as const,
+  // Cycle 2 (planning, shopping, leftovers are household-shared; receipts and barcode
+  // lookups are private to the user: barcodes reveal what someone eats).
+  mealPlan: (s: Scope, weekStart: string) => [...hh(s), 'meal-plan', weekStart] as const,
+  availability: (s: Scope) => [...hh(s), 'availability'] as const,
+  shoppingLists: (s: Scope) => [...hh(s), 'shopping-lists'] as const,
+  shoppingList: (s: Scope, id: string) => [...hh(s), 'shopping-lists', id] as const,
+  leftovers: (s: Scope) => [...hh(s), 'leftovers'] as const,
+  receipts: (userId: string) => [...acct(userId), 'receipts'] as const,
+  receipt: (userId: string, id: string) => [...acct(userId), 'receipts', id] as const,
+  barcode: (userId: string, gtin: string) => [...acct(userId), 'barcode', gtin] as const,
+  config: () => ['config'] as const,
   ingredients: (q: string, cuisine: string | null, category: string | null) =>
     ['catalog', 'ingredients', q, cuisine, category] as const,
   foods: (q: string) => ['catalog', 'foods', q] as const,

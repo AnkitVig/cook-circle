@@ -764,3 +764,43 @@ Decision:
 - Cache writes after a mutation check that the key still exists, so nothing is written back after a purge.
 - A provider name from Google or Apple fills `display_name` only when the profile has none.
 - Guest data stays on the device under D-093; the guest You tab offers "Clear data on this device".
+
+---
+
+## 14. Mobile app, Cycle 2 screens and remaining Cycle 1 gaps (2026-10-15)
+
+### D-180 — Mobile reads `/v1/config` switches and fails closed
+Accepted · 2026-10-15 · Architect · Mobile · D-090
+Decision: the app reads `GET /v1/config` and shows planning (Plan tab, "Plan this", leftovers, shopping lists) only when `planning.enabled` is on, receipt import only when `receipts.import.enabled` is on, and barcode lookup only when `barcode.lookup.enabled` is on. If config can't be loaded, the app uses the server's defaults: planning on, receipts and barcode off. Cycle 2 features are account-only; guest mode never shows them. Each screen also handles the API's own 404 `*_unavailable`.
+
+### D-181 — Plans are presented as holds, never stock changes
+Accepted · 2026-10-15 · Product · Mobile · D-120..D-122
+Decision: every plan screen states that planning holds ingredients but never changes the kitchen. A planned meal shows its reservation lines (held / not enough / to buy / check kitchen). A 409 `over_reservation` shows the server's lines and an explicit "Hold what's left" choice (`accept_partial: true`); nothing is reserved partially without that tap. The week runs Monday–Sunday in the local calendar, and the week's plan is created idempotently (PUT) before the first item is added. "I cooked this" from a planned meal sends `meal_plan_item_id`.
+
+### D-182 — Shopping ticks are notes; leftovers are portions, not stock
+Accepted · 2026-10-15 · Product · Mobile · D-123, D-124, constitution I
+Decision: the shopping list says that ticking doesn't add anything to the kitchen. "Add bought items to kitchen" lists the ticked, not-yet-added items and needs a confirmation. It is idempotent per action (D-158). "Check your kitchen" lines are styled differently (dashed, caution colour) and have no amount. Leftovers can be kept from the cook done screen or from recent cooks, and discarded with a confirmation. "Use by" is shown as the household's own reminder, never as a safety date. Logging a leftover portion is an explicit, private diary action (`cook_portion`).
+
+### D-183 — Binary downloads go to a temporary file, then the share sheet
+Accepted · 2026-10-15 · Architect · Privacy · E07-T03, C2-C
+Decision: the shopping-list PDF and a completed data export are downloaded with the session token via `expo-file-system` into the app's cache directory, handed to `expo-sharing`, and the local file is deleted afterwards so personal files don't linger on the device. The generated JSON client can't stream to a file, so this is the one place the app builds a request URL itself, from the API contract's paths. The text list uses the generated `exportShoppingListText` and the native share sheet.
+
+### D-184 — Local cook reminders: opt-in, quiet hours, generic text
+Accepted · 2026-10-15 · Product · Mobile · E07-T04, D-035
+Decision: one daily local notification at a chosen time (4–8 pm), scheduled with `expo-notifications` on this device only. It is off by default, and notification permission is asked only when the person turns it on. If the chosen time falls inside the quiet hours (default 9 pm – 7 am, wrapping midnight), nothing is scheduled and the screen says so. The text is fixed and generic ("What's cooking tonight?"); a guard refuses to schedule text that looks like nutrition. Settings are UI preferences in local storage, available in guest and account modes.
+
+### D-185 — Camera and photo access only at the moment of use
+Accepted · 2026-10-15 · Architect · Privacy · constitution XI, App Store 5.1.1
+Decision: `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription` are set in `app.config.ts` (and through the `expo-camera` / `expo-image-picker` plugins) with accurate purposes: the camera is used only for receipt photos and barcodes, and the photo library only to pick a receipt. Microphone permission is disabled (iOS string `false`, Android `RECORD_AUDIO` blocked). Camera permission is requested only when the person taps "Take a photo" or "Start scanning". Choosing a photo uses the system picker, which needs no library permission. If access was denied, the app offers the typed or manual alternative plus a link to Settings.
+
+### D-186 — Barcode results are logged as manual-style diary entries
+Accepted · 2026-10-15 · Product · Nutrition · D-125, Part 1d
+Decision: a scanned product shows "© Open Food Facts contributors" and its per-100 g/ml values, with "—" for anything not provided. The person confirms an amount, and the app logs a private `manual` entry whose values are the per-100 values scaled to that amount: unknown stays null, a listed 0 stays 0. "Add to kitchen" makes the person pick the matching catalog ingredient and adds a new lot with the amount. Barcode lookups are cached under the user's account scope and purged on sign-out, because they reveal what someone eats.
+
+### D-187 — Receipt review UI: every line decided, privacy stated up front
+Accepted · 2026-10-15 · Product · Mobile · D-126..D-128
+Decision: the receipt screens state that receipts are private to the uploader, that only accepted lines reach the household kitchen, and that photos are deleted after 30 days. Photos over 10 MB are rejected before upload. The detail screen polls every 3 s while processing. Each line shows the receipt text, the proposed ingredient and its confidence as a percentage, with Accept / Edit / Reject buttons. "Add accepted items" stays disabled until no line is left undecided, and it is idempotent per receipt. The upload sends the image bytes as the request body; this must be verified on a device before the switch is turned on.
+
+### D-188 — fr-CA is a reviewed-later machine draft
+Proposed · 2026-10-15 · Product · Localization · D-018, O-001
+Decision: `fr-CA.json` now has a full draft translation of `en-CA.json` with `_meta.status: "machine-draft — requires human review (O-001)"`. i18next still falls back to en-CA for any missing key. A human Canadian-French review is required before release.

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CATEGORY_ORDER } from '@/domain/catalog';
+import { useSwitch } from '@/data/cycle2';
 import { useKitchenItems } from '@/features/adapters';
 import type { KitchenItem } from '@/features/kitchen-model';
 import { formatQty } from '@/ui/format';
@@ -21,6 +22,8 @@ export default function KitchenScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const kitchen = useKitchenItems({ watch: true });
+  const barcode = useSwitch('barcode.lookup.enabled');
+  const receipts = useSwitch('receipts.import.enabled');
   const [query, setQuery] = useState('');
   const present = kitchen.items.filter((i) => !i.empty);
 
@@ -60,8 +63,31 @@ export default function KitchenScreen() {
         icon="➕"
         label={t('kitchen.add')}
         onPress={() => router.push('/pantry/add')}
-        style={{ marginVertical: space.lg }}
+        style={{ marginTop: space.lg, marginBottom: barcode || receipts ? space.sm : space.lg }}
       />
+      {barcode || receipts ? (
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg }}>
+          {barcode ? (
+            <Button
+              variant="secondary"
+              icon="🏷️"
+              label={t('barcode.scanShort')}
+              onPress={() => router.push('/barcode')}
+              style={{ flex: 1 }}
+            />
+          ) : null}
+          {receipts ? (
+            <Button
+              variant="secondary"
+              icon="🧾"
+              label={t('receipts.importShort')}
+              onPress={() => router.push('/receipts')}
+              style={{ flex: 1 }}
+            />
+          ) : null}
+        </View>
+      ) : null}
 
       {kitchen.stale ? (
         <View style={{ marginBottom: space.md }}>

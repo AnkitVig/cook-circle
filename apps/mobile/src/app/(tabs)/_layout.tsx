@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
+import { useSwitch } from '@/data/cycle2';
 import { signOutEverywhere } from '@/data/providers';
 import { useGate } from '@/features/gate';
 import { isApiError } from '@/lib/api-error';
@@ -19,6 +20,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const mode = useSessionStore((s) => s.mode);
   const ready = gate.kind === 'ready';
+  const planning = useSwitch('planning.enabled');
 
   // An invite opened while signed out resumes once sign-in and onboarding are done.
   useEffect(() => {
@@ -80,6 +82,13 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon
           sf={{ default: 'refrigerator', selected: 'refrigerator.fill' }}
           md="kitchen"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="plan" hidden={mode !== 'account' || !planning}>
+        <NativeTabs.Trigger.Label>{t('tabs.plan')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'calendar', selected: 'calendar' }}
+          md="calendar_month"
         />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="diary">

@@ -36,6 +36,7 @@ type Actions = {
   onSkip: () => void;
   onSave?: () => void;
   onHide?: () => void;
+  onPlan?: () => void;
 };
 
 function Coverage({ card }: { card: CardModel }) {
@@ -156,6 +157,15 @@ export function RecipeCard({ card, ...actions }: { card: CardModel } & Actions) 
             style={{ flex: 1 }}
           />
         ) : null}
+        {actions.onPlan ? (
+          <Button
+            variant="ghost"
+            label={t('plan.planThis')}
+            accessibilityHint={card.title}
+            onPress={actions.onPlan}
+            style={{ flex: 1 }}
+          />
+        ) : null}
       </View>
     </Card>
   );
@@ -172,7 +182,9 @@ export function RecipeCard({ card, ...actions }: { card: CardModel } & Actions) 
   return (
     <ReanimatedSwipeable
       ref={ref}
-      friction={reduceMotion ? 1 : 2}
+      // Reduce motion: no sliding card; the same actions stay available as buttons.
+      enabled={!reduceMotion}
+      friction={2}
       leftThreshold={90}
       rightThreshold={90}
       renderLeftActions={
