@@ -1,32 +1,43 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import { query, seg } from '@/lib/api';
 import type { ActionResult } from '@/lib/form-state';
 import { idempotencyKey, isUuid, problemMessage, requireRole, staffApi } from '@/lib/staff';
-import type { FoodOut, IngredientOut, MappingOut } from '@/lib/types';
+import type { AdminFoodHit, IngredientOut, MappingOut } from '@/lib/types';
 import { UNITS } from '@/lib/types';
 
 const NO_KEY = { error: 'This form expired. Reload the page and try again.' };
 
-export type FoodHit = { id: string; description: string; source: string; mappedTo: string | null };
+export type FoodHit = {
+  id: string;
+  description: string;
+  source: string;
+  kcalPer100g: string | null;
+  reviewedMappings: number;
+};
 export type IngredientPick = { id: string; name: string; slug: string };
 
-/** Food search for re-pointing (GET /v1/foods/search). */
+/** Food search for re-pointing: every imported food, mapped or not (GET /v1/admin/foods). */
 export async function searchFoodsAction(q: string): Promise<FoodHit[]> {
   if (await requireRole('nutrition_reviewer')) return [];
   const term = String(q ?? '')
     .trim()
-    .slice(0, 60);
+    .slice(0, 80);
   if (term.length < 2) return [];
-  const result = await staffApi<FoodOut[]>(`/v1/foods/search${query({ q: term })}`);
+  const result = await staffApi<AdminFoodHit[]>(`/v1/admin/foods${query({ q: term, limit: 20 })}`);
   if (!result.ok) return [];
-  return result.data.slice(0, 15).map((f) => ({
+  return result.data.map((f) => ({
     id: f.id,
     description: f.description,
-    source: `${f.source_label || f.provider} ${f.data_version}`.trim(),
-    mappedTo: f.ingredient_name ?? null,
+    source: `${f.provider} ${f.data_version} · ${f.food_state}`,
+    kcalPer100g:
+      f.kcal_per_100g === null || f.kcal_per_100g === undefined
+        ? null
+        : String(Math.round(Number(f.kcal_per_100g))),
+    reviewedMappings: f.reviewed_mappings,
   }));
 }
 
@@ -59,13 +70,10 @@ async function decide(kind: 'approve' | 'reject', fd: FormData): Promise<ActionR
   });
   if (!result.ok) return { error: problemMessage(result.problem) };
   revalidatePath('/admin/mappings');
-  return {
-    ok: true,
-    message:
-      kind === 'approve'
-        ? `Approved: ${result.data.ingredient_name} → ${result.data.food_description}.`
-        : `Rejected mapping for ${result.data.ingredient_name}.`,
-  };
+  // The card leaves the proposed queue, so confirm at page level.
+  redirect(
+    `/admin/mappings?status=proposed&notice=${kind === 'approve' ? 'approved' : 'rejected'}`,
+  );
 }
 
 /** One action for both buttons, so the form always shows the latest result. */
@@ -100,10 +108,8 @@ export async function repointMappingAction(
   });
   if (!result.ok) return { error: problemMessage(result.problem) };
   revalidatePath('/admin/mappings');
-  return {
-    ok: true,
-    message: `Re-pointed ${result.data.ingredient_name} to ${result.data.food_description}. Published snapshots are unchanged.`,
-  };
+  // The old mapping is superseded and its card is replaced, so confirm at page level.
+  redirect('/admin/mappings?status=reviewed&notice=repointed');
 }
 
 const DECIMAL_RE = /^\d{1,8}(\.\d{1,4})?$/;

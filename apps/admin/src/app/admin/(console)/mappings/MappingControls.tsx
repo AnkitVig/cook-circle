@@ -58,9 +58,11 @@ export function RepointForm({
       (await searchFoods(q)).map((hit) => ({
         id: hit.id,
         label: hit.description,
-        hint: [hit.source, hit.mappedTo ? `mapped to ${hit.mappedTo}` : null]
-          .filter(Boolean)
-          .join(' · '),
+        hint: [
+          hit.source,
+          hit.kcalPer100g !== null ? `${hit.kcalPer100g} kcal/100 g` : 'energy unknown',
+          hit.reviewedMappings ? `${hit.reviewedMappings} reviewed mapping(s)` : 'unmapped',
+        ].join(' · '),
         hit,
       })),
     [searchFoods],
@@ -96,8 +98,8 @@ export function RepointForm({
             </>
           ) : (
             <span className="hint">
-              Search only finds foods that already have a reviewed mapping. For another food, paste
-              its ID below.
+              Searches every imported food (mapped or not). If you already know the food ID, paste
+              it below instead.
             </span>
           )}
         </p>

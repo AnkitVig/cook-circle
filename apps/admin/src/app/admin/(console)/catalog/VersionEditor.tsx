@@ -6,7 +6,7 @@ import { FormMessages } from '@/components/Alerts';
 import { Typeahead, type TypeaheadOption } from '@/components/Typeahead';
 import { useIdempotencyKey } from '@/components/useIdempotencyKey';
 import type { ActionResult } from '@/lib/form-state';
-import { CUISINES, MEAL_TYPES, UNITS } from '@/lib/types';
+import { CUISINES, MEAL_TYPES, UNITS, type RightsOut } from '@/lib/types';
 
 import type { IngredientHit } from './actions';
 
@@ -34,6 +34,7 @@ export type EditorInitial = {
   time_minutes?: number;
   spice?: number;
   nutrition_assumptions?: string[];
+  rights_id?: string | null;
   lines?: Omit<EditorLine, 'key'>[];
 };
 
@@ -43,6 +44,7 @@ type Props = {
   initial: EditorInitial;
   action: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
   searchIngredients: (q: string) => Promise<IngredientHit[]>;
+  rights: RightsOut[];
 };
 
 let lineCounter = 0;
@@ -50,7 +52,14 @@ const newKey = () => `line-${++lineCounter}`;
 
 type Option = TypeaheadOption & { hit: IngredientHit };
 
-export function VersionEditor({ mode, recipeId, initial, action, searchIngredients }: Props) {
+export function VersionEditor({
+  mode,
+  recipeId,
+  initial,
+  action,
+  searchIngredients,
+  rights,
+}: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const key = useIdempotencyKey(state.ok ? state : null);
   const [lines, setLines] = useState<EditorLine[]>(() =>
@@ -379,17 +388,22 @@ export function VersionEditor({ mode, recipeId, initial, action, searchIngredien
           />
         </div>
         <div className="field">
-          <label htmlFor="v-rights">Content rights ID</label>
-          <input
+          <label htmlFor="v-rights">Content rights</label>
+          <select
             id="v-rights"
             name="rights_id"
-            type="text"
-            className="mono"
-            autoComplete="off"
-            aria-describedby="v-rights-hint"
-          />
+            defaultValue={initial.rights_id ?? ''}
+            aria-describedby="v-rights-hint">
+            <option value="">None yet (publishing will be blocked)</option>
+            {rights.map((r) => (
+              <option key={r.id} value={r.id}>
+                {rightsLabel(r)}
+              </option>
+            ))}
+          </select>
           <span id="v-rights-hint" className="hint">
-            UUID of the content rights record. Publishing is blocked without one (constitution X).
+            Publishing needs a record that allows display (constitution X). Add one with “New
+            content rights record” below if it isn’t listed.
           </span>
         </div>
       </fieldset>
@@ -409,4 +423,22 @@ export function VersionEditor({ mode, recipeId, initial, action, searchIngredien
       </div>
     </form>
   );
+}
+
+/** "Owner · licence · display ✓ store ✗ … · expires 2027-01-01". */
+export function rightsLabel(r: RightsOut): string {
+  const flag = (on: boolean, name: string) => `${name} ${on ? '✓' : '✗'}`;
+  return [
+    r.owner,
+    r.license_type,
+    [
+      flag(r.display_allowed, 'display'),
+      flag(r.store_allowed, 'store'),
+      flag(r.offline_allowed, 'offline'),
+      flag(r.training_allowed, 'training'),
+    ].join(' '),
+    r.expires_at ? `expires ${r.expires_at.slice(0, 10)}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

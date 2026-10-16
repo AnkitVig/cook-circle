@@ -5,39 +5,15 @@ import { notFound } from 'next/navigation';
 import { ProblemAlert } from '@/components/Alerts';
 import { RoleRequired } from '@/components/RoleRequired';
 import { seg } from '@/lib/api';
+import { loadRights, loadVersionForEditor } from '@/lib/catalog-data';
 import { getStaffRoles, hasRole, isUuid, staffApi } from '@/lib/staff';
-import type { AdminRecipeOut, RecipeDetail } from '@/lib/types';
+import type { AdminRecipeOut } from '@/lib/types';
 
-import { createVersionAction, searchIngredientsAction } from '../../../actions';
+import { createRightsAction, createVersionAction, searchIngredientsAction } from '../../../actions';
+import { NewRightsForm } from '../../../NewRightsForm';
 import { VersionEditor, type EditorInitial } from '../../../VersionEditor';
 
 export const metadata: Metadata = { title: 'New recipe version' };
-
-function fromDetail(d: RecipeDetail): EditorInitial {
-  return {
-    title: d.title,
-    summary: d.summary ?? '',
-    emoji: d.emoji ?? '',
-    cuisine: d.cuisine,
-    meal_types: d.meal_types,
-    categories: d.categories,
-    equipment: d.equipment,
-    steps: d.steps,
-    yield_servings: d.yield_servings,
-    time_minutes: d.time_minutes,
-    spice: d.spice,
-    nutrition_assumptions: d.nutrition?.assumptions ?? [],
-    lines: d.ingredients.map((i) => ({
-      ingredient_id: i.ingredient_id,
-      name: i.name,
-      amount: i.amount ?? '',
-      unit: i.unit,
-      food_state: 'raw',
-      optional: i.optional,
-      preparation_note: i.preparation_note ?? '',
-    })),
-  };
-}
 
 export default async function NewVersionPage({
   params,
@@ -52,14 +28,31 @@ export default async function NewVersionPage({
   if (!recipe.ok) {
     return <ProblemAlert problem={recipe.problem} context="Couldn't load this recipe" />;
   }
-  // The admin API returns version metadata only; the current version's full content comes
-  // from the catalog detail (staff may preview). Draft-only recipes start from a blank form.
-  const detail = recipe.data.current_version_id
-    ? await staffApi<RecipeDetail>(`/v1/recipes/${seg(id)}`)
-    : null;
-  const initial: EditorInitial = detail?.ok
-    ? fromDetail(detail.data)
-    : { title: recipe.data.versions.at(-1)?.title };
+  // Prefill from the latest version, draft or published, with its real food states.
+  const latest = recipe.data.versions.at(-1);
+  const [prefill, rights] = await Promise.all([
+    latest ? loadVersionForEditor(latest.id) : Promise.resolve(null),
+    loadRights(),
+  ]);
+  const v = prefill?.ok ? prefill.data.version : null;
+  const initial: EditorInitial = v
+    ? {
+        title: v.title,
+        summary: v.summary ?? '',
+        emoji: v.emoji ?? '',
+        cuisine: v.cuisine,
+        meal_types: v.meal_types ?? [],
+        categories: v.categories ?? [],
+        equipment: v.equipment ?? [],
+        steps: v.steps,
+        yield_servings: v.yield_servings,
+        time_minutes: v.time_minutes,
+        spice: v.spice ?? 0,
+        nutrition_assumptions: v.nutrition_assumptions ?? [],
+        rights_id: v.rights_id ?? null,
+        lines: prefill?.ok ? prefill.data.lines : [],
+      }
+    : {};
 
   return (
     <div className="stack">
@@ -68,12 +61,12 @@ export default async function NewVersionPage({
       </p>
       <h1>New version of {recipe.data.slug}</h1>
       <p className="muted prose">
-        {detail?.ok
-          ? `Prefilled from the current version (v${detail.data.version_number}). Food states default to “raw”; check them, and re-enter the content rights ID.`
-          : 'This recipe has no published version to copy, so the form starts empty.'}
+        {v
+          ? `Prefilled from v${v.version_number} (${v.review_state}). Saving creates v${recipe.data.versions.length + 1} as a new draft; v${v.version_number} is unchanged.`
+          : 'This recipe has no versions to copy, so the form starts empty.'}
       </p>
-      {detail && !detail.ok ? (
-        <ProblemAlert problem={detail.problem} context="Couldn't load the current version" />
+      {prefill && !prefill.ok ? (
+        <ProblemAlert problem={prefill.problem} context="Couldn't load the latest version" />
       ) : null}
       <VersionEditor
         mode="version"
@@ -81,7 +74,9 @@ export default async function NewVersionPage({
         initial={initial}
         action={createVersionAction}
         searchIngredients={searchIngredientsAction}
+        rights={rights}
       />
+      <NewRightsForm action={createRightsAction} />
     </div>
   );
 }

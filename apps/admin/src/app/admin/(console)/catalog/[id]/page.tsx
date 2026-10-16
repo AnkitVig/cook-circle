@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ProblemAlert } from '@/components/Alerts';
+import { Notice } from '@/components/Notice';
 import { NutritionPanel, NutritionStatusBadge } from '@/components/NutritionPanel';
 import { RoleRequired } from '@/components/RoleRequired';
 import { query, seg } from '@/lib/api';
@@ -65,6 +66,7 @@ export default async function RecipePage({
           {recipe.status}
         </span>
       </div>
+      <Notice code={sp.notice} />
       <p className="muted">
         <span className="mono">{recipe.slug}</span> · trust tier {recipe.trust_tier} · published{' '}
         {when(recipe.published_at)}

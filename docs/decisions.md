@@ -979,3 +979,12 @@ Decision: the receipt screens state that receipts are private to the uploader, t
 ### D-188 — fr-CA is a reviewed-later machine draft
 Proposed · 2026-10-15 · Product · Localization · D-018, O-001
 Decision: `fr-CA.json` now has a full draft translation of `en-CA.json` with `_meta.status: "machine-draft — requires human review (O-001)"`. i18next still falls back to en-CA for any missing key. A human Canadian-French review is required before release.
+### D-145 — Admin consoles use the admin read endpoints; page-level notices after removing mutations
+Accepted · 2026-10-15 · Architect · Web / FR-12 · amends D-142
+Decision:
+- `/admin/catalog` lists every catalog recipe, drafts included, from `GET /v1/admin/recipes?status=&q=`.
+- The version editor prefills from `GET /v1/admin/recipe-versions/{id}`, using the latest version even when it's a draft. That includes each line's real food state, the rights id and the nutrition assumptions; ingredient names are looked up per distinct ingredient.
+- Content rights are picked from `GET /v1/admin/content-rights`. A separate "new rights record" form creates one, with each permission an independent, unticked checkbox (training off by default).
+- Re-pointing searches `GET /v1/admin/foods`, which covers every imported food, mapped or not, and shows kcal/100 g, state and reviewed-mapping count. Pasting a food ID still works as a fallback.
+- Some actions make their item leave the list: approve, reject, re-point and withdraw. These redirect with `?notice=<code>`, and the page shows a fixed, allow-listed confirmation (`components/Notice.tsx`). An inline message would unmount with its card.
+Revisit when: the console gets a shared toast/flash mechanism.

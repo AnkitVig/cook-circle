@@ -3,6 +3,11 @@
  * Type-only imports: nothing from the client runtime ends up in the bundle.
  */
 export type {
+  AdminRecipeSummary,
+  FoodHit as AdminFoodHit,
+  RightsIn,
+  RightsOut,
+  VersionDetail,
   AdminRecipeOut,
   ConversionOut,
   FoodOut,
@@ -21,6 +26,7 @@ export type {
 export const UNITS = ['g', 'ml', 'pcs', 'tbsp', 'tsp', 'cup'] as const;
 export const CUISINES = ['indian', 'american', 'canadian'] as const;
 export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
+export const RECIPE_STATUSES = ['draft', 'in_review', 'published', 'withdrawn'] as const;
 export const MAPPING_STATUSES = ['proposed', 'reviewed', 'rejected', 'superseded'] as const;
 
 /** Nutrient order and units, matching services/api nutrition/rounding.py. */
