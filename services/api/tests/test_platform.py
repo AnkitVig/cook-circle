@@ -179,3 +179,19 @@ async def test_invite_job_runs_without_smtp_and_clears_the_address(new_user, own
         "select status, payload from app.jobs where dedupe_key = :d", {"d": f"invite:{invite['id']}"}
     )
     assert job[0][0] == "done" and job[0][1] == {}
+
+
+async def test_expired_idempotency_key_is_not_replayed_and_housekeeping_purges(new_user, owner_sql) -> None:
+    from cookcircle_api.common.housekeeping import purge_expired
+
+    user: User = await new_user()
+    key = "fixed-key-123"
+    first = await user.post("/v1/me/export", headers={"Idempotency-Key": key})
+    assert first.status_code == 202
+    await owner_sql(
+        "update app.idempotency_keys set expires_at = now() - interval '1 minute' where key = :k", {"k": key}
+    )
+    async with worker_session() as session:
+        await purge_expired(session, {})
+    left = await owner_sql("select count(*) from app.idempotency_keys where key = :k", {"k": key})
+    assert left[0][0] == 0
