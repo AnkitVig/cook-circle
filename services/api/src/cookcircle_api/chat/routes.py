@@ -44,8 +44,16 @@ async def create_conversation(
         cid = await service.create_conversation(ctx, body)
         return 201, await service.conversation_out(ctx, cid)
 
+    # Only the id is stored for replay; names and previews are rebuilt under RLS (D-215).
     return await run_idempotent(
-        ctx.session, ctx.user_id, "chat.conversation", idempotency_key, body.model_dump(mode="json"), handler
+        ctx.session,
+        ctx.user_id,
+        "chat.conversation",
+        idempotency_key,
+        body.model_dump(mode="json"),
+        handler,
+        stored=lambda b: {"id": b["id"]},
+        rebuild=lambda b: service.conversation_out(ctx, uuid.UUID(b["id"])),
     )
 
 
@@ -143,9 +151,15 @@ async def mark_read(ctx: CtxDep, conversation_id: uuid.UUID, body: s.ReadIn) -> 
         ),
         {"m": body.message_id, "c": conversation_id, "me": ctx.user_id},
     )
-    await service.broadcast_later(
-        ctx, conversation_id, "read", {"user_id": str(ctx.user_id), "message_id": str(body.message_id)}
-    )
+    ended = (
+        await ctx.session.execute(
+            text("select ended_at is not null from app.conversations where id = :c"), {"c": conversation_id}
+        )
+    ).scalar_one()
+    if not ended:  # no read receipts into a DM that a block or deletion ended (D-216)
+        await service.broadcast_later(
+            ctx, conversation_id, "read", {"user_id": str(ctx.user_id), "message_id": str(body.message_id)}
+        )
     return Response(status_code=204)
 
 

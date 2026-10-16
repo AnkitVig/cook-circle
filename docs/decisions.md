@@ -1113,3 +1113,71 @@ Decision: the editor takes free-text ingredient lines and steps (one per line). 
 ### D-207 — Sensitive search and notification text
 Accepted · 2026-10-15 · Product · Safety · gap 13, gap 18, D-167, D-172
 Decision: community search is a POST with a 400 ms debounce, so terms never appear in URLs. When the API flags the query, the app shows "You're not alone" with tap-to-call and website actions for NEDIC before any results, and loads results only if the person chooses "Continue to results". Inbox rows are rebuilt locally from kind, the first actor's name and the actor count ("Maya and 4 others reacted to your cook") so they are localized; a test asserts the text never contains nutrition. Per-kind in-app/push preferences are editable in the inbox.
+
+## 15. Chat privacy-review hardening (E18, 2026-10-16)
+
+### D-210 — Chat photos need `purpose = 'chat'` and a real scan verdict
+Accepted · 2026-10-16 · Trust & safety · Chat / Media · D-064, D-199
+Decision:
+- The media pipeline records `variants.scan = {csam_checked, classifier}` on every processed asset.
+- A chat attachment must be the sender's own `purpose = 'chat'` asset, `private` and `clean`, with `csam_checked = true` and `classifier = 'pass'`. Both the API and `app.chat_attachment` enforce this.
+- An image is refused when it is "clean" only because no CSAM provider is configured, when the classifier sent it to review, or when it is a receipt or other purpose.
+Consequences: chat photos stay unavailable until a CSAM provider is configured (D-091), which is intended.
+
+### D-211 — Push previews re-check access at send time
+Accepted · 2026-10-16 · Privacy · Notifications · D-195
+Decision: the worker bypasses RLS, so before adding a preview it re-checks that the recipient is still an active member, the conversation hasn't ended, the message isn't hidden or deleted, and no block exists between sender and recipient. If any check fails, the push names the sender only.
+
+### D-212 — Chat attachments are purged with their message; CSAM evidence never
+Accepted · 2026-10-16 · Privacy · Chat / Media · D-196
+Decision:
+- When the sender deletes, staff remove, retention expires, or the account is deleted, the chat photo's row is deleted. Its stored objects go through `media.purge_objects`, but only if no live message still uses the photo.
+- `blocked` assets are excluded, because they are CSAM evidence and stay in the restricted store.
+- Case-evidence retention for chat snapshots is proposed at 24 months after the case closes, and is flagged for counsel (`specs/018-chat`).
+
+### D-213 — Blocks inside groups
+Accepted · 2026-10-16 · Trust & safety · Chat · D-071, D-192
+Decision:
+- A group can't be created while any pair of its members has a block.
+- A block made later doesn't end the group. Member reads hide each side's messages from the other (RLS), and notifications and previews between them are suppressed.
+- Either person can leave.
+Revisit when: research shows people expect a block to remove the other person from shared groups.
+
+### D-214 — Urgent chat reports hide; only a human decision clears content
+Accepted · 2026-10-16 · Trust & safety · Chat · D-168, D-193, D-132
+Decision:
+- `csam` and `self_harm` reports set `messages.hidden_at`, which hides the message from all members, and broadcast `message.deleted`. Text and attachment stay in place for review.
+- The case snapshot records `media_asset_id`.
+- For CSAM, the worker copies the stored variant and a manifest into the restricted bucket, blocks the asset and records the mandatory-report obligation.
+- Staff `remove` clears content; `restore` unhides.
+- Staff act only through `app.moderate_chat_message`.
+
+### D-215 — Chat idempotency stores ids only
+Accepted · 2026-10-16 · Privacy · Chat · D-194
+Decision: `createConversation` and `sendMessage` store `{"id": …}` in `idempotency_keys` and rebuild the response under the caller's RLS when replayed. Names, previews and message text are never persisted there.
+
+### D-216 — Edits obey `can_send`; ended DMs get no read receipts
+Accepted · 2026-10-16 · Architect · Chat
+Decision:
+- Editing requires `app.can_send(conversation_id)` in the API and in the `messages_update` policy. Deleting (tombstoning) stays allowed so people can still remove their own words.
+- Read-receipt broadcasts are skipped when a DM has ended.
+
+### D-217 — Protected chat columns via API-role guard triggers and definer paths
+Accepted · 2026-10-16 · Architect · Security · D-095
+Decision:
+- Invoker guard triggers run only when the statement's role is the API login, detected through `pg_auth_members` so a superuser owner is never mistaken for it.
+- Under them, members may change only their own `muted` and `last_read_message_id`, and may set `left_at` once (never back to null; never `role`).
+- Conversations may change only `title` (groups) and `last_message_at`.
+- `ended_at` moves only through `app.end_direct_conversation` (block) and `app.reopen_direct_conversation` (eligible again).
+- SECURITY DEFINER functions and the worker are exempt by construction.
+
+### D-218 — Staff see chat only through snapshots; scale counts admin or worker only; removals broadcast
+Accepted · 2026-10-16 · Trust & safety · Chat · D-193, D-198
+Decision:
+- Moderation `TARGET_SQL` no longer reads `messages`, so the case snapshot is the only staff view.
+- Staff hide, restore and remove broadcast `message.deleted` (or `message.created` on restore) so clients refresh.
+- `app.chat_scale_counts()` admits only an MFA admin or a worker login (checked on `session_user`).
+
+### D-219 — Member inserts enforce conversation shape
+Accepted · 2026-10-16 · Architect · Chat · D-071
+Decision: the `members_insert_chat` policy, through `app.chat_insert_allowed`, enforces three rules. A DM has exactly two members. Group members must be mutual follows with active accounts (`app.is_mutual_follow` now checks both profiles are active), and a group holds at most 10 active members. The person adding must still be an active member.

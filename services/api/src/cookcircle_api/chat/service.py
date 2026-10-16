@@ -18,6 +18,7 @@ from sqlalchemy.exc import IntegrityError
 
 from cookcircle_api.auth.deps import Ctx
 from cookcircle_api.chat import schemas as s
+from cookcircle_api.chat.media import purge_chat_media
 from cookcircle_api.common.errors import ApiError
 from cookcircle_api.common.ops import emit, enqueue, utcnow
 from cookcircle_api.common.ratelimit import Limit, PostgresRateLimiter, enforce
@@ -49,7 +50,7 @@ async def _add_member(ctx: Ctx, cid: uuid.UUID, user_id: uuid.UUID, role: str) -
     await ctx.session.execute(
         text(
             "insert into app.conversation_members (conversation_id, user_id, role) values (:c, :u, :r)"
-            " on conflict (conversation_id, user_id) do update set left_at = null"
+            " on conflict (conversation_id, user_id) do nothing"
         ),
         {"c": cid, "u": user_id, "r": role},
     )
@@ -73,10 +74,9 @@ async def create_conversation(ctx: Ctx, body: s.ConversationIn) -> uuid.UUID:
         ).first()
         if existing is not None:
             if existing.ended_at is not None:
-                # Eligible again (e.g. after an unblock): the same thread reopens.
-                await ctx.session.execute(
-                    text("update app.conversations set ended_at = null where id = :c"), {"c": existing.id}
-                )
+                # Eligible again (e.g. after an unblock): the same thread reopens (definer path, D-217).
+                if not await _scalar(ctx, "select app.reopen_direct_conversation(:c)", {"c": existing.id}):
+                    raise ApiError(403, "not_eligible", NOT_ELIGIBLE)
             return uuid.UUID(str(existing.id))
         cid = uuid.uuid4()
         try:
@@ -101,6 +101,11 @@ async def create_conversation(ctx: Ctx, body: s.ConversationIn) -> uuid.UUID:
     for other in others:
         if not await _scalar(ctx, "select app.is_mutual_follow(:o)", {"o": other}):
             raise ApiError(403, "not_eligible", "Group chats are for people you both follow")
+    # No group may contain a blocked pair, in either direction, among any of its members (D-213).
+    if await _scalar(
+        ctx, "select app.any_blocked_pair(cast(:ids as uuid[]))", {"ids": [ctx.user_id, *others]}
+    ):
+        raise ApiError(403, "not_eligible", "Group chats are for people you both follow")
     cid = uuid.uuid4()
     await ctx.session.execute(
         text("insert into app.conversations (id, kind, title, created_by) values (:id, 'group', :t, :me)"),
@@ -253,8 +258,10 @@ async def send(ctx: Ctx, cid: uuid.UUID, body: s.MessageIn) -> s.MessageOut:
     if body.media_id is not None:
         ok = await _scalar(
             ctx,
-            "select 1 from app.media_assets where id = :m and owner_user_id = :me and visibility = 'private'"
-            " and scan_state in ('clean','published')",
+            # Only chat photos with a real CSAM check and a classifier pass (D-210).
+            "select 1 from app.media_assets where id = :m and owner_user_id = :me and purpose = 'chat'"
+            " and visibility = 'private' and scan_state = 'clean'"
+            " and variants -> 'scan' ->> 'csam_checked' = 'true' and variants -> 'scan' ->> 'classifier' = 'pass'",
             {"m": body.media_id, "me": ctx.user_id},
         )
         if not ok:
@@ -302,6 +309,8 @@ async def own_message(ctx: Ctx, mid: uuid.UUID) -> Any:
 
 async def edit(ctx: Ctx, mid: uuid.UUID, body: s.MessageEdit) -> s.MessageOut:
     row = await own_message(ctx, mid)
+    if not await _scalar(ctx, "select app.can_send(:c)", {"c": row.conversation_id}):
+        raise ApiError(403, "conversation_closed", "You can't send messages in this conversation")
     if row.created_at < utcnow() - EDIT_WINDOW:
         raise ApiError(409, "edit_window_closed", "Messages can be edited for 15 minutes")
     await ctx.session.execute(
@@ -317,6 +326,8 @@ async def delete(ctx: Ctx, mid: uuid.UUID) -> None:
         text("update app.messages set body = null, media_asset_id = null, deleted_at = now() where id = :m"),
         {"m": mid},
     )
+    if row.media_asset_id is not None:
+        await purge_chat_media(ctx.session, [row.media_asset_id])
     await broadcast_later(ctx, row.conversation_id, "message.deleted", {"message_id": str(mid)})
 
 
@@ -358,6 +369,9 @@ async def snapshot(ctx: Ctx, msg: Any) -> dict[str, Any]:
                 "sender": names.get(r.sender_id, DELETED_USER) if r.sender_id else DELETED_USER,
                 "body": None if r.deleted_at else r.body,
                 "attachment": r.media_asset_id is not None and r.deleted_at is None,
+                "media_asset_id": str(r.media_asset_id)
+                if r.media_asset_id and r.deleted_at is None
+                else None,
                 "deleted": r.deleted_at is not None,
                 "created_at": r.created_at.isoformat(),
                 "reported": r.id == msg.id,
@@ -421,6 +435,8 @@ async def report(ctx: Ctx, mid: uuid.UUID, reason: str, details: str | None) -> 
                 "target_type": "message",
                 "target_id": str(mid),
                 "owner_id": str(msg.sender_id) if msg.sender_id else None,
+                "reason": reason,
+                "media_asset_id": str(msg.media_asset_id) if msg.media_asset_id else None,
             },
         )
     return s.MessageReportOut(id=report_id, status="received", message=thanks)

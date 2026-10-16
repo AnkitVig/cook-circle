@@ -30,13 +30,32 @@ async def on_urgent_report(session: AsyncSession, payload: dict[str, Any]) -> No
             {"i": target_id},
         )
     elif target_type == "message":
-        await session.execute(
-            text(
-                "update app.messages set body = null, media_asset_id = null,"
-                " deleted_at = coalesce(deleted_at, now()) where id = :i"
-            ),
-            {"i": target_id},
-        )
+        # Hide, never wipe: content is cleared only after a human decision (D-214).
+        from cookcircle_api.chat.media import preserve_csam_evidence
+        from cookcircle_api.social.jobs import worker_enqueue
+
+        cid = (
+            await session.execute(
+                text(
+                    "update app.messages set hidden_at = coalesce(hidden_at, now()) where id = :i"
+                    " returning conversation_id"
+                ),
+                {"i": target_id},
+            )
+        ).scalar_one_or_none()
+        if cid is not None:
+            await worker_enqueue(
+                session,
+                "chat.broadcast",
+                {
+                    "conversation_id": str(cid),
+                    "event": "message.deleted",
+                    "data": {"message_id": str(target_id)},
+                },
+                dedupe_key=f"chat:urgent:{target_id}",
+            )
+        if payload.get("reason") == "csam" and payload.get("media_asset_id"):
+            await preserve_csam_evidence(session, uuid.UUID(payload["media_asset_id"]), case_id)
     elif target_type in ("profile", "recipe"):
         await place_hold(session, target_type, target_id, owner, "moderation", case_id)
 

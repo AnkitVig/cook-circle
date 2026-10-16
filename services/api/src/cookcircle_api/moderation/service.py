@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from cookcircle_api.common.ops import emit, utcnow
+from cookcircle_api.common.ops import emit, enqueue, utcnow
 from cookcircle_api.moderation import watchlist
 
 # Reports that need priority review (gap 9 impersonation, gap 13 eating disorder, CSAM urgent).
@@ -36,9 +36,6 @@ TARGET_SQL = {
     " where id = :t and status <> 'deleted'",
     "profile": "select user_id as owner, concat_ws(' ', handle::text, display_name, bio) as body,"
     " 'user' as owner_type from app.public_profiles where user_id = :t",
-    # Members only (RLS): staff get chat context from the case snapshot, never from here.
-    "message": "select sender_id as owner, body, 'user' as owner_type from app.messages"
-    " where id = :t and deleted_at is null",
     "recipe": "select r.author_id as owner, concat_ws(' ', v.title, v.summary, array_to_string(v.steps, ' '))"
     " as body, r.owner_type from app.recipes r left join app.recipe_versions v on v.id = r.current_version_id"
     " where r.id = :t and r.status <> 'withdrawn'",
@@ -186,10 +183,35 @@ async def _recount_comment(session: AsyncSession, comment_id: uuid.UUID) -> None
         )
 
 
+async def moderate_chat(session: AsyncSession, message_id: uuid.UUID, action: str) -> None:
+    """Staff act on a message without reading the conversation (D-214, D-218)."""
+    from cookcircle_api.chat.media import purge_chat_media
+
+    row = (
+        await session.execute(
+            text("select * from app.moderate_chat_message(:m, :a)"), {"m": message_id, "a": action}
+        )
+    ).first()
+    if row is None:
+        return
+    if action == "remove" and row.media_asset_id is not None:
+        await purge_chat_media(session, [row.media_asset_id])
+    await enqueue(
+        session,
+        "chat.broadcast",
+        {
+            "conversation_id": str(row.conversation_id),
+            "event": "message.created" if action == "restore" else "message.deleted",
+            "data": {"message_id": str(message_id)},
+        },
+        dedupe_key=f"chat:moderation:{message_id}:{action}:{uuid.uuid4()}",
+    )
+
+
 async def hide(session: AsyncSession, case: Any) -> None:
     t, tid = case.target_type, case.target_id
     if t == "message":
-        await session.execute(text("select app.moderate_message(:i)"), {"i": tid})
+        await moderate_chat(session, tid, "hide")
         return
     if t == "post":
         await session.execute(
@@ -212,6 +234,9 @@ async def hide(session: AsyncSession, case: Any) -> None:
 
 async def restore(session: AsyncSession, case: Any) -> None:
     t, tid = case.target_type, case.target_id
+    if t == "message":
+        await moderate_chat(session, tid, "restore")
+        return
     if t == "post":
         await session.execute(
             text(
@@ -234,7 +259,7 @@ async def restore(session: AsyncSession, case: Any) -> None:
 async def remove(session: AsyncSession, case: Any) -> None:
     t, tid = case.target_type, case.target_id
     if t == "message":
-        await session.execute(text("select app.moderate_message(:i)"), {"i": tid})
+        await moderate_chat(session, tid, "remove")
         return
     if t == "post":
         await session.execute(

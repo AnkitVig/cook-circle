@@ -245,8 +245,6 @@ async def get_case(ctx: TrustSafety, case_id: uuid.UUID) -> CaseDetail:
 
 async def _apply(ctx: Ctx, case_id: uuid.UUID, body: ActionIn) -> CaseOut:
     case = await _case(ctx, case_id, lock=True)
-    if case.target_type == "message" and body.action == "restore":
-        raise ApiError(422, "unsupported_target", "A removed message can't be restored")
     if body.action == "hide":
         await service.hide(ctx.session, case)
     elif body.action == "restore":

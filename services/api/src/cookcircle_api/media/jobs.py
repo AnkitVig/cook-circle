@@ -191,6 +191,11 @@ async def process_media(session: AsyncSession, payload: dict[str, Any]) -> None:
     asset.scan_state = "clean"
 
     verdict = await scanning.get_classifier().classify(processed.variants[-1].data)
+    # Recorded so private sharing (chat, D-210) can require a real CSAM check and a classifier pass.
+    asset.variants = {
+        **asset.variants,
+        "scan": {"csam_checked": scan.configured, "classifier": verdict.verdict},
+    }
     if verdict.verdict == "block":
         asset.scan_state = "blocked"
         asset.variants = {}

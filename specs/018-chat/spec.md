@@ -93,3 +93,33 @@ The metric `chat.realtime.estimated_peak_connections` is a conservative estimate
 - The Realtime policy is unverified against a live Supabase project (plain-Postgres CI can't load the `realtime` schema). Check it on staging.
 - The privacy policy needs to state "no end-to-end encryption in v1"; this needs counsel and product sign-off.
 - No mobile UI. The TypeScript client has not been regenerated.
+
+## Privacy-review hardening (migration `0015_chat_hardening.py`, D-210 to D-219)
+
+These changes supersede the matching statements above.
+
+- **Attachments (D-210):** an attachment must be the sender's own `purpose = 'chat'` asset, `private` and `clean`, with a real CSAM check (`variants.scan.csam_checked = true`) and a classifier `pass`. The media pipeline now records both facts. An image that is "clean" only because no CSAM provider is configured, or that the classifier sent to review, can't be shared. Receipts and other purposes are refused in the API and again in `app.chat_attachment`.
+- **Push previews (D-211):** the worker reads the text only if, at send time, the recipient is still an active member, the conversation hasn't ended, the message isn't hidden or deleted, and no block exists between sender and recipient. Otherwise the push says only "New message from …".
+- **Idempotency (D-215):** `createConversation` and `sendMessage` store only `{"id"}` and rebuild the response under RLS. No names or previews are kept in `idempotency_keys`.
+- **Blocks in groups (D-213):**
+  - A group can't be created if any pair of its members is blocked.
+  - After a block, member reads hide each person's messages from the other (RLS on `messages`).
+  - Notifications and push previews between them are suppressed.
+  - The group itself continues.
+- **Edits (D-216):** editing calls `app.can_send`. The `messages_update` policy requires it for any change except a delete (tombstone). An ended DM sends no read-receipt broadcasts.
+- **Attachment purge (D-212):** the chat photo row and its stored variants are deleted (`media.purge_objects`) when the sender deletes the message, when staff remove it, at 12-month retention, and on account deletion. Assets in state `blocked` (CSAM evidence) are never purged.
+- **Urgent reports hide, never wipe (D-214):**
+  - A `csam` or `self_harm` report sets `messages.hidden_at`, which hides the message from every member (RLS), and broadcasts `message.deleted`.
+  - The case evidence records the `media_asset_id`.
+  - For CSAM, the worker copies the stored variant and a manifest into the restricted bucket, blocks the asset and records the mandatory-report obligation (`trust_safety.csam_report_required`).
+  - Content is cleared only by a human `remove`. `restore` unhides.
+- **Protected columns (D-217):** invoker guard triggers apply to the API role only.
+  - Members may change only their own `muted` and `last_read_message_id`, and may set `left_at` once (never back to null; never `role`).
+  - Conversations may change only `title` (groups) and `last_message_at`.
+  - `ended_at` changes only through `app.end_direct_conversation` (on block) and `app.reopen_direct_conversation`.
+- **Member inserts (D-219):** a DM holds exactly two people. Group members must be mutual follows with active accounts. A group holds at most 10 active members. The person adding must still be an active member.
+- **Staff and metrics (D-218):** moderation `TARGET_SQL` no longer reads messages, so staff see only the case snapshot. Staff `hide`, `remove` and `restore` go through `app.moderate_chat_message` and broadcast to clients. `app.chat_scale_counts()` admits only an MFA admin or the worker login.
+
+## Evidence retention for chat snapshots (needs counsel)
+
+A report copies the message and up to 10 neighbours into `moderation_cases.evidence`. That copy is outside the 12-month message retention on purpose, so a decision can be reviewed and appealed. **Proposed:** keep chat snapshots for 24 months after the case closes; keep CSAM evidence in the restricted store for as long as the mandatory-reporting runbook requires. Counsel and the trust & safety lead must confirm both periods before chat is enabled. No purge job exists for case evidence yet (D-212).

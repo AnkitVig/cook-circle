@@ -8,7 +8,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Strict(BaseModel):
@@ -162,14 +162,8 @@ class PostOut(BaseModel):
     moderation_state: Literal["hidden_by_moderation", "held_for_review"] | None = None
     created_at: datetime
     edited_at: datetime | None
-    macros: MacrosOut | None = None
-
-    @model_serializer(mode="wrap")
-    def _drop_hidden_macros(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        data: dict[str, Any] = handler(self)
-        if data.get("macros") is None:
-            data.pop("macros", None)
-        return data
+    # Omitted (not null) unless the author shared macros on this post (T27); the schema stays typed.
+    macros: MacrosOut | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class FeedOut(BaseModel):

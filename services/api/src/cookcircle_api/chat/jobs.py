@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cookcircle_api.chat import schemas as s
+from cookcircle_api.chat.media import purge_chat_media
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.notifications.inbox import deliver
 from cookcircle_api.settings import get_settings
@@ -82,7 +83,19 @@ async def on_message_created(session: AsyncSession, payload: dict[str, Any]) -> 
 
 async def retention(session: AsyncSession, payload: dict[str, Any]) -> None:
     """Messages older than 12 months are deleted (D-071); reports and case evidence remain."""
-    await session.execute(text(f"delete from app.messages where created_at < now() - interval '{RETENTION}'"))
+    expired_media = (
+        (
+            await session.execute(
+                text(
+                    "delete from app.messages where created_at < now() - interval '12 months'"
+                    " returning media_asset_id"
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    await purge_chat_media(session, [m for m in expired_media if m])
     await session.execute(
         text(
             "delete from app.conversations c where coalesce(c.last_message_at, c.created_at)"

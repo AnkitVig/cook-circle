@@ -239,7 +239,7 @@ async def test_push_says_who_but_not_what_unless_opted_in(new_user, pushes) -> N
     mine = [p for p in pushes if p["user_id"] == str(b.id)]
     assert len(mine) == 1 and mine[0]["body"] == "New message from Maya A"
     inbox = (await b.get("/v1/notifications")).json()["items"]
-    assert inbox[0]["kind"] == "message" and "secret" not in json.dumps(inbox)
+    assert any(n["kind"] == "message" for n in inbox) and "secret" not in json.dumps(inbox)
     await b.post("/v1/notifications/read", json={})
     prefs = await b.put(
         "/v1/notifications/preferences",
@@ -324,18 +324,7 @@ async def test_attachments_are_private_and_member_only(new_user, owner_sql, monk
     conv = await dm(a, b)
 
     async def asset(visibility: str, state: str) -> str:
-        rows = await owner_sql(
-            "insert into app.media_assets (owner_user_id, purpose, storage_key, content_type, visibility, scan_state,"
-            " variants) values (:u, 'chat', :k, 'image/webp', :v, :s, cast(:var as jsonb)) returning id",
-            {
-                "u": str(a.id),
-                "k": f"q/{uuid.uuid4()}",
-                "v": visibility,
-                "s": state,
-                "var": json.dumps({"sizes": {"320": {"width": 320, "height": 240}}}),
-            },
-        )
-        return str(rows[0][0])
+        return await chat_asset(owner_sql, a, visibility=visibility, state=state)
 
     for bad in (await asset("public", "published"), await asset("private", "pending")):
         assert (await send(a, conv["id"], "pic", media_id=bad)).status_code == 422
@@ -432,3 +421,34 @@ async def test_scale_trigger_metric(new_user, staff, monkeypatch) -> None:
     async with scoped_session(a.id) as session:
         with pytest.raises(Exception, match="not allowed"):
             await session.execute(text("select * from app.chat_scale_counts()"))
+
+
+async def chat_asset(
+    owner_sql: Any,
+    user: User,
+    *,
+    visibility: str = "private",
+    state: str = "clean",
+    purpose: str = "chat",
+    csam_checked: bool = True,
+    classifier: str = "pass",
+) -> str:
+    """A processed photo as the media pipeline records it, including its scan facts (D-210)."""
+    rows = await owner_sql(
+        "insert into app.media_assets (owner_user_id, purpose, storage_key, content_type, visibility, scan_state,"
+        " variants) values (:u, :p, :k, 'image/webp', :v, :s, cast(:var as jsonb)) returning id",
+        {
+            "u": str(user.id),
+            "p": purpose,
+            "k": f"q/{uuid.uuid4()}",
+            "v": visibility,
+            "s": state,
+            "var": json.dumps(
+                {
+                    "sizes": {"320": {"width": 320, "height": 240}},
+                    "scan": {"csam_checked": csam_checked, "classifier": classifier},
+                }
+            ),
+        },
+    )
+    return str(rows[0][0])

@@ -302,13 +302,23 @@ async def _preview_opted_in(session: AsyncSession, user_id: Any) -> bool:
     return bool(enabled)
 
 
-async def _message_preview(session: AsyncSession, object_ref: str) -> str | None:
+async def _message_preview(session: AsyncSession, object_ref: str, recipient_id: Any) -> str | None:
+    """The worker bypasses RLS, so re-check what RLS would: the recipient is still an active
+    member, the conversation hasn't ended, the message is visible, and no block exists (D-211)."""
     if not object_ref.startswith("message:"):
         return None
     body = (
         await session.execute(
-            text("select body from app.messages where id = cast(:m as uuid) and deleted_at is null"),
-            {"m": object_ref.removeprefix("message:")},
+            text(
+                "select m.body from app.messages m join app.conversations c on c.id = m.conversation_id"
+                " where m.id = cast(:m as uuid) and m.deleted_at is null and m.hidden_at is null"
+                " and c.ended_at is null"
+                " and exists (select 1 from app.conversation_members cm where cm.conversation_id = c.id"
+                "   and cm.user_id = :r and cm.left_at is null)"
+                " and not exists (select 1 from app.blocks b where (b.blocker_id = m.sender_id and b.blocked_id = :r)"
+                "   or (b.blocker_id = :r and b.blocked_id = m.sender_id))"
+            ),
+            {"m": object_ref.removeprefix("message:"), "r": recipient_id},
         )
     ).scalar_one_or_none()
     if not body:
@@ -392,7 +402,7 @@ async def send_push(session: AsyncSession, payload: dict[str, Any]) -> None:
     )
     body = summary(n.kind, list(names), n.actor_count, dict(n.data or {}))
     if n.kind == "message" and await _preview_opted_in(session, n.recipient_id):
-        preview = await _message_preview(session, n.object_ref)
+        preview = await _message_preview(session, n.object_ref, n.recipient_id)
         if preview:
             body = f"{body}: {preview}"
     await push.send_to_user(
