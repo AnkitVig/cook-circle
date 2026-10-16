@@ -10,6 +10,7 @@ import {
   useRequestExport,
   useUpdateConsents,
 } from '@/data/hooks';
+import { downloadAndShare } from '@/lib/files';
 import { ConsentForm, type ConsentChoices } from '@/features/consent-form';
 import { Banner, SkeletonList } from '@/ui/kit';
 import { Button, Card, Screen, SectionTitle, Txt } from '@/ui/primitives';
@@ -25,6 +26,7 @@ export default function PrivacyScreen() {
   const deletion = useRequestDeletion();
   const cancel = useCancelDeletion();
   const [notice, setNotice] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   if (!me.data) {
     return (
@@ -94,6 +96,31 @@ export default function PrivacyScreen() {
             <Txt variant="caption" tone="muted">
               {t(`privacy.status_${r.status}`, { defaultValue: r.status })}
             </Txt>
+            {r.status === 'completed' ? (
+              <Button
+                variant="secondary"
+                icon="⬇️"
+                label={t('privacy.download')}
+                accessibilityHint={t('privacy.downloadHint')}
+                disabled={downloading}
+                onPress={async () => {
+                  setDownloading(true);
+                  try {
+                    await downloadAndShare(
+                      `/v1/me/privacy-requests/${r.id}/download`,
+                      'cookcircle-export.json',
+                      'application/json',
+                      t('privacy.download'),
+                    );
+                  } catch {
+                    setNotice(t('privacy.downloadFailed'));
+                  } finally {
+                    setDownloading(false);
+                  }
+                }}
+                style={{ marginTop: space.sm }}
+              />
+            ) : null}
           </Card>
         ))}
         <Button

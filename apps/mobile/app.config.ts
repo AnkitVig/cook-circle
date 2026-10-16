@@ -7,10 +7,43 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 const WEB_DOMAIN = process.env.EXPO_PUBLIC_WEB_DOMAIN ?? 'cookcircle.app'; // placeholder, O-007
 const GOOGLE_IOS_URL_SCHEME = process.env.GOOGLE_IOS_URL_SCHEME; // reversed iOS client id
 
+// Permission purpose strings (D-185). Each is asked only when the person starts that action,
+// and must stay accurate: the camera is used only for receipts and barcodes, the photo library
+// only to pick a receipt photo, and nothing records audio.
+const CAMERA_PURPOSE =
+  'CookCircle uses the camera only when you choose to photograph a receipt or scan a food barcode.';
+const PHOTOS_PURPOSE =
+  'CookCircle opens your photos only when you choose a receipt picture to import. Receipts stay private to you.';
+
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const plugins: ExpoConfig['plugins'] = [...(config.plugins ?? []), 'expo-apple-authentication'];
+  const plugins: ExpoConfig['plugins'] = [
+    ...(config.plugins ?? []),
+    'expo-apple-authentication',
+    'expo-sharing',
+    ['expo-notifications', {}],
+    [
+      'expo-camera',
+      {
+        cameraPermission: CAMERA_PURPOSE,
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: true,
+      },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: PHOTOS_PURPOSE,
+        cameraPermission: CAMERA_PURPOSE,
+        microphonePermission: false,
+      },
+    ],
+  ];
   if (GOOGLE_IOS_URL_SCHEME) {
-    plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]);
+    plugins.push([
+      '@react-native-google-signin/google-signin',
+      { iosUrlScheme: GOOGLE_IOS_URL_SCHEME },
+    ]);
   }
 
   return {
@@ -27,6 +60,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ...config.ios?.infoPlist,
         // Only standard HTTPS/TLS: exempt from export-compliance paperwork.
         ITSAppUsesNonExemptEncryption: false,
+        NSCameraUsageDescription: CAMERA_PURPOSE,
+        NSPhotoLibraryUsageDescription: PHOTOS_PURPOSE,
       },
       privacyManifests: {
         // No tracking, no tracking domains: no App Tracking Transparency prompt (constitution XI).
@@ -37,20 +72,26 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeEmailAddress',
             NSPrivacyCollectedDataTypeLinked: true,
             NSPrivacyCollectedDataTypeTracking: false,
-            NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+            NSPrivacyCollectedDataTypePurposes: [
+              'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+            ],
           },
           {
             // Food diary and nutrition targets are health data, used only to run the app.
             NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeHealth',
             NSPrivacyCollectedDataTypeLinked: true,
             NSPrivacyCollectedDataTypeTracking: false,
-            NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+            NSPrivacyCollectedDataTypePurposes: [
+              'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+            ],
           },
           {
             NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherUserContent',
             NSPrivacyCollectedDataTypeLinked: true,
             NSPrivacyCollectedDataTypeTracking: false,
-            NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+            NSPrivacyCollectedDataTypePurposes: [
+              'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+            ],
           },
           {
             // Only with the user's product-analytics consent, pseudonymous identifiers.
@@ -63,7 +104,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeCrashData',
             NSPrivacyCollectedDataTypeLinked: false,
             NSPrivacyCollectedDataTypeTracking: false,
-            NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+            NSPrivacyCollectedDataTypePurposes: [
+              'NSPrivacyCollectedDataTypePurposeAppFunctionality',
+            ],
           },
         ],
         NSPrivacyAccessedAPITypes: [

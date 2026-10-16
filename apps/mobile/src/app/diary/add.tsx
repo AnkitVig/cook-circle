@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
+import { useSwitch } from '@/data/cycle2';
 import { useCookEvents, useFoodAmount, useFoodSearch, useLogIntake } from '@/data/hooks';
 import { isInvalidOptional, localDate, optionalNumber } from '@/features/diary-format';
 import { isApiError } from '@/lib/api-error';
@@ -39,6 +40,7 @@ export default function AddEntryScreen() {
   const [source, setSource] = useState<Source>('cook');
   const [slot, setSlot] = useState<Slot | null>(null);
   const log = useLogIntake();
+  const barcode = useSwitch('barcode.lookup.enabled');
   // Same entry re-submitted after a timeout reuses the key, so it is logged once (D-158).
   const logKey = useActionKey();
 
@@ -65,6 +67,15 @@ export default function AddEntryScreen() {
 
   return (
     <Screen edges={[]}>
+      {barcode ? (
+        <Button
+          variant="secondary"
+          icon="🏷️"
+          label={t('barcode.scanShort')}
+          onPress={() => router.push({ pathname: '/barcode', params: { date } })}
+          style={{ marginBottom: space.md }}
+        />
+      ) : null}
       <Segmented<Source>
         value={source}
         onChange={(s) => {

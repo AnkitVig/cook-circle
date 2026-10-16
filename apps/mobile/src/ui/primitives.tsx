@@ -465,7 +465,7 @@ const styles = StyleSheet.create({
   buttonIcon: { fontSize: 18 },
   buttonLabel: { fontSize: 17, fontWeight: '700' },
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: space.md + 2,

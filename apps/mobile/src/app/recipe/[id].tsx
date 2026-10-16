@@ -8,6 +8,7 @@ import { recipeCompatibility } from '@/domain/diet';
 import { recipeCoverage } from '@/domain/kitchen';
 import { RECIPE_BY_ID, RECIPE_SOURCE } from '@/domain/recipes';
 import { useFeedback, useMe, useRecipe, useSaved } from '@/data/hooks';
+import { useSwitch } from '@/data/cycle2';
 import { useIsAccount, useKitchenItems } from '@/features/adapters';
 import { lineCoverage } from '@/features/kitchen-model';
 import { IngredientList, NutritionPanel, StepList } from '@/features/recipe-parts';
@@ -63,6 +64,7 @@ function AccountRecipe() {
   const kitchen = useKitchenItems();
   const saved = useSaved();
   const feedback = useFeedback();
+  const planning = useSwitch('planning.enabled');
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
 
   if (recipe.isPending) {
@@ -119,7 +121,13 @@ function AccountRecipe() {
       refreshing={recipe.isRefetching}
       onRefresh={() => void recipe.refetch()}
       footer={
-        <View style={{ paddingBottom: space.sm, flexDirection: 'row', gap: space.sm }}>
+        <View
+          style={{
+            paddingBottom: space.sm,
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: space.sm,
+          }}>
           <Button
             style={{ flex: 1 }}
             icon="👩‍🍳"
@@ -142,6 +150,20 @@ function AccountRecipe() {
             label={isSaved ? t('today.saved') : t('today.save')}
             onPress={toggleSave}
           />
+          {planning ? (
+            <Button
+              variant="secondary"
+              icon="🗓️"
+              label={t('plan.planThis')}
+              accessibilityHint={t('plan.planThisHint')}
+              onPress={() =>
+                router.push({
+                  pathname: '/plan/add',
+                  params: { recipeId: r.id, title: r.title, servings: String(servings) },
+                })
+              }
+            />
+          ) : null}
         </View>
       }>
       <Hero

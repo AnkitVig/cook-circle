@@ -55,7 +55,7 @@ export function OnboardingFrame({
             accessibilityLabel={tr('common.back')}
             hitSlop={12}
             onPress={() => router.back()}
-            style={{ width: 36, height: 44, justifyContent: 'center' }}>
+            style={{ width: 44, height: 44, justifyContent: 'center' }}>
             <Text style={{ fontSize: 26, color: t.primary }}>‹</Text>
           </Pressable>
         ) : null}

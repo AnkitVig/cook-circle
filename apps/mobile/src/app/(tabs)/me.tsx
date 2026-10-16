@@ -139,6 +139,11 @@ function AccountMe() {
           onPress={() => router.push('/settings/notifications')}
         />
         <LinkRow
+          emoji="⏰"
+          title={t('reminders.title')}
+          onPress={() => router.push('/settings/reminders')}
+        />
+        <LinkRow
           emoji="🛡️"
           title={t('settings.privacy')}
           value={t('settings.privacyValue')}
@@ -269,8 +274,13 @@ function GuestMe() {
         </Card>
       ) : null}
 
-      <View style={{ marginTop: space.xl }}>
+      <View style={{ marginTop: space.xl, gap: space.sm }}>
         <PreferenceRows />
+        <LinkRow
+          emoji="⏰"
+          title={t('reminders.title')}
+          onPress={() => router.push('/settings/reminders')}
+        />
       </View>
 
       <SectionTitle>{t('me.history')}</SectionTitle>

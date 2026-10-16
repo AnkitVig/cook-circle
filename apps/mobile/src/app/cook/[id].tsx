@@ -9,6 +9,7 @@ import { planDeductions, round3, scaleIngredients } from '@/domain/kitchen';
 import { RECIPE_BY_ID } from '@/domain/recipes';
 import type { Deduction } from '@/domain/types';
 import { useConfirmCook, useLogIntake, usePreviewCook, useRecipe, useUndoCook } from '@/data/hooks';
+import { useCreateLeftovers, useSwitch } from '@/data/cycle2';
 import { useIsAccount } from '@/features/adapters';
 import { AmountRow } from '@/features/cook-row';
 import { isApiError } from '@/lib/api-error';
@@ -48,6 +49,7 @@ function AccountCook() {
     version?: string;
     servings?: string;
     impression?: string;
+    planItem?: string;
   }>();
   const servings = Math.max(1, Number(params.servings) || 1);
   const recipe = useRecipe(params.id, servings);
@@ -111,6 +113,8 @@ function AccountCook() {
       used,
       accept_shortfall: acceptShortfall,
       impression_id: params.impression ?? null,
+      // Cooking a planned meal marks it cooked via the outbox (D-122).
+      meal_plan_item_id: params.planItem ?? null,
     };
     const key = confirmKey.for(signatureOf(body));
     try {
@@ -359,6 +363,8 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
         <Txt tone="muted">{t('cook.noPortionsLeft')}</Txt>
       )}
 
+      {remaining > 0 ? <KeepLeftovers cookEventId={event.cook_event_id} /> : null}
+
       <View style={{ gap: space.sm, marginTop: space.xl }}>
         <Button label={t('common.done')} onPress={() => router.dismissAll()} />
         <Button
@@ -388,6 +394,47 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
         ) : null}
       </View>
     </Screen>
+  );
+}
+
+/** Optional: store the rest of the batch as leftovers (never touches pantry or diary, D-124). */
+function KeepLeftovers({ cookEventId }: { cookEventId: string }) {
+  const { t } = useTranslation();
+  const enabled = useSwitch('planning.enabled');
+  const create = useCreateLeftovers();
+  const key = useActionKey();
+  const [saved, setSaved] = useState(false);
+  if (!enabled) return null;
+  return (
+    <View style={{ gap: space.sm }}>
+      <SectionTitle hint={t('leftovers.keepHint')}>{t('leftovers.keepTitle')}</SectionTitle>
+      {saved ? (
+        <Banner tone="success" icon="🥡">
+          {t('leftovers.kept')}
+        </Banner>
+      ) : (
+        <Button
+          variant="secondary"
+          label={t('leftovers.keepAction')}
+          disabled={create.isPending}
+          onPress={async () => {
+            const body = { cook_event_id: cookEventId };
+            try {
+              await create.mutateAsync({ body, key: key.for(signatureOf(body)) });
+              key.succeeded();
+              setSaved(true);
+            } catch {
+              // Banner below.
+            }
+          }}
+        />
+      )}
+      {create.isError ? (
+        <Banner tone="caution" icon="⚠️">
+          {t('errors.saveFailed')}
+        </Banner>
+      ) : null}
+    </View>
   );
 }
 

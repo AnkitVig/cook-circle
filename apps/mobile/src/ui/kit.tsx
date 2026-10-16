@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -283,7 +284,12 @@ export function Sheet({
         <Txt variant="heading" accessibilityRole="header" style={{ marginBottom: space.md }}>
           {title}
         </Txt>
-        <View style={{ gap: space.sm }}>{children}</View>
+        <ScrollView
+          style={{ maxHeight: 520 }}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ gap: space.sm }}>
+          {children}
+        </ScrollView>
         <Button
           variant="ghost"
           label={tr('common.cancel')}

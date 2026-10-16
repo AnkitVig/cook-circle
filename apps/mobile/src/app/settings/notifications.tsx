@@ -1,9 +1,10 @@
 import type { NotificationPref } from 'api-client';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useNotificationPrefs, useUpdateNotificationPrefs } from '@/data/hooks';
-import { Banner, ErrorState, SkeletonList, ToggleRow } from '@/ui/kit';
+import { Banner, ErrorState, LinkRow, SkeletonList, ToggleRow } from '@/ui/kit';
 import { Screen, Txt } from '@/ui/primitives';
 import { space } from '@/ui/theme';
 
@@ -72,6 +73,14 @@ export default function NotificationsScreen() {
       <Txt variant="caption" tone="muted" style={{ marginTop: space.lg }}>
         {t('notifications.privacy')}
       </Txt>
+      <View style={{ marginTop: space.lg }}>
+        <LinkRow
+          emoji="⏰"
+          title={t('reminders.title')}
+          value={t('reminders.linkValue')}
+          onPress={() => router.push('/settings/reminders')}
+        />
+      </View>
     </Screen>
   );
 }
