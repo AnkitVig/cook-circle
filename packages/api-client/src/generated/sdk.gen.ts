@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptReceiptData, AcceptReceiptErrors, AcceptReceiptResponses, AddMealPlanItemData, AddMealPlanItemErrors, AddMealPlanItemResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AddReceiptLineData, AddReceiptLineErrors, AddReceiptLineResponses, AddShoppingItemData, AddShoppingItemErrors, AddShoppingItemResponses, AddShoppingItemsToPantryData, AddShoppingItemsToPantryErrors, AddShoppingItemsToPantryResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateContentRightsData, AdminCreateContentRightsErrors, AdminCreateContentRightsResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGetRecipeVersionData, AdminGetRecipeVersionErrors, AdminGetRecipeVersionResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListContentRightsData, AdminListContentRightsErrors, AdminListContentRightsResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListRecipesData, AdminListRecipesErrors, AdminListRecipesResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSearchFoodsData, AdminSearchFoodsErrors, AdminSearchFoodsResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateLeftoversData, CreateLeftoversErrors, CreateLeftoversResponses, CreateMealPlanData, CreateMealPlanErrors, CreateMealPlanResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, CreateShoppingListData, CreateShoppingListErrors, CreateShoppingListResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMealPlanItemData, DeleteMealPlanItemErrors, DeleteMealPlanItemResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, DeleteShoppingItemData, DeleteShoppingItemErrors, DeleteShoppingItemResponses, DiscardLeftoversData, DiscardLeftoversErrors, DiscardLeftoversResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, ExportShoppingListPdfData, ExportShoppingListPdfErrors, ExportShoppingListPdfResponses, ExportShoppingListTextData, ExportShoppingListTextErrors, ExportShoppingListTextResponses, GenerateShoppingListData, GenerateShoppingListErrors, GenerateShoppingListResponses, GetConfigData, GetConfigResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMealPlanData, GetMealPlanErrors, GetMealPlanResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryAvailabilityData, GetPantryAvailabilityErrors, GetPantryAvailabilityResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetReceiptData, GetReceiptErrors, GetReceiptImageData, GetReceiptImageErrors, GetReceiptImageResponses, GetReceiptResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, GetShoppingListData, GetShoppingListErrors, GetShoppingListResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLeftoversData, ListLeftoversErrors, ListLeftoversResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, ListShoppingListsData, ListShoppingListsErrors, ListShoppingListsResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, LookupBarcodeData, LookupBarcodeErrors, LookupBarcodeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateLeftoversData, UpdateLeftoversErrors, UpdateLeftoversResponses, UpdateMealPlanItemData, UpdateMealPlanItemErrors, UpdateMealPlanItemResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptLineData, UpdateReceiptLineErrors, UpdateReceiptLineResponses, UpdateReceiptResponses, UpdateShoppingItemData, UpdateShoppingItemErrors, UpdateShoppingItemResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses, UploadReceiptData, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
+import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptReceiptData, AcceptReceiptErrors, AcceptReceiptResponses, AcceptTagData, AcceptTagErrors, AcceptTagResponses, AddMealPlanItemData, AddMealPlanItemErrors, AddMealPlanItemResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AddReceiptLineData, AddReceiptLineErrors, AddReceiptLineResponses, AddShoppingItemData, AddShoppingItemErrors, AddShoppingItemResponses, AddShoppingItemsToPantryData, AddShoppingItemsToPantryErrors, AddShoppingItemsToPantryResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateContentRightsData, AdminCreateContentRightsErrors, AdminCreateContentRightsResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDecideAppealData, AdminDecideAppealErrors, AdminDecideAppealResponses, AdminDecideRightsNoticeData, AdminDecideRightsNoticeErrors, AdminDecideRightsNoticeResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminFeatureRecipeData, AdminFeatureRecipeErrors, AdminFeatureRecipeResponses, AdminGetModerationCaseData, AdminGetModerationCaseErrors, AdminGetModerationCaseResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGetRecipeVersionData, AdminGetRecipeVersionErrors, AdminGetRecipeVersionResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminLiftRestrictionData, AdminLiftRestrictionErrors, AdminLiftRestrictionResponses, AdminListAppealsData, AdminListAppealsErrors, AdminListAppealsResponses, AdminListContentRightsData, AdminListContentRightsErrors, AdminListContentRightsResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListModerationCasesData, AdminListModerationCasesErrors, AdminListModerationCasesResponses, AdminListRecipesData, AdminListRecipesErrors, AdminListRecipesResponses, AdminListRightsNoticesData, AdminListRightsNoticesErrors, AdminListRightsNoticesResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminModerationActionData, AdminModerationActionErrors, AdminModerationActionResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSearchFoodsData, AdminSearchFoodsErrors, AdminSearchFoodsResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminSetVerificationData, AdminSetVerificationErrors, AdminSetVerificationResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AppealModerationData, AppealModerationErrors, AppealModerationResponses, ApproveFollowRequestData, ApproveFollowRequestErrors, ApproveFollowRequestResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, BlockData, BlockErrors, BlockResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, CheckHandleData, CheckHandleErrors, CheckHandleResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, ConfirmIngredientLineData, ConfirmIngredientLineErrors, ConfirmIngredientLineResponses, CreateCommentData, CreateCommentErrors, CreateCommentResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateLeftoversData, CreateLeftoversErrors, CreateLeftoversResponses, CreateMealPlanData, CreateMealPlanErrors, CreateMealPlanResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, CreatePostData, CreatePostErrors, CreatePostResponses, CreatePublicProfileData, CreatePublicProfileErrors, CreatePublicProfileResponses, CreateReportData, CreateReportErrors, CreateReportResponses, CreateShoppingListData, CreateShoppingListErrors, CreateShoppingListResponses, CreateUserRecipeData, CreateUserRecipeErrors, CreateUserRecipeResponses, DeclineFollowRequestData, DeclineFollowRequestErrors, DeclineFollowRequestResponses, DeclineTagData, DeclineTagErrors, DeclineTagResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMealPlanItemData, DeleteMealPlanItemErrors, DeleteMealPlanItemResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DeletePostData, DeletePostErrors, DeletePostResponses, DeletePublicProfileData, DeletePublicProfileErrors, DeletePublicProfileResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, DeleteShoppingItemData, DeleteShoppingItemErrors, DeleteShoppingItemResponses, DeleteUserRecipeData, DeleteUserRecipeErrors, DeleteUserRecipeResponses, DiscardLeftoversData, DiscardLeftoversErrors, DiscardLeftoversResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, ExportShoppingListPdfData, ExportShoppingListPdfErrors, ExportShoppingListPdfResponses, ExportShoppingListTextData, ExportShoppingListTextErrors, ExportShoppingListTextResponses, FollowData, FollowErrors, FollowResponses, GenerateShoppingListData, GenerateShoppingListErrors, GenerateShoppingListResponses, GetConfigData, GetConfigResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFeedData, GetFeedErrors, GetFeedResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetForYouFeedData, GetForYouFeedErrors, GetForYouFeedResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMealPlanData, GetMealPlanErrors, GetMealPlanResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetMyPublicProfileData, GetMyPublicProfileErrors, GetMyPublicProfileResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryAvailabilityData, GetPantryAvailabilityErrors, GetPantryAvailabilityResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPostData, GetPostErrors, GetPostResponses, GetProfileData, GetProfileErrors, GetProfilePostsData, GetProfilePostsErrors, GetProfilePostsResponses, GetProfileResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetReceiptData, GetReceiptErrors, GetReceiptImageData, GetReceiptImageErrors, GetReceiptImageResponses, GetReceiptResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, GetShoppingListData, GetShoppingListErrors, GetShoppingListResponses, GetSocialNotificationPreferencesData, GetSocialNotificationPreferencesErrors, GetSocialNotificationPreferencesResponses, GetUserRecipeData, GetUserRecipeErrors, GetUserRecipeResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListBlocksData, ListBlocksErrors, ListBlocksResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListFollowRequestsData, ListFollowRequestsErrors, ListFollowRequestsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLeftoversData, ListLeftoversErrors, ListLeftoversResponses, ListMutesData, ListMutesErrors, ListMutesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListMyModerationCasesData, ListMyModerationCasesErrors, ListMyModerationCasesResponses, ListMyUserRecipesData, ListMyUserRecipesErrors, ListMyUserRecipesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, ListShoppingListsData, ListShoppingListsErrors, ListShoppingListsResponses, ListTagRequestsData, ListTagRequestsErrors, ListTagRequestsResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, LookupBarcodeData, LookupBarcodeErrors, LookupBarcodeResponses, MarkNotificationsReadData, MarkNotificationsReadErrors, MarkNotificationsReadResponses, MuteData, MuteErrors, MuteResponses, ParseIngredientLinesData, ParseIngredientLinesErrors, ParseIngredientLinesResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, ReactData, ReactErrors, ReactResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemixUserRecipeData, RemixUserRecipeErrors, RemixUserRecipeResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveFollowerData, RemoveFollowerErrors, RemoveFollowerResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchCommunityData, SearchCommunityErrors, SearchCommunityResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, SetUserRecipeTierData, SetUserRecipeTierErrors, SetUserRecipeTierResponses, SubmitCopyrightNoticeData, SubmitCopyrightNoticeErrors, SubmitCopyrightNoticeResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UnblockData, UnblockErrors, UnblockResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UnfollowData, UnfollowErrors, UnfollowResponses, UnmuteData, UnmuteErrors, UnmuteResponses, UnreactData, UnreactErrors, UnreactResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateLeftoversData, UpdateLeftoversErrors, UpdateLeftoversResponses, UpdateMealPlanItemData, UpdateMealPlanItemErrors, UpdateMealPlanItemResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePostData, UpdatePostErrors, UpdatePostResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdatePublicProfileData, UpdatePublicProfileErrors, UpdatePublicProfileResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptLineData, UpdateReceiptLineErrors, UpdateReceiptLineResponses, UpdateReceiptResponses, UpdateShoppingItemData, UpdateShoppingItemErrors, UpdateShoppingItemResponses, UpdateSocialNotificationPreferencesData, UpdateSocialNotificationPreferencesErrors, UpdateSocialNotificationPreferencesResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses, UpdateUserRecipeData, UpdateUserRecipeErrors, UpdateUserRecipeResponses, UploadReceiptData, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -177,6 +177,97 @@ export const adminRepointMapping = <ThrowOnError extends boolean = false>(option
 });
 
 /**
+ * List Appeals
+ */
+export const adminListAppeals = <ThrowOnError extends boolean = false>(options?: Options<AdminListAppealsData, ThrowOnError>): RequestResult<AdminListAppealsResponses, AdminListAppealsErrors, ThrowOnError> => (options?.client ?? client).get<AdminListAppealsResponses, AdminListAppealsErrors, ThrowOnError>({ url: '/v1/admin/moderation/appeals', ...options });
+
+/**
+ * Decide Appeal
+ *
+ * `overturned` restores the content and lifts restrictions from that case.
+ */
+export const adminDecideAppeal = <ThrowOnError extends boolean = false>(options: Options<AdminDecideAppealData, ThrowOnError>): RequestResult<AdminDecideAppealResponses, AdminDecideAppealErrors, ThrowOnError> => (options.client ?? client).post<AdminDecideAppealResponses, AdminDecideAppealErrors, ThrowOnError>({
+    url: '/v1/admin/moderation/appeals/{appeal_id}/decision',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Cases
+ *
+ * The queue: most urgent first, then the earliest SLA.
+ */
+export const adminListModerationCases = <ThrowOnError extends boolean = false>(options?: Options<AdminListModerationCasesData, ThrowOnError>): RequestResult<AdminListModerationCasesResponses, AdminListModerationCasesErrors, ThrowOnError> => (options?.client ?? client).get<AdminListModerationCasesResponses, AdminListModerationCasesErrors, ThrowOnError>({ url: '/v1/admin/moderation/cases', ...options });
+
+/**
+ * Get Case
+ */
+export const adminGetModerationCase = <ThrowOnError extends boolean = false>(options: Options<AdminGetModerationCaseData, ThrowOnError>): RequestResult<AdminGetModerationCaseResponses, AdminGetModerationCaseErrors, ThrowOnError> => (options.client ?? client).get<AdminGetModerationCaseResponses, AdminGetModerationCaseErrors, ThrowOnError>({ url: '/v1/admin/moderation/cases/{case_id}', ...options });
+
+/**
+ * Act
+ */
+export const adminModerationAction = <ThrowOnError extends boolean = false>(options: Options<AdminModerationActionData, ThrowOnError>): RequestResult<AdminModerationActionResponses, AdminModerationActionErrors, ThrowOnError> => (options.client ?? client).post<AdminModerationActionResponses, AdminModerationActionErrors, ThrowOnError>({
+    url: '/v1/admin/moderation/cases/{case_id}/actions',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Set Verification
+ */
+export const adminSetVerification = <ThrowOnError extends boolean = false>(options: Options<AdminSetVerificationData, ThrowOnError>): RequestResult<AdminSetVerificationResponses, AdminSetVerificationErrors, ThrowOnError> => (options.client ?? client).put<AdminSetVerificationResponses, AdminSetVerificationErrors, ThrowOnError>({
+    url: '/v1/admin/moderation/profiles/{user_id}/verification',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Feature Recipe
+ *
+ * Tier 3 only through staff review: published Tier 2, rights confirmed, every macro mapped.
+ */
+export const adminFeatureRecipe = <ThrowOnError extends boolean = false>(options: Options<AdminFeatureRecipeData, ThrowOnError>): RequestResult<AdminFeatureRecipeResponses, AdminFeatureRecipeErrors, ThrowOnError> => (options.client ?? client).post<AdminFeatureRecipeResponses, AdminFeatureRecipeErrors, ThrowOnError>({
+    url: '/v1/admin/moderation/recipes/{recipe_id}/feature',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Lift Restriction
+ */
+export const adminLiftRestriction = <ThrowOnError extends boolean = false>(options: Options<AdminLiftRestrictionData, ThrowOnError>): RequestResult<AdminLiftRestrictionResponses, AdminLiftRestrictionErrors, ThrowOnError> => (options.client ?? client).delete<AdminLiftRestrictionResponses, AdminLiftRestrictionErrors, ThrowOnError>({ url: '/v1/admin/moderation/restrictions/{restriction_id}', ...options });
+
+/**
+ * List Notices
+ */
+export const adminListRightsNotices = <ThrowOnError extends boolean = false>(options?: Options<AdminListRightsNoticesData, ThrowOnError>): RequestResult<AdminListRightsNoticesResponses, AdminListRightsNoticesErrors, ThrowOnError> => (options?.client ?? client).get<AdminListRightsNoticesResponses, AdminListRightsNoticesErrors, ThrowOnError>({ url: '/v1/admin/moderation/rights-notices', ...options });
+
+/**
+ * Decide Notice
+ */
+export const adminDecideRightsNotice = <ThrowOnError extends boolean = false>(options: Options<AdminDecideRightsNoticeData, ThrowOnError>): RequestResult<AdminDecideRightsNoticeResponses, AdminDecideRightsNoticeErrors, ThrowOnError> => (options.client ?? client).post<AdminDecideRightsNoticeResponses, AdminDecideRightsNoticeErrors, ThrowOnError>({
+    url: '/v1/admin/moderation/rights-notices/{notice_id}/decision',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Version
  *
  * Full content of a version (incl. drafts and each line's food state) for the editor.
@@ -322,6 +413,42 @@ export const attestationVerify = <ThrowOnError extends boolean = false>(options:
 export const getEntitlement = <ThrowOnError extends boolean = false>(options?: Options<GetEntitlementData, ThrowOnError>): RequestResult<GetEntitlementResponses, GetEntitlementErrors, ThrowOnError> => (options?.client ?? client).get<GetEntitlementResponses, GetEntitlementErrors, ThrowOnError>({ url: '/v1/billing/entitlement', ...options });
 
 /**
+ * Unblock
+ */
+export const unblock = <ThrowOnError extends boolean = false>(options: Options<UnblockData, ThrowOnError>): RequestResult<UnblockResponses, UnblockErrors, ThrowOnError> => (options.client ?? client).delete<UnblockResponses, UnblockErrors, ThrowOnError>({ url: '/v1/blocks/{handle}', ...options });
+
+/**
+ * Block
+ *
+ * Removes follows and requests in both directions, in this one transaction (D-061).
+ */
+export const block = <ThrowOnError extends boolean = false>(options: Options<BlockData, ThrowOnError>): RequestResult<BlockResponses, BlockErrors, ThrowOnError> => (options.client ?? client).put<BlockResponses, BlockErrors, ThrowOnError>({ url: '/v1/blocks/{handle}', ...options });
+
+/**
+ * Delete Comment
+ *
+ * The comment's author or the post's author can delete it; replies stay under a tombstone.
+ */
+export const deleteComment = <ThrowOnError extends boolean = false>(options: Options<DeleteCommentData, ThrowOnError>): RequestResult<DeleteCommentResponses, DeleteCommentErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCommentResponses, DeleteCommentErrors, ThrowOnError>({ url: '/v1/comments/{comment_id}', ...options });
+
+/**
+ * Search Community
+ *
+ * Profiles and community recipes. A watch-list query gets the NEDIC interstitial first; its
+ * results are withheld until the person chooses to continue, and are filtered (T37).
+ *
+ * POST, not GET: search terms can be sensitive and must never land in URL access logs.
+ */
+export const searchCommunity = <ThrowOnError extends boolean = false>(options: Options<SearchCommunityData, ThrowOnError>): RequestResult<SearchCommunityResponses, SearchCommunityErrors, ThrowOnError> => (options.client ?? client).post<SearchCommunityResponses, SearchCommunityErrors, ThrowOnError>({
+    url: '/v1/community/search',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Config
  *
  * Kill switches for the app, refreshed on foreground (D-041).
@@ -367,6 +494,31 @@ export const previewCook = <ThrowOnError extends boolean = false>(options: Optio
  * Compensating stock change. Diary entries are never touched; see `dependent_intake_entries`.
  */
 export const undoCook = <ThrowOnError extends boolean = false>(options: Options<UndoCookData, ThrowOnError>): RequestResult<UndoCookResponses, UndoCookErrors, ThrowOnError> => (options.client ?? client).post<UndoCookResponses, UndoCookErrors, ThrowOnError>({ url: '/v1/cook-events/{cook_event_id}/undo', ...options });
+
+/**
+ * Following Feed
+ */
+export const getFeed = <ThrowOnError extends boolean = false>(options?: Options<GetFeedData, ThrowOnError>): RequestResult<GetFeedResponses, GetFeedErrors, ThrowOnError> => (options?.client ?? client).get<GetFeedResponses, GetFeedErrors, ThrowOnError>({ url: '/v1/feed', ...options });
+
+/**
+ * For You Feed
+ */
+export const getForYouFeed = <ThrowOnError extends boolean = false>(options?: Options<GetForYouFeedData, ThrowOnError>): RequestResult<GetForYouFeedResponses, GetForYouFeedErrors, ThrowOnError> => (options?.client ?? client).get<GetForYouFeedResponses, GetForYouFeedErrors, ThrowOnError>({ url: '/v1/feed/for-you', ...options });
+
+/**
+ * Remove Follower
+ */
+export const removeFollower = <ThrowOnError extends boolean = false>(options: Options<RemoveFollowerData, ThrowOnError>): RequestResult<RemoveFollowerResponses, RemoveFollowerErrors, ThrowOnError> => (options.client ?? client).delete<RemoveFollowerResponses, RemoveFollowerErrors, ThrowOnError>({ url: '/v1/followers/{handle}', ...options });
+
+/**
+ * Unfollow
+ */
+export const unfollow = <ThrowOnError extends boolean = false>(options: Options<UnfollowData, ThrowOnError>): RequestResult<UnfollowResponses, UnfollowErrors, ThrowOnError> => (options.client ?? client).delete<UnfollowResponses, UnfollowErrors, ThrowOnError>({ url: '/v1/follows/{handle}', ...options });
+
+/**
+ * Follow
+ */
+export const follow = <ThrowOnError extends boolean = false>(options: Options<FollowData, ThrowOnError>): RequestResult<FollowResponses, FollowErrors, ThrowOnError> => (options.client ?? client).put<FollowResponses, FollowErrors, ThrowOnError>({ url: '/v1/follows/{handle}', ...options });
 
 /**
  * Lookup Barcode
@@ -553,6 +705,18 @@ export const updateLeftovers = <ThrowOnError extends boolean = false>(options: O
 export const discardLeftovers = <ThrowOnError extends boolean = false>(options: Options<DiscardLeftoversData, ThrowOnError>): RequestResult<DiscardLeftoversResponses, DiscardLeftoversErrors, ThrowOnError> => (options.client ?? client).post<DiscardLeftoversResponses, DiscardLeftoversErrors, ThrowOnError>({ url: '/v1/leftovers/{batch_id}/discard', ...options });
 
 /**
+ * Submit Notice
+ */
+export const submitCopyrightNotice = <ThrowOnError extends boolean = false>(options: Options<SubmitCopyrightNoticeData, ThrowOnError>): RequestResult<SubmitCopyrightNoticeResponses, SubmitCopyrightNoticeErrors, ThrowOnError> => (options.client ?? client).post<SubmitCopyrightNoticeResponses, SubmitCopyrightNoticeErrors, ThrowOnError>({
+    url: '/v1/legal/copyright-notices',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Me
  */
 export const getMe = <ThrowOnError extends boolean = false>(options?: Options<GetMeData, ThrowOnError>): RequestResult<GetMeResponses, GetMeErrors, ThrowOnError> => (options?.client ?? client).get<GetMeResponses, GetMeErrors, ThrowOnError>({ url: '/v1/me', ...options });
@@ -570,6 +734,11 @@ export const attestAge = <ThrowOnError extends boolean = false>(options: Options
         ...options.headers
     }
 });
+
+/**
+ * List Blocks
+ */
+export const listBlocks = <ThrowOnError extends boolean = false>(options?: Options<ListBlocksData, ThrowOnError>): RequestResult<ListBlocksResponses, ListBlocksErrors, ThrowOnError> => (options?.client ?? client).get<ListBlocksResponses, ListBlocksErrors, ThrowOnError>({ url: '/v1/me/blocks', ...options });
 
 /**
  * Update Consents
@@ -618,6 +787,21 @@ export const removeDeviceToken = <ThrowOnError extends boolean = false>(options:
 export const requestExport = <ThrowOnError extends boolean = false>(options?: Options<RequestExportData, ThrowOnError>): RequestResult<RequestExportResponses, RequestExportErrors, ThrowOnError> => (options?.client ?? client).post<RequestExportResponses, RequestExportErrors, ThrowOnError>({ url: '/v1/me/export', ...options });
 
 /**
+ * List Follow Requests
+ */
+export const listFollowRequests = <ThrowOnError extends boolean = false>(options?: Options<ListFollowRequestsData, ThrowOnError>): RequestResult<ListFollowRequestsResponses, ListFollowRequestsErrors, ThrowOnError> => (options?.client ?? client).get<ListFollowRequestsResponses, ListFollowRequestsErrors, ThrowOnError>({ url: '/v1/me/follow-requests', ...options });
+
+/**
+ * Approve Follow Request
+ */
+export const approveFollowRequest = <ThrowOnError extends boolean = false>(options: Options<ApproveFollowRequestData, ThrowOnError>): RequestResult<ApproveFollowRequestResponses, ApproveFollowRequestErrors, ThrowOnError> => (options.client ?? client).post<ApproveFollowRequestResponses, ApproveFollowRequestErrors, ThrowOnError>({ url: '/v1/me/follow-requests/{handle}/approve', ...options });
+
+/**
+ * Decline Follow Request
+ */
+export const declineFollowRequest = <ThrowOnError extends boolean = false>(options: Options<DeclineFollowRequestData, ThrowOnError>): RequestResult<DeclineFollowRequestResponses, DeclineFollowRequestErrors, ThrowOnError> => (options.client ?? client).post<DeclineFollowRequestResponses, DeclineFollowRequestErrors, ThrowOnError>({ url: '/v1/me/follow-requests/{handle}/decline', ...options });
+
+/**
  * List My Intake
  */
 export const listMyIntake = <ThrowOnError extends boolean = false>(options?: Options<ListMyIntakeData, ThrowOnError>): RequestResult<ListMyIntakeResponses, ListMyIntakeErrors, ThrowOnError> => (options?.client ?? client).get<ListMyIntakeResponses, ListMyIntakeErrors, ThrowOnError>({ url: '/v1/me/intake', ...options });
@@ -628,6 +812,30 @@ export const listMyIntake = <ThrowOnError extends boolean = false>(options?: Opt
  * Totals of active entries for the day, based on logged food only; partial data is flagged (T49).
  */
 export const getMyIntakeSummary = <ThrowOnError extends boolean = false>(options?: Options<GetMyIntakeSummaryData, ThrowOnError>): RequestResult<GetMyIntakeSummaryResponses, GetMyIntakeSummaryErrors, ThrowOnError> => (options?.client ?? client).get<GetMyIntakeSummaryResponses, GetMyIntakeSummaryErrors, ThrowOnError>({ url: '/v1/me/intake/summary', ...options });
+
+/**
+ * My Cases
+ *
+ * Decisions about your content, so you can appeal. Open reports are never revealed.
+ */
+export const listMyModerationCases = <ThrowOnError extends boolean = false>(options?: Options<ListMyModerationCasesData, ThrowOnError>): RequestResult<ListMyModerationCasesResponses, ListMyModerationCasesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyModerationCasesResponses, ListMyModerationCasesErrors, ThrowOnError>({ url: '/v1/me/moderation', ...options });
+
+/**
+ * Appeal
+ */
+export const appealModeration = <ThrowOnError extends boolean = false>(options: Options<AppealModerationData, ThrowOnError>): RequestResult<AppealModerationResponses, AppealModerationErrors, ThrowOnError> => (options.client ?? client).post<AppealModerationResponses, AppealModerationErrors, ThrowOnError>({
+    url: '/v1/me/moderation/{case_id}/appeal',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Mutes
+ */
+export const listMutes = <ThrowOnError extends boolean = false>(options?: Options<ListMutesData, ThrowOnError>): RequestResult<ListMutesResponses, ListMutesErrors, ThrowOnError> => (options?.client ?? client).get<ListMutesResponses, ListMutesErrors, ThrowOnError>({ url: '/v1/me/mutes', ...options });
 
 /**
  * Get Notification Prefs
@@ -681,9 +889,52 @@ export const updateProfile = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Delete Public Profile
+ *
+ * Leave the community: the profile and its follows go; the handle is held for 14 days.
+ */
+export const deletePublicProfile = <ThrowOnError extends boolean = false>(options?: Options<DeletePublicProfileData, ThrowOnError>): RequestResult<DeletePublicProfileResponses, DeletePublicProfileErrors, ThrowOnError> => (options?.client ?? client).delete<DeletePublicProfileResponses, DeletePublicProfileErrors, ThrowOnError>({ url: '/v1/me/public-profile', ...options });
+
+/**
+ * Get My Public Profile
+ */
+export const getMyPublicProfile = <ThrowOnError extends boolean = false>(options?: Options<GetMyPublicProfileData, ThrowOnError>): RequestResult<GetMyPublicProfileResponses, GetMyPublicProfileErrors, ThrowOnError> => (options?.client ?? client).get<GetMyPublicProfileResponses, GetMyPublicProfileErrors, ThrowOnError>({ url: '/v1/me/public-profile', ...options });
+
+/**
+ * Update Public Profile
+ */
+export const updatePublicProfile = <ThrowOnError extends boolean = false>(options: Options<UpdatePublicProfileData, ThrowOnError>): RequestResult<UpdatePublicProfileResponses, UpdatePublicProfileErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePublicProfileResponses, UpdatePublicProfileErrors, ThrowOnError>({
+    url: '/v1/me/public-profile',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Create Public Profile
+ *
+ * Opt in to the community. Nothing from the household or diary is copied into the profile.
+ */
+export const createPublicProfile = <ThrowOnError extends boolean = false>(options: Options<CreatePublicProfileData, ThrowOnError>): RequestResult<CreatePublicProfileResponses, CreatePublicProfileErrors, ThrowOnError> => (options.client ?? client).post<CreatePublicProfileResponses, CreatePublicProfileErrors, ThrowOnError>({
+    url: '/v1/me/public-profile',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Saved Recipes
  */
 export const listSavedRecipes = <ThrowOnError extends boolean = false>(options?: Options<ListSavedRecipesData, ThrowOnError>): RequestResult<ListSavedRecipesResponses, ListSavedRecipesErrors, ThrowOnError> => (options?.client ?? client).get<ListSavedRecipesResponses, ListSavedRecipesErrors, ThrowOnError>({ url: '/v1/me/saved-recipes', ...options });
+
+/**
+ * List Tag Requests
+ */
+export const listTagRequests = <ThrowOnError extends boolean = false>(options?: Options<ListTagRequestsData, ThrowOnError>): RequestResult<ListTagRequestsResponses, ListTagRequestsErrors, ThrowOnError> => (options?.client ?? client).get<ListTagRequestsResponses, ListTagRequestsErrors, ThrowOnError>({ url: '/v1/me/tag-requests', ...options });
 
 /**
  * Update Targets
@@ -795,6 +1046,55 @@ export const getMedia = <ThrowOnError extends boolean = false>(options: Options<
 export const getMediaVariant = <ThrowOnError extends boolean = false>(options: Options<GetMediaVariantData, ThrowOnError>): RequestResult<GetMediaVariantResponses, GetMediaVariantErrors, ThrowOnError> => (options.client ?? client).get<GetMediaVariantResponses, GetMediaVariantErrors, ThrowOnError>({ url: '/v1/media/{media_id}/variants/{size}', ...options });
 
 /**
+ * Unmute
+ */
+export const unmute = <ThrowOnError extends boolean = false>(options: Options<UnmuteData, ThrowOnError>): RequestResult<UnmuteResponses, UnmuteErrors, ThrowOnError> => (options.client ?? client).delete<UnmuteResponses, UnmuteErrors, ThrowOnError>({ url: '/v1/mutes/{handle}', ...options });
+
+/**
+ * Mute
+ */
+export const mute = <ThrowOnError extends boolean = false>(options: Options<MuteData, ThrowOnError>): RequestResult<MuteResponses, MuteErrors, ThrowOnError> => (options.client ?? client).put<MuteResponses, MuteErrors, ThrowOnError>({ url: '/v1/mutes/{handle}', ...options });
+
+/**
+ * List Notifications
+ */
+export const listNotifications = <ThrowOnError extends boolean = false>(options?: Options<ListNotificationsData, ThrowOnError>): RequestResult<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError> => (options?.client ?? client).get<ListNotificationsResponses, ListNotificationsErrors, ThrowOnError>({ url: '/v1/notifications', ...options });
+
+/**
+ * Get Preferences
+ *
+ * Effective per-kind settings. Quiet hours and channel master switches stay on
+ * `/v1/me/notification-preferences` (kind `social`).
+ */
+export const getSocialNotificationPreferences = <ThrowOnError extends boolean = false>(options?: Options<GetSocialNotificationPreferencesData, ThrowOnError>): RequestResult<GetSocialNotificationPreferencesResponses, GetSocialNotificationPreferencesErrors, ThrowOnError> => (options?.client ?? client).get<GetSocialNotificationPreferencesResponses, GetSocialNotificationPreferencesErrors, ThrowOnError>({ url: '/v1/notifications/preferences', ...options });
+
+/**
+ * Put Preferences
+ */
+export const updateSocialNotificationPreferences = <ThrowOnError extends boolean = false>(options: Options<UpdateSocialNotificationPreferencesData, ThrowOnError>): RequestResult<UpdateSocialNotificationPreferencesResponses, UpdateSocialNotificationPreferencesErrors, ThrowOnError> => (options.client ?? client).put<UpdateSocialNotificationPreferencesResponses, UpdateSocialNotificationPreferencesErrors, ThrowOnError>({
+    url: '/v1/notifications/preferences',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Mark Read
+ *
+ * Mark the given notifications read, or all unread ones when `ids` is omitted.
+ */
+export const markNotificationsRead = <ThrowOnError extends boolean = false>(options: Options<MarkNotificationsReadData, ThrowOnError>): RequestResult<MarkNotificationsReadResponses, MarkNotificationsReadErrors, ThrowOnError> => (options.client ?? client).post<MarkNotificationsReadResponses, MarkNotificationsReadErrors, ThrowOnError>({
+    url: '/v1/notifications/read',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Get Pantry
  */
 export const getPantry = <ThrowOnError extends boolean = false>(options?: Options<GetPantryData, ThrowOnError>): RequestResult<GetPantryResponses, GetPantryErrors, ThrowOnError> => (options?.client ?? client).get<GetPantryResponses, GetPantryErrors, ThrowOnError>({ url: '/v1/pantry', ...options });
@@ -838,6 +1138,109 @@ export const updatePantryLot = <ThrowOnError extends boolean = false>(options: O
         ...options.headers
     }
 });
+
+/**
+ * Create Post
+ *
+ * Share one of your household's cooks. Macros stay hidden unless `show_macros` is true.
+ */
+export const createPost = <ThrowOnError extends boolean = false>(options: Options<CreatePostData, ThrowOnError>): RequestResult<CreatePostResponses, CreatePostErrors, ThrowOnError> => (options.client ?? client).post<CreatePostResponses, CreatePostErrors, ThrowOnError>({
+    url: '/v1/posts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Post
+ */
+export const deletePost = <ThrowOnError extends boolean = false>(options: Options<DeletePostData, ThrowOnError>): RequestResult<DeletePostResponses, DeletePostErrors, ThrowOnError> => (options.client ?? client).delete<DeletePostResponses, DeletePostErrors, ThrowOnError>({ url: '/v1/posts/{post_id}', ...options });
+
+/**
+ * Get Post
+ */
+export const getPost = <ThrowOnError extends boolean = false>(options: Options<GetPostData, ThrowOnError>): RequestResult<GetPostResponses, GetPostErrors, ThrowOnError> => (options.client ?? client).get<GetPostResponses, GetPostErrors, ThrowOnError>({ url: '/v1/posts/{post_id}', ...options });
+
+/**
+ * Update Post
+ *
+ * Visibility changes take effect immediately: feeds are computed on read (gap 8: 60 s).
+ */
+export const updatePost = <ThrowOnError extends boolean = false>(options: Options<UpdatePostData, ThrowOnError>): RequestResult<UpdatePostResponses, UpdatePostErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePostResponses, UpdatePostErrors, ThrowOnError>({
+    url: '/v1/posts/{post_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Comments
+ */
+export const listComments = <ThrowOnError extends boolean = false>(options: Options<ListCommentsData, ThrowOnError>): RequestResult<ListCommentsResponses, ListCommentsErrors, ThrowOnError> => (options.client ?? client).get<ListCommentsResponses, ListCommentsErrors, ThrowOnError>({ url: '/v1/posts/{post_id}/comments', ...options });
+
+/**
+ * Create Comment
+ */
+export const createComment = <ThrowOnError extends boolean = false>(options: Options<CreateCommentData, ThrowOnError>): RequestResult<CreateCommentResponses, CreateCommentErrors, ThrowOnError> => (options.client ?? client).post<CreateCommentResponses, CreateCommentErrors, ThrowOnError>({
+    url: '/v1/posts/{post_id}/comments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Unreact
+ */
+export const unreact = <ThrowOnError extends boolean = false>(options: Options<UnreactData, ThrowOnError>): RequestResult<UnreactResponses, UnreactErrors, ThrowOnError> => (options.client ?? client).delete<UnreactResponses, UnreactErrors, ThrowOnError>({ url: '/v1/posts/{post_id}/reaction', ...options });
+
+/**
+ * React
+ *
+ * One reaction per person per post; changing the kind replaces it.
+ */
+export const react = <ThrowOnError extends boolean = false>(options: Options<ReactData, ThrowOnError>): RequestResult<ReactResponses, ReactErrors, ThrowOnError> => (options.client ?? client).put<ReactResponses, ReactErrors, ThrowOnError>({
+    url: '/v1/posts/{post_id}/reaction',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Accept Tag
+ */
+export const acceptTag = <ThrowOnError extends boolean = false>(options: Options<AcceptTagData, ThrowOnError>): RequestResult<AcceptTagResponses, AcceptTagErrors, ThrowOnError> => (options.client ?? client).post<AcceptTagResponses, AcceptTagErrors, ThrowOnError>({ url: '/v1/posts/{post_id}/tag/accept', ...options });
+
+/**
+ * Decline Tag
+ *
+ * Declining (or later removing yourself) hides the tag from every viewer (T29).
+ */
+export const declineTag = <ThrowOnError extends boolean = false>(options: Options<DeclineTagData, ThrowOnError>): RequestResult<DeclineTagResponses, DeclineTagErrors, ThrowOnError> => (options.client ?? client).post<DeclineTagResponses, DeclineTagErrors, ThrowOnError>({ url: '/v1/posts/{post_id}/tag/decline', ...options });
+
+/**
+ * Get Profile
+ */
+export const getProfile = <ThrowOnError extends boolean = false>(options: Options<GetProfileData, ThrowOnError>): RequestResult<GetProfileResponses, GetProfileErrors, ThrowOnError> => (options.client ?? client).get<GetProfileResponses, GetProfileErrors, ThrowOnError>({ url: '/v1/profiles/{handle}', ...options });
+
+/**
+ * Get Profile Posts
+ */
+export const getProfilePosts = <ThrowOnError extends boolean = false>(options: Options<GetProfilePostsData, ThrowOnError>): RequestResult<GetProfilePostsResponses, GetProfilePostsErrors, ThrowOnError> => (options.client ?? client).get<GetProfilePostsResponses, GetProfilePostsErrors, ThrowOnError>({ url: '/v1/profiles/{handle}/posts', ...options });
+
+/**
+ * Check Handle
+ *
+ * Neutral answer: a reserved, taken or held handle reads the same as any unavailable one.
+ */
+export const checkHandle = <ThrowOnError extends boolean = false>(options: Options<CheckHandleData, ThrowOnError>): RequestResult<CheckHandleResponses, CheckHandleErrors, ThrowOnError> => (options.client ?? client).get<CheckHandleResponses, CheckHandleErrors, ThrowOnError>({ url: '/v1/public-profiles/handle-availability', ...options });
 
 /**
  * List Receipts
@@ -980,6 +1383,18 @@ export const sendRecommendationFeedback = <ThrowOnError extends boolean = false>
 export const undoRecommendationFeedback = <ThrowOnError extends boolean = false>(options: Options<UndoRecommendationFeedbackData, ThrowOnError>): RequestResult<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError> => (options.client ?? client).post<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError>({ url: '/v1/recommendations/feedback/{feedback_id}/undo', ...options });
 
 /**
+ * Create Report
+ */
+export const createReport = <ThrowOnError extends boolean = false>(options: Options<CreateReportData, ThrowOnError>): RequestResult<CreateReportResponses, CreateReportErrors, ThrowOnError> => (options.client ?? client).post<CreateReportResponses, CreateReportErrors, ThrowOnError>({
+    url: '/v1/reports',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * List Shopping Lists
  */
 export const listShoppingLists = <ThrowOnError extends boolean = false>(options?: Options<ListShoppingListsData, ThrowOnError>): RequestResult<ListShoppingListsResponses, ListShoppingListsErrors, ThrowOnError> => (options?.client ?? client).get<ListShoppingListsResponses, ListShoppingListsErrors, ThrowOnError>({ url: '/v1/shopping-lists', ...options });
@@ -1049,6 +1464,96 @@ export const deleteShoppingItem = <ThrowOnError extends boolean = false>(options
  */
 export const updateShoppingItem = <ThrowOnError extends boolean = false>(options: Options<UpdateShoppingItemData, ThrowOnError>): RequestResult<UpdateShoppingItemResponses, UpdateShoppingItemErrors, ThrowOnError> => (options.client ?? client).patch<UpdateShoppingItemResponses, UpdateShoppingItemErrors, ThrowOnError>({
     url: '/v1/shopping-lists/{list_id}/items/{item_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Parse Lines
+ *
+ * Preview how lines map to catalog ingredients. Below 0.8 confidence needs confirmation.
+ */
+export const parseIngredientLines = <ThrowOnError extends boolean = false>(options: Options<ParseIngredientLinesData, ThrowOnError>): RequestResult<ParseIngredientLinesResponses, ParseIngredientLinesErrors, ThrowOnError> => (options.client ?? client).post<ParseIngredientLinesResponses, ParseIngredientLinesErrors, ThrowOnError>({
+    url: '/v1/ugc/ingredient-lines/parse',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List My Recipes
+ */
+export const listMyUserRecipes = <ThrowOnError extends boolean = false>(options?: Options<ListMyUserRecipesData, ThrowOnError>): RequestResult<ListMyUserRecipesResponses, ListMyUserRecipesErrors, ThrowOnError> => (options?.client ?? client).get<ListMyUserRecipesResponses, ListMyUserRecipesErrors, ThrowOnError>({ url: '/v1/ugc/recipes', ...options });
+
+/**
+ * Create Recipe
+ *
+ * New recipes start at Tier 0: private to your household.
+ */
+export const createUserRecipe = <ThrowOnError extends boolean = false>(options: Options<CreateUserRecipeData, ThrowOnError>): RequestResult<CreateUserRecipeResponses, CreateUserRecipeErrors, ThrowOnError> => (options.client ?? client).post<CreateUserRecipeResponses, CreateUserRecipeErrors, ThrowOnError>({
+    url: '/v1/ugc/recipes',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Recipe
+ *
+ * Removed from every surface now; remixes keep "Original recipe removed".
+ */
+export const deleteUserRecipe = <ThrowOnError extends boolean = false>(options: Options<DeleteUserRecipeData, ThrowOnError>): RequestResult<DeleteUserRecipeResponses, DeleteUserRecipeErrors, ThrowOnError> => (options.client ?? client).delete<DeleteUserRecipeResponses, DeleteUserRecipeErrors, ThrowOnError>({ url: '/v1/ugc/recipes/{recipe_id}', ...options });
+
+/**
+ * Get Recipe
+ */
+export const getUserRecipe = <ThrowOnError extends boolean = false>(options: Options<GetUserRecipeData, ThrowOnError>): RequestResult<GetUserRecipeResponses, GetUserRecipeErrors, ThrowOnError> => (options.client ?? client).get<GetUserRecipeResponses, GetUserRecipeErrors, ThrowOnError>({ url: '/v1/ugc/recipes/{recipe_id}', ...options });
+
+/**
+ * Update Recipe
+ */
+export const updateUserRecipe = <ThrowOnError extends boolean = false>(options: Options<UpdateUserRecipeData, ThrowOnError>): RequestResult<UpdateUserRecipeResponses, UpdateUserRecipeErrors, ThrowOnError> => (options.client ?? client).put<UpdateUserRecipeResponses, UpdateUserRecipeErrors, ThrowOnError>({
+    url: '/v1/ugc/recipes/{recipe_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Confirm Line
+ */
+export const confirmIngredientLine = <ThrowOnError extends boolean = false>(options: Options<ConfirmIngredientLineData, ThrowOnError>): RequestResult<ConfirmIngredientLineResponses, ConfirmIngredientLineErrors, ThrowOnError> => (options.client ?? client).post<ConfirmIngredientLineResponses, ConfirmIngredientLineErrors, ThrowOnError>({
+    url: '/v1/ugc/recipes/{recipe_id}/lines/{line_id}/confirm',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remix
+ *
+ * Copy a community recipe into your own private draft, with attribution.
+ */
+export const remixUserRecipe = <ThrowOnError extends boolean = false>(options: Options<RemixUserRecipeData, ThrowOnError>): RequestResult<RemixUserRecipeResponses, RemixUserRecipeErrors, ThrowOnError> => (options.client ?? client).post<RemixUserRecipeResponses, RemixUserRecipeErrors, ThrowOnError>({ url: '/v1/ugc/recipes/{recipe_id}/remix', ...options });
+
+/**
+ * Set Tier
+ *
+ * 0 private · 1 followers · 2 public after automated checks · 3 staff review only.
+ */
+export const setUserRecipeTier = <ThrowOnError extends boolean = false>(options: Options<SetUserRecipeTierData, ThrowOnError>): RequestResult<SetUserRecipeTierResponses, SetUserRecipeTierErrors, ThrowOnError> => (options.client ?? client).put<SetUserRecipeTierResponses, SetUserRecipeTierErrors, ThrowOnError>({
+    url: '/v1/ugc/recipes/{recipe_id}/tier',
     ...options,
     headers: {
         'Content-Type': 'application/json',

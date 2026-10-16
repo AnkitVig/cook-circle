@@ -132,6 +132,7 @@ export default function PlanScreen() {
       <Button
         icon="➕"
         label={t('plan.addFromToday')}
+        accessibilityLabel={t('plan.addFromToday')}
         onPress={() => router.navigate('/')}
         style={{ marginTop: space.xl }}
         accessibilityHint={t('plan.addFromTodayHint')}

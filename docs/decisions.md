@@ -979,3 +979,41 @@ Decision: the receipt screens state that receipts are private to the uploader, t
 ### D-188 — fr-CA is a reviewed-later machine draft
 Proposed · 2026-10-15 · Product · Localization · D-018, O-001
 Decision: `fr-CA.json` now has a full draft translation of `en-CA.json` with `_meta.status: "machine-draft — requires human review (O-001)"`. i18next still falls back to en-CA for any missing key. A human Canadian-French review is required before release.
+
+---
+
+## 15. Mobile community (Cycle 3: E12–E15, 2026-10-15)
+
+### D-200 — Community UI is switch-gated and adults-only on the client too
+Accepted · 2026-10-15 · Architect · Mobile · D-160, D-179, FR-13
+Decision: every community surface (tab, profile, feeds, search, posting, comments, inbox, moderation) is hidden unless `social.enabled` is on and the account is adult-attested (`me.profile.adult_attested`). Posting additionally needs `social.posting.enabled`, "For you" needs `social.for_you.enabled` (both also require `social.enabled`), and user recipes need `ugc.recipes.enabled`. If config can't be loaded, everything community stays off. Reading is open once the switches are on. Writes (post, comment, react, follow) are offered only with a public profile, and anyone without one is pointed to the opt-in setup. Guest mode never shows community.
+
+### D-201 — Typed mirror for posts until the API publishes the `PostOut` schema
+Accepted · 2026-10-15 · Architect · Mobile · constitution VI
+Context: `PostOut` uses a wrap `model_serializer` to omit `macros` when the author didn't opt in. FastAPI therefore publishes it as an untyped object, so the generated client has `{ [key: string]: unknown }` for posts and feeds.
+Decision: `features/community-types.ts` mirrors `social/schemas.py` and is applied only at the data boundary (the feed, profile-post and post queries). Generated files are untouched. **Action for the API owner:** declare an explicit JSON schema for `PostOut` (e.g. `json_schema_extra`, or a separate response model) so the client can drop the mirror.
+
+### D-202 — One safety menu on every user-generated surface
+Accepted · 2026-10-15 · Product · Trust & safety · FR-13, Apple 1.2
+Decision: posts, comments, profiles and user recipes share one overflow menu (`SafetyMenu`): Report (reason sheet with harassment, hate, disordered eating, self-harm, impersonation, spam, nudity, violence, child safety → `csam`, copyright, false health claims, other, plus optional details), Mute and Block (with a plain explanation, and confirmation before blocking), owner actions where relevant, and "Contact us" linking to the published contact page (`EXPO_PUBLIC_SUPPORT_URL`, default `<web>/contact`). Reports are idempotent per action. Urgent reasons show crisis contacts (911 and NEDIC). Undo for blocks and mutes lives in "Blocked and muted".
+
+### D-203 — At most five bottom tabs: Community takes the Plan slot
+Accepted · 2026-10-15 · Architect · Mobile · accessibility
+Context: Android's bottom navigation supports at most five items (more crashes), and iOS would fold a sixth into "More".
+Decision: with community available the tabs are Today, Kitchen, Community, Diary and You. Otherwise Plan keeps its slot. The plan is always reachable as a stack screen (`/plan/week`) from Kitchen ("This week's plan") and You, so planning never depends on which tab is visible.
+
+### D-204 — Photos go through the media pipeline and are never shown before checks
+Accepted · 2026-10-15 · Architect · Privacy · D-130, D-091, gap 12
+Decision: avatars and post photos are uploaded via `createMediaUpload` → `PUT` of the raw bytes to the returned target (with a bearer token when `auth: "bearer"`) → polling `getMedia` until `published`. If the result is `blocked` or `failed`, the photo is rejected with a neutral message; after 60 s the app says the photo is still being checked and nothing is posted. Without a CSAM provider configured nothing is ever published (D-091), so the UI says so instead of showing the photo. The PUT is the second place the app builds a request itself (the upload target can be a signed provider URL). Camera permission is still asked only at use (D-185).
+
+### D-205 — Posting defaults: followers, macros off, tags need acceptance
+Accepted · 2026-10-15 · Product · Social · gap 8, D-163, T27, T29
+Decision: a new post defaults to followers-only with macros off. The macros switch explains that a post shows the recipe's per-serving estimate, never what anyone ate. Posts show macros only when the API includes them, and an all-unknown estimate shows nothing rather than zeros. Tags are chosen from household members and appear only after the tagged person accepts, which they can do from the post or the Tags inbox; they can remove themselves later. Feeds merge keyset pages without duplicates (T41). There are no leaderboards, streaks or "top cooks" anywhere (constitution VIII).
+
+### D-206 — User recipes: parse preview, confirm on the recipe page, tiers explained
+Accepted · 2026-10-15 · Product · UGC · D-170, D-173, D-175, D-176
+Decision: the editor takes free-text ingredient lines and steps (one per line). "Check ingredients" calls the parser and marks each line matched, to confirm, or not matched. Low-confidence or unmapped lines are confirmed on the recipe page with an ingredient search. Nutrition shows only when the server says it's complete; otherwise it reads "incomplete". The visibility picker offers Tier 0 (household), 1 (followers) and 2 (public, after automated checks, with the failed checks listed). Tier 3 is shown only as staff-chosen. Remix makes a private copy credited to the original ("Original recipe removed" once it's deleted). New recipes are private.
+
+### D-207 — Sensitive search and notification text
+Accepted · 2026-10-15 · Product · Safety · gap 13, gap 18, D-167, D-172
+Decision: community search is a POST with a 400 ms debounce, so terms never appear in URLs. When the API flags the query, the app shows "You're not alone" with tap-to-call and website actions for NEDIC before any results, and loads results only if the person chooses "Continue to results". Inbox rows are rebuilt locally from kind, the first actor's name and the actor count ("Maya and 4 others reacted to your cook") so they are localized; a test asserts the text never contains nutrition. Per-kind in-app/push preferences are editable in the inbox.

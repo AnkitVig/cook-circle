@@ -9,6 +9,7 @@ import { planDeductions, round3, scaleIngredients } from '@/domain/kitchen';
 import { RECIPE_BY_ID } from '@/domain/recipes';
 import type { Deduction } from '@/domain/types';
 import { useConfirmCook, useLogIntake, usePreviewCook, useRecipe, useUndoCook } from '@/data/hooks';
+import { useCommunityAvailable, useMyPublicProfile } from '@/data/community';
 import { useCreateLeftovers, useSwitch } from '@/data/cycle2';
 import { useIsAccount } from '@/features/adapters';
 import { AmountRow } from '@/features/cook-row';
@@ -364,6 +365,7 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
       )}
 
       {remaining > 0 ? <KeepLeftovers cookEventId={event.cook_event_id} /> : null}
+      <ShareCook cookEventId={event.cook_event_id} />
 
       <View style={{ gap: space.sm, marginTop: space.xl }}>
         <Button label={t('common.done')} onPress={() => router.dismissAll()} />
@@ -394,6 +396,26 @@ function AccountCookDone({ event }: { event: CookEventOut }) {
         ) : null}
       </View>
     </Screen>
+  );
+}
+
+/** Optional: share this cook with the community (only with a public profile, D-200). */
+function ShareCook({ cookEventId }: { cookEventId: string }) {
+  const { t } = useTranslation();
+  const posting = useSwitch('social.posting.enabled');
+  const available = useCommunityAvailable();
+  const profile = useMyPublicProfile();
+  if (!posting || !available || !profile.data) return null;
+  return (
+    <View style={{ marginTop: space.lg }}>
+      <Button
+        variant="secondary"
+        icon="📸"
+        label={t('community.shareThisCook')}
+        accessibilityHint={t('community.shareCookHint')}
+        onPress={() => router.push({ pathname: '/community/compose', params: { cookEventId } })}
+      />
+    </View>
   );
 }
 

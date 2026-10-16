@@ -5,6 +5,8 @@ import { Alert, StyleSheet, Text, View } from 'react-native';
 import { RECIPE_BY_ID } from '@/domain/recipes';
 import type { Preferences, Targets } from '@/domain/types';
 import { useCookEvents, useMe, useUndoCook } from '@/data/hooks';
+import { useCommunityAvailable, useMyPublicProfile } from '@/data/community';
+import { useSwitch } from '@/data/cycle2';
 import { signOutEverywhere } from '@/data/providers';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
 import { isApiError } from '@/lib/api-error';
@@ -79,6 +81,10 @@ function AccountMe() {
   const cooks = useCookEvents(20);
   const undo = useUndoCook();
   const undoKey = useActionKey();
+  const community = useCommunityAvailable();
+  const publicProfile = useMyPublicProfile();
+  const ugc = useSwitch('ugc.recipes.enabled');
+  const planning = useSwitch('planning.enabled');
   const profile = me.data?.profile;
   const deletion = me.data?.pending_deletion_at;
 
@@ -116,7 +122,56 @@ function AccountMe() {
           onPress={() => router.push('/household')}
         />
         <LinkRow emoji="⭐" title={t('saved.title')} onPress={() => router.push('/saved')} />
+        {ugc ? (
+          <LinkRow emoji="📝" title={t('ugc.myRecipes')} onPress={() => router.push('/ugc')} />
+        ) : null}
+        {planning ? (
+          <LinkRow
+            emoji="🗓️"
+            title={t('plan.thisWeek')}
+            onPress={() => router.push('/plan/week')}
+          />
+        ) : null}
       </View>
+
+      {community ? (
+        <>
+          <SectionTitle>{t('community.title')}</SectionTitle>
+          <View style={{ gap: space.sm }}>
+            <LinkRow
+              emoji="👤"
+              title={publicProfile.data ? t('community.myProfile') : t('community.joinTitle')}
+              value={
+                publicProfile.data ? `@${publicProfile.data.handle}` : t('community.joinShort')
+              }
+              onPress={() =>
+                publicProfile.data
+                  ? router.push({
+                      pathname: '/community/profile/[handle]',
+                      params: { handle: publicProfile.data.handle },
+                    })
+                  : router.push('/community/setup')
+              }
+            />
+            <LinkRow
+              emoji="📥"
+              title={t('community.requests')}
+              onPress={() => router.push('/community/requests')}
+            />
+            <LinkRow
+              emoji="⛔"
+              title={t('community.blockedMuted')}
+              onPress={() => router.push('/community/blocks')}
+            />
+            <LinkRow
+              emoji="🛡️"
+              title={t('moderation.title')}
+              onPress={() => router.push('/community/moderation')}
+            />
+          </View>
+        </>
+      ) : null}
+      <View></View>
 
       <SectionTitle>{t('me.preferencesSection')}</SectionTitle>
       <PreferenceRows />
