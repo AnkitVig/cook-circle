@@ -9,6 +9,7 @@ requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.0",
     "asyncpg>=0.32.0",
+    "email-validator>=2.3.0",
     "fastapi>=0.143.0",
     "httpx>=0.28.1",
     "opentelemetry-distro>=0.66b1",
@@ -43,7 +44,7 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "RUF"]
-ignore = ["S101"]
+ignore = ["S101", "E501"]
 
 [tool.mypy]
 strict = true
@@ -57,5 +58,11 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-asyncio_mode = "strict"
+asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+
+[tool.ruff.lint.per-file-ignores]
+# Migrations build DDL from constant table names; tests shell out to alembic.
+"migrations/**" = ["S608", "UP007", "UP035"]
+"tests/**" = ["S603", "S607", "S105", "S106"]

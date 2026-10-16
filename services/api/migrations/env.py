@@ -6,7 +6,8 @@ from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from cookcircle_api.db import APP_SCHEMA, Base
+from cookcircle_api.db import APP_SCHEMA
+from cookcircle_api.models import Base
 from cookcircle_api.settings import get_settings
 
 config = context.config
@@ -14,7 +15,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.migration_database_url or settings.database_url)
+config.set_main_option("sqlalchemy.url", settings.migration_database_url)
 target_metadata = Base.metadata
 
 
@@ -31,6 +32,13 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def include_name(name: str | None, type_: str, parent_names: object) -> bool:
+    # Only the private app schema is ours; Supabase owns auth, storage and public.
+    if type_ == "schema":
+        return name == APP_SCHEMA
+    return True
+
+
 def do_run_migrations(connection: Connection) -> None:
     connection.execute(text(f"CREATE SCHEMA IF NOT EXISTS {APP_SCHEMA}"))
     context.configure(
@@ -38,6 +46,8 @@ def do_run_migrations(connection: Connection) -> None:
         target_metadata=target_metadata,
         version_table_schema=APP_SCHEMA,
         include_schemas=True,
+        include_name=include_name,
+        compare_type=True,
     )
     with context.begin_transaction():
         context.run_migrations()

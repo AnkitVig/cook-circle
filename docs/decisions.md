@@ -342,3 +342,63 @@ Decision: the shopping list (share sheet, copy, PDF) ships regardless; evaluate 
 | O-006 | Who owns the catalog and nutrition review (an in-house editor, a contracted dietitian)? | 150 reviewed recipes are on the critical path (A09) | Now |
 | O-007 | Brand domain (the `cookcircle.app` placeholder) | Universal links, email sender, store listings | Before E07 |
 | O-008 | Subscription price and what is premium | Required before the Cycle 3 subscription experiment | Cycle 2 end |
+
+---
+
+## 11. Full local build (2026-10-15)
+
+Context: the owner asked to implement every task that can run locally, leave cloud resources out (configured later through `.env` or secret files), follow Apple and security guidance, and design recommendations "like Instagram and Netflix".
+
+### D-090 — Build every local task now; cloud provisioning stays out
+Accepted · 2026-10-15 · Product owner · Process
+Decision: implement the backend, mobile app, admin web, worker, ML pipeline and Cycles 2–5 features so they run locally (Supabase CLI, Docker, simulators). Terraform/AWS (E08-T01…T03) and store submission stay as tasks. This deliberately builds ahead of the cycle gates in §4. Features from later cycles ship **behind kill switches that default to off** (`social.*`, `chat.*`, `billing.*`, `receipts.*`, `ml.ranker.*`) so the gates still control what users see.
+Consequences: constitution IX ("build only what the task list schedules") is satisfied because the owner rescheduled the task list; gates now govern enablement, not code existence.
+
+### D-091 — Every external service is optional and configured from the environment or secret files
+Accepted · 2026-10-15 · Architect · Security
+Decision: all credentials load through `pydantic-settings` from environment variables, `services/api/.env`, or one file per secret in `COOKCIRCLE_SECRETS_DIR` (Docker/ECS secrets convention, e.g. `/run/secrets/anthropic_api_key`). Secrets are `SecretStr` and never logged. Each integration reports `configured: true/false` on the staff health page; when unconfigured it is disabled with a deterministic fallback (no AI explanations, no push, no CSAM provider ⇒ public images stay unpublished, etc.). Mobile builds receive only publishable values (`EXPO_PUBLIC_*`).
+
+### D-092 — Lightweight specs per epic instead of the full interactive Spec Kit loop
+Accepted · 2026-10-15 · Product owner · Process
+Context: the full loop (specify → clarify → … → converge) pauses for human review at every step, about 8 stops per feature across ~40 features.
+Decision: each epic gets `specs/NNN-<epic>/spec.md` (scope, FR/T IDs, acceptance, decisions used), written before code, plus tests mapped to T IDs. The interactive loop returns for new features after this build.
+
+### D-093 — Guest mode keeps the device-only experience; accounts add sync, households and social
+Accepted · 2026-10-15 · Architect · Mobile / App Store 5.1.1
+Context: App Store guideline 5.1.1 says apps should not force sign-in for features that aren't account-based.
+Decision: "Continue without an account" keeps the prototype's on-device pantry, preferences and suggestions. Signing in (Apple, Google, email code) unlocks households, sync, history, intake logging and community. On first sign-in the app offers a one-time import of guest data (E02-T07). Supersedes the "until E02" part of D-011.
+
+### D-094 — Worker database role
+Accepted · 2026-10-15 · Architect · Security
+Decision: three roles. `cookcircle_owner` (migrations, owns tables); `cookcircle_app` (NOLOGIN group, no BYPASSRLS) granted to the `cookcircle_api` login; `cookcircle_worker` login with BYPASSRLS for cross-user jobs (account deletion, counters, notifications, exports, training snapshots). The worker never serves HTTP. Every worker handler is idempotent and audited when it touches personal data.
+
+### D-095 — RLS context functions
+Accepted · 2026-10-15 · Architect · Security
+Decision: policies call `app.current_user_id()` and `app.current_household_id()` (read from transaction-local settings) and `app.is_household_member(uuid)` / `app.is_staff(text)`. The last two are `SECURITY DEFINER` with a pinned `search_path` to avoid recursive RLS. Staff writes to catalog tables are allowed by policy only when `app.is_staff('editor')` and the session is MFA-verified (`aal2` claim passed into `app.aal`).
+
+### D-055 — Recommendation engine: multi-source candidates → feature ranking → diversity re-rank ("Netflix rows, Instagram signals")
+Accepted · 2026-10-15 · Architect · AI · supersedes D-017, amends D-051 (personalization moves into the MVP; learning-to-rank stays evidence-gated)
+Context: the owner wants dishes recommended the way Netflix and Instagram recommend content. Both use a funnel: many candidate sources, a ranker over rich features and engagement signals, then a re-ranker for diversity, freshness and integrity. Our constitution adds a hard safety layer in front.
+Decision: five stages, all on the server.
+1. **Eligibility (deterministic, D-050):** published and rights-cleared recipes (plus the household's own private recipes); diet pattern, exclusions and allergens; hidden and skipped-today recipes; equipment and time filters when set. Nothing downstream can add a recipe.
+2. **Candidate sources** (each tags its candidates, like Netflix rows and Instagram sources):
+   - `pantry`: quantity-aware coverage ("Cook with what you have").
+   - `use_soon`: uses lots near their use-soon date.
+   - `because_you_cooked`: item-to-item similarity to recent cooks and saves (ingredient-set Jaccard blended with co-cook counts from consenting households).
+   - `taste`: cuisine, category and ingredient affinity from the household taste profile.
+   - `trending`: decayed cooks and saves in the user's country over 7 days, from consenting households, shown only with ≥5 distinct households (k-anonymity).
+   - `quick`: within the time available.
+   - `fresh`: newly published.
+   - `explore`: random eligible recipes with logged propensity.
+3. **Ranking:** score = PRD §13 base (pantry 30, use-soon 20, macro fit 25, taste 15, time 10, disabled parts reweighted) + personalization terms (taste affinity, a Bayesian-smoothed cook-rate quality prior, context fit for meal type × time of day and weekday/weekend, a novelty bonus, a repetition penalty for recently shown or cooked). Every impression logs its feature vector so a learned model (Cycle 5, LightGBM LambdaRank, D-051) can replace the hand weights behind `ml.ranker.enabled` after shadow evaluation.
+4. **Re-ranking:** maximal-marginal-relevance diversity over cuisine, main ingredient and cooking time; no repeats within a session; one exploration slot in five (with `personalization` consent) chosen by Thompson sampling over recipe Beta(cooks+1, impressions−cooks+1), propensity logged.
+5. **Presentation:** a Today top-5 plus Netflix-style rows, each with a grounded reason ("Because you cooked Dal Tadka", "Uses your paneer before it goes off", "Popular in Canada this week", "Ready in 20 minutes").
+Signals (Instagram-style implicit feedback, recency-decayed with a 21-day half-life): cooked +3, saved +2, opened detail +1, dwell on detail >20 s +0.5, skipped −0.3 (contextual, never permanent), hidden −3 (recipe excluded; its category dampened). Intake is never a signal (constitution II).
+Consent: without `personalization` consent, the stages run with taste, history, because-you-cooked and exploration switched off. Collaborative aggregates use only consenting households.
+Cold start: onboarding cuisines, diet and pantry seed the taste profile; popularity and diversity fill the rest.
+Alternatives: an LLM-ranked feed (slow, costly, hard to evaluate, unsafe as a filter); pure collaborative filtering (fails with a small catalog and new users); a single pantry score (the old v0, not personal).
+Revisit when: more than 50,000 consented impressions (train LambdaRank), or more than 2,000 recipes (add an embedding-based retrieval source with pgvector, D-052).
+
+### D-056 — Community "For you" feed reuses the engine but stays off until the Cycle 3 gate
+Accepted · 2026-10-15 · Architect · Social
+Decision: the Following feed is chronological (D-062). A ranked "For you" tab (posts scored by predicted cook-from-post, save and reaction rates, with the same integrity and diet-safety filters) is built behind `social.for_you.enabled`, default off, as the PRD requires a chronological feed first.

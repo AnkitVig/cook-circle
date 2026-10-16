@@ -1,11 +1,78 @@
-from fastapi import FastAPI
+"""FastAPI application: routers, error handling, CORS and security headers."""
 
-from cookcircle_api.health import routes as health_routes
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from cookcircle_api.auth.deps import PublicSession
+from cookcircle_api.common.errors import install_error_handlers
+from cookcircle_api.common.switches import load_switches
+from cookcircle_api.db import dispose_engines
+from cookcircle_api.identity.routes import router as identity_router
+from cookcircle_api.settings import get_settings
+
+MIN_APP_VERSION = "0.1.0"
+
+
+class HealthResponse(BaseModel):
+    status: str
+
+
+class ConfigResponse(BaseModel):
+    switches: dict[str, bool]
+    min_app_version: str
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    await dispose_engines()
+
+
+async def security_headers(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Cache-Control", "no-store")
+    if request.url.scheme == "https":
+        response.headers.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
+    return response
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="CookCircle API", version="0.1.0")
-    app.include_router(health_routes.router)
+    settings = get_settings()
+    app = FastAPI(
+        title="CookCircle API",
+        version="0.1.0",
+        lifespan=lifespan,
+        # Interactive docs only outside production.
+        docs_url=None if settings.environment == "production" else "/docs",
+        redoc_url=None,
+    )
+    install_error_handlers(app)
+    app.middleware("http")(security_headers)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+    )
+
+    @app.get("/v1/health", operation_id="getHealth", tags=["meta"])
+    async def health() -> HealthResponse:
+        return HealthResponse(status="ok")
+
+    @app.get("/v1/config", operation_id="getConfig", tags=["meta"])
+    async def config(session: PublicSession) -> ConfigResponse:
+        """Kill switches for the app, refreshed on foreground (D-041)."""
+        return ConfigResponse(switches=await load_switches(session), min_app_version=MIN_APP_VERSION)
+
+    for router in (identity_router,):
+        app.include_router(router)
     return app
 
 
