@@ -24,7 +24,9 @@ from cookcircle_api.common import housekeeping
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.db import worker_session
 from cookcircle_api.media import jobs as media_jobs
+from cookcircle_api.planning import jobs as planning_jobs
 from cookcircle_api.privacy import jobs as privacy_jobs
+from cookcircle_api.receipts import jobs as receipt_jobs
 from cookcircle_api.recommendations import jobs as rec_jobs
 
 log = structlog.get_logger()
@@ -37,12 +39,19 @@ JOB_HANDLERS: dict[str, Handler] = {
     **housekeeping.JOB_HANDLERS,
     **media_jobs.JOB_HANDLERS,
     **billing_jobs.JOB_HANDLERS,
+    **receipt_jobs.JOB_HANDLERS,
+    **planning_jobs.JOB_HANDLERS,
 }
 TOPIC_HANDLERS: dict[str, list[Handler]] = {}
-for _source in (rec_jobs.TOPIC_HANDLERS, analytics.TOPIC_HANDLERS):
+for _source in (rec_jobs.TOPIC_HANDLERS, analytics.TOPIC_HANDLERS, planning_jobs.TOPIC_HANDLERS):
     for _topic, _handlers in _source.items():
         TOPIC_HANDLERS.setdefault(_topic, []).extend(_handlers)
-SCHEDULE: list[tuple[str, int]] = [*rec_jobs.SCHEDULE, *housekeeping.SCHEDULE, *media_jobs.SCHEDULE]
+SCHEDULE: list[tuple[str, int]] = [
+    *rec_jobs.SCHEDULE,
+    *housekeeping.SCHEDULE,
+    *media_jobs.SCHEDULE,
+    *receipt_jobs.SCHEDULE,
+]
 
 LEASE = timedelta(minutes=5)
 

@@ -19,6 +19,31 @@ export type AcceptInvite = {
 };
 
 /**
+ * AcceptOut
+ */
+export type AcceptOut = {
+    /**
+     * Added Lots
+     */
+    added_lots: Array<string>;
+    /**
+     * Pantry Revision
+     */
+    pantry_revision: number;
+    receipt: ReceiptOut;
+};
+
+/**
+ * AcceptRequest
+ */
+export type AcceptRequest = {
+    /**
+     * Location
+     */
+    location?: 'fridge' | 'freezer' | 'pantry' | 'counter' | 'other' | null;
+};
+
+/**
  * AddItem
  */
 export type AddItem = {
@@ -80,6 +105,54 @@ export type AddResult = {
      * Items
      */
     items: Array<AddedItem>;
+    /**
+     * Pantry Revision
+     */
+    pantry_revision: number;
+};
+
+/**
+ * AddToPantry
+ */
+export type AddToPantry = {
+    /**
+     * Items
+     */
+    items: Array<AddToPantryLine>;
+};
+
+/**
+ * AddToPantryLine
+ */
+export type AddToPantryLine = {
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Location
+     */
+    location?: 'fridge' | 'freezer' | 'pantry' | 'counter' | 'other' | null;
+    /**
+     * Quantity
+     *
+     * What was actually bought; defaults to the list amount (null = unknown)
+     */
+    quantity?: number | string | null;
+    /**
+     * Unit
+     */
+    unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+};
+
+/**
+ * AddToPantryOut
+ */
+export type AddToPantryOut = {
+    /**
+     * Items
+     */
+    items: Array<ShoppingItemOut>;
     /**
      * Pantry Revision
      */
@@ -203,6 +276,81 @@ export type AllergenLink = {
      * Status
      */
     status: 'contains' | 'may_contain' | 'free' | 'unknown';
+};
+
+/**
+ * AvailabilityOut
+ */
+export type AvailabilityOut = {
+    /**
+     * Lots
+     */
+    lots: Array<LotAvailability>;
+    /**
+     * Pantry Revision
+     */
+    pantry_revision: number;
+};
+
+/**
+ * BarcodeFood
+ */
+export type BarcodeFood = {
+    /**
+     * Attribution
+     *
+     * Show on every screen that uses this data
+     */
+    attribution: string;
+    /**
+     * Brand
+     */
+    brand: string | null;
+    /**
+     * Cached
+     */
+    cached: boolean;
+    /**
+     * Fetched At
+     */
+    fetched_at: string;
+    /**
+     * Gtin
+     *
+     * Normalised to 14 digits
+     */
+    gtin: string;
+    /**
+     * Licence
+     */
+    licence: 'ODbL';
+    /**
+     * Needs Confirmation
+     *
+     * The user confirms the product and serving before anything is logged
+     */
+    needs_confirmation?: true;
+    /**
+     * Nutrients Per 100G
+     *
+     * Decimal strings per 100 g (or 100 ml); null = not provided, never 0
+     */
+    nutrients_per_100g: {
+        [key: string]: string | null;
+    };
+    /**
+     * Product Name
+     */
+    product_name: string | null;
+    serving: Serving;
+    /**
+     * Source
+     */
+    source: 'open_food_facts';
+    /**
+     * Source Url
+     */
+    source_url: string | null;
 };
 
 /**
@@ -418,6 +566,12 @@ export type CookConfirm = {
      * Impression Id
      */
     impression_id?: string | null;
+    /**
+     * Meal Plan Item Id
+     *
+     * The planned meal this cook fulfils. After the cook commits, that meal is marked cooked and its soft reservations are released (C2-C).
+     */
+    meal_plan_item_id?: string | null;
     /**
      * Recipe Id
      *
@@ -939,6 +1093,20 @@ export type HouseholdPatch = {
 };
 
 /**
+ * IngredientBrief
+ */
+export type IngredientBrief = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * IngredientDetail
  */
 export type IngredientDetail = {
@@ -1346,6 +1514,204 @@ export type InviteOut = {
 };
 
 /**
+ * LeftoverCreate
+ */
+export type LeftoverCreate = {
+    /**
+     * Cook Event Id
+     */
+    cook_event_id: string;
+    /**
+     * Location
+     */
+    location?: 'fridge' | 'freezer' | 'counter' | 'other';
+    /**
+     * Portions
+     *
+     * Defaults to every portion of the batch not already stored as leftovers
+     */
+    portions?: number | string | null;
+    /**
+     * Stored On
+     */
+    stored_on?: string | null;
+    /**
+     * Use By Hint
+     *
+     * The household's own reminder date. Not a food-safety date.
+     */
+    use_by_hint?: string | null;
+};
+
+/**
+ * LeftoverOut
+ */
+export type LeftoverOut = {
+    /**
+     * Cook Event Id
+     */
+    cook_event_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Location
+     */
+    location: 'fridge' | 'freezer' | 'counter' | 'other';
+    /**
+     * Portions
+     */
+    portions: string;
+    /**
+     * Recipe Id
+     */
+    recipe_id: string | null;
+    /**
+     * Status
+     */
+    status: 'active' | 'finished' | 'discarded';
+    /**
+     * Stored On
+     */
+    stored_on: string;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Use By Hint
+     *
+     * A reminder the household set; not a safety judgement
+     */
+    use_by_hint: string | null;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * LeftoverPatch
+ */
+export type LeftoverPatch = {
+    /**
+     * Expected Version
+     */
+    expected_version: number;
+    /**
+     * Location
+     */
+    location?: 'fridge' | 'freezer' | 'counter' | 'other' | null;
+    /**
+     * Portions
+     */
+    portions?: number | string | null;
+    /**
+     * Use By Hint
+     */
+    use_by_hint?: string | null;
+};
+
+/**
+ * LineCreate
+ */
+export type LineCreate = {
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Quantity
+     */
+    quantity?: number | string | null;
+    /**
+     * Unit
+     */
+    unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+};
+
+/**
+ * LinePatch
+ *
+ * `accepted` confirms the proposal; changing ingredient, amount or unit makes it `edited`.
+ */
+export type LinePatch = {
+    /**
+     * Ingredient Id
+     */
+    ingredient_id?: string | null;
+    /**
+     * Quantity
+     */
+    quantity?: number | string | null;
+    /**
+     * Status
+     */
+    status?: 'accepted' | 'rejected' | null;
+    /**
+     * Unit
+     */
+    unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+};
+
+/**
+ * LotAvailability
+ */
+export type LotAvailability = {
+    /**
+     * Available
+     *
+     * quantity - active reservations, never below 0; null when the amount is unknown
+     */
+    available: string | null;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Lot Id
+     */
+    lot_id: string;
+    /**
+     * Over Reserved
+     *
+     * True when stock was used after planning and now covers less than is reserved
+     */
+    over_reserved: boolean;
+    /**
+     * Quantity
+     *
+     * Physical stock; null = amount unknown
+     */
+    quantity: string | null;
+    /**
+     * Reserved
+     */
+    reserved: string;
+    /**
+     * Unit
+     */
+    unit: string;
+};
+
+/**
  * LotChange
  */
 export type LotChange = {
@@ -1660,6 +2026,32 @@ export type MeOut = {
 };
 
 /**
+ * MealPlanOut
+ */
+export type MealPlanOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Items
+     */
+    items: Array<PlanItemOut>;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Week End
+     */
+    week_end: string;
+    /**
+     * Week Start
+     */
+    week_start: string;
+};
+
+/**
  * MediaOut
  */
 export type MediaOut = {
@@ -1887,6 +2279,130 @@ export type PantryOut = {
      * Pantry Revision
      */
     pantry_revision: number;
+};
+
+/**
+ * PlanItemCreate
+ */
+export type PlanItemCreate = {
+    /**
+     * Accept Partial
+     *
+     * True reserves whatever unreserved stock there is instead of returning 409 over_reservation when known stock is short. The rest goes on the shopping list.
+     */
+    accept_partial?: boolean;
+    /**
+     * Meal Slot
+     */
+    meal_slot: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+    /**
+     * Planned On
+     */
+    planned_on: string;
+    /**
+     * Recipe Id
+     *
+     * Uses the recipe's current version
+     */
+    recipe_id?: string | null;
+    /**
+     * Recipe Version Id
+     */
+    recipe_version_id?: string | null;
+    /**
+     * Servings
+     */
+    servings: number | string;
+};
+
+/**
+ * PlanItemOut
+ */
+export type PlanItemOut = {
+    /**
+     * Cook Event Id
+     */
+    cook_event_id: string | null;
+    /**
+     * Emoji
+     */
+    emoji: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Meal Slot
+     */
+    meal_slot: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+    /**
+     * Planned On
+     */
+    planned_on: string;
+    /**
+     * Recipe Id
+     *
+     * Null if the recipe is no longer visible to you
+     */
+    recipe_id: string | null;
+    /**
+     * Recipe Version Id
+     */
+    recipe_version_id: string;
+    /**
+     * Reservations
+     *
+     * Only for planned items; a cooked or skipped item holds nothing
+     */
+    reservations: Array<ReservationLine>;
+    /**
+     * Servings
+     */
+    servings: string;
+    /**
+     * Status
+     */
+    status: 'planned' | 'cooked' | 'skipped';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version
+     */
+    version: number;
+};
+
+/**
+ * PlanItemPatch
+ *
+ * Omitted fields are unchanged. `cooked` is set only by confirming a cook.
+ */
+export type PlanItemPatch = {
+    /**
+     * Accept Partial
+     */
+    accept_partial?: boolean;
+    /**
+     * Expected Version
+     */
+    expected_version: number;
+    /**
+     * Meal Slot
+     */
+    meal_slot?: 'breakfast' | 'lunch' | 'dinner' | 'snack' | null;
+    /**
+     * Planned On
+     */
+    planned_on?: string | null;
+    /**
+     * Servings
+     */
+    servings?: number | string | null;
+    /**
+     * Status
+     */
+    status?: 'planned' | 'skipped' | null;
 };
 
 /**
@@ -2130,6 +2646,140 @@ export type Reason = {
     params: {
         [key: string]: string;
     };
+};
+
+/**
+ * ReceiptLineOut
+ */
+export type ReceiptLineOut = {
+    /**
+     * Confidence
+     *
+     * 0 to 1 confidence in the proposed match; shown to the user
+     */
+    confidence: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * What you confirmed (or edited)
+     */
+    ingredient: IngredientBrief | null;
+    /**
+     * Pantry Lot Id
+     *
+     * Set once the accepted line was added to the pantry
+     */
+    pantry_lot_id: string | null;
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * A suggestion only; you confirm it
+     */
+    proposed_ingredient: IngredientBrief | null;
+    /**
+     * Quantity
+     *
+     * Purchased amount; null = unknown
+     */
+    quantity: string | null;
+    /**
+     * Raw Text
+     */
+    raw_text: string;
+    /**
+     * Status
+     */
+    status: 'proposed' | 'accepted' | 'rejected' | 'edited';
+    /**
+     * Unit
+     */
+    unit: string | null;
+};
+
+/**
+ * ReceiptOut
+ */
+export type ReceiptOut = {
+    /**
+     * Accepted At
+     */
+    accepted_at: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Fallback Reason
+     *
+     * Why lines must be entered manually, if they must
+     */
+    fallback_reason: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Image Available
+     *
+     * False after the retention period (30 days) or deletion
+     */
+    image_available: boolean;
+    /**
+     * Lines
+     */
+    lines: Array<ReceiptLineOut>;
+    /**
+     * Purchased On
+     */
+    purchased_on: string | null;
+    /**
+     * Retailer
+     */
+    retailer: string | null;
+    /**
+     * Status
+     */
+    status: 'processing' | 'ready_for_review' | 'needs_manual_entry' | 'completed';
+};
+
+/**
+ * ReceiptPatch
+ */
+export type ReceiptPatch = {
+    /**
+     * Purchased On
+     */
+    purchased_on?: string | null;
+    /**
+     * Retailer
+     */
+    retailer?: string | null;
+};
+
+/**
+ * ReceiptSummary
+ */
+export type ReceiptSummary = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Line Count
+     */
+    line_count: number;
+    /**
+     * Status
+     */
+    status: 'processing' | 'ready_for_review' | 'needs_manual_entry' | 'completed';
 };
 
 /**
@@ -2486,6 +3136,58 @@ export type RepointIn = {
 };
 
 /**
+ * ReservationLine
+ */
+export type ReservationLine = {
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Ingredient Name
+     */
+    ingredient_name: string | null;
+    /**
+     * Lots
+     */
+    lots: Array<ReservedLot>;
+    /**
+     * Needed
+     *
+     * Scaled recipe amount; null = to taste or mixed units
+     */
+    needed: string | null;
+    /**
+     * Outcome
+     */
+    outcome: 'reserved' | 'short' | 'not_in_pantry' | 'check_pantry';
+    /**
+     * Reserved
+     *
+     * Soft hold on known stock; physical stock is unchanged
+     */
+    reserved: string;
+    /**
+     * Unit
+     */
+    unit: string | null;
+};
+
+/**
+ * ReservedLot
+ */
+export type ReservedLot = {
+    /**
+     * Lot Id
+     */
+    lot_id: string;
+    /**
+     * Quantity
+     */
+    quantity: string;
+};
+
+/**
  * Restored
  */
 export type Restored = {
@@ -2573,6 +3275,214 @@ export type SavedOut = {
      * Title
      */
     title: string;
+};
+
+/**
+ * Serving
+ */
+export type Serving = {
+    /**
+     * Description
+     *
+     * As printed by the source, e.g. '30 g (2 crackers)'
+     */
+    description: string | null;
+    /**
+     * Quantity
+     */
+    quantity: string | null;
+    /**
+     * Unit
+     */
+    unit: 'g' | 'ml' | null;
+};
+
+/**
+ * ShoppingItemCreate
+ */
+export type ShoppingItemCreate = {
+    /**
+     * Ingredient Id
+     */
+    ingredient_id?: string | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Quantity
+     */
+    quantity?: number | string | null;
+    /**
+     * Unit
+     */
+    unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+};
+
+/**
+ * ShoppingItemOut
+ */
+export type ShoppingItemOut = {
+    /**
+     * Added To Pantry At
+     *
+     * Set only by the explicit add-to-pantry action; ticking never adds stock
+     */
+    added_to_pantry_at: string | null;
+    /**
+     * Checked
+     */
+    checked: boolean;
+    /**
+     * Checked At
+     */
+    checked_at: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string | null;
+    /**
+     * Kind
+     */
+    kind: 'to_buy' | 'check_pantry';
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Pantry Lot Id
+     */
+    pantry_lot_id: string | null;
+    /**
+     * Position
+     */
+    position: number;
+    /**
+     * Quantity
+     *
+     * Null for check_pantry lines or when unknown
+     */
+    quantity: string | null;
+    /**
+     * Source
+     */
+    source: 'plan' | 'manual';
+    /**
+     * Unit
+     */
+    unit: string | null;
+};
+
+/**
+ * ShoppingItemPatch
+ */
+export type ShoppingItemPatch = {
+    /**
+     * Checked
+     */
+    checked?: boolean | null;
+    /**
+     * Label
+     */
+    label?: string | null;
+    /**
+     * Quantity
+     */
+    quantity?: number | string | null;
+    /**
+     * Unit
+     */
+    unit?: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup' | null;
+};
+
+/**
+ * ShoppingListCreate
+ */
+export type ShoppingListCreate = {
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * ShoppingListOut
+ */
+export type ShoppingListOut = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Items
+     */
+    items: Array<ShoppingItemOut>;
+    /**
+     * Meal Plan Id
+     */
+    meal_plan_id: string | null;
+    /**
+     * Status
+     */
+    status: 'active' | 'archived';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Version
+     */
+    version: number;
+    /**
+     * Week Start
+     */
+    week_start: string | null;
+};
+
+/**
+ * ShoppingListSummary
+ */
+export type ShoppingListSummary = {
+    /**
+     * Checked Count
+     */
+    checked_count: number;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Item Count
+     */
+    item_count: number;
+    /**
+     * Meal Plan Id
+     */
+    meal_plan_id: string | null;
+    /**
+     * Status
+     */
+    status: 'active' | 'archived';
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
 };
 
 /**
@@ -4292,6 +5202,50 @@ export type UndoCookResponses = {
 
 export type UndoCookResponse = UndoCookResponses[keyof UndoCookResponses];
 
+export type LookupBarcodeData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gtin
+         *
+         * GTIN-8, UPC-A, EAN-13 or GTIN-14
+         */
+        gtin: string;
+    };
+    query?: never;
+    url: '/v1/foods/barcode/{gtin}';
+};
+
+export type LookupBarcodeErrors = {
+    /**
+     * barcode_unavailable or product_not_found
+     */
+    404: unknown;
+    /**
+     * invalid_gtin
+     */
+    422: unknown;
+    /**
+     * lookup_failed (fall back to manual entry)
+     */
+    503: unknown;
+};
+
+export type LookupBarcodeResponses = {
+    /**
+     * Successful Response
+     */
+    200: BarcodeFood;
+};
+
+export type LookupBarcodeResponse = LookupBarcodeResponses[keyof LookupBarcodeResponses];
+
 export type SearchFoodsData = {
     body?: never;
     headers?: {
@@ -4881,6 +5835,153 @@ export type AcceptInviteResponses = {
 };
 
 export type AcceptInviteResponse = AcceptInviteResponses[keyof AcceptInviteResponses];
+
+export type ListLeftoversData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Include Closed
+         */
+        include_closed?: boolean;
+    };
+    url: '/v1/leftovers';
+};
+
+export type ListLeftoversErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListLeftoversError = ListLeftoversErrors[keyof ListLeftoversErrors];
+
+export type ListLeftoversResponses = {
+    /**
+     * Response Listleftovers
+     *
+     * Successful Response
+     */
+    200: Array<LeftoverOut>;
+};
+
+export type ListLeftoversResponse = ListLeftoversResponses[keyof ListLeftoversResponses];
+
+export type CreateLeftoversData = {
+    body: LeftoverCreate;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/leftovers';
+};
+
+export type CreateLeftoversErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateLeftoversError = CreateLeftoversErrors[keyof CreateLeftoversErrors];
+
+export type CreateLeftoversResponses = {
+    /**
+     * Successful Response
+     */
+    201: LeftoverOut;
+};
+
+export type CreateLeftoversResponse = CreateLeftoversResponses[keyof CreateLeftoversResponses];
+
+export type UpdateLeftoversData = {
+    body: LeftoverPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/v1/leftovers/{batch_id}';
+};
+
+export type UpdateLeftoversErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateLeftoversError = UpdateLeftoversErrors[keyof UpdateLeftoversErrors];
+
+export type UpdateLeftoversResponses = {
+    /**
+     * Successful Response
+     */
+    200: LeftoverOut;
+};
+
+export type UpdateLeftoversResponse = UpdateLeftoversResponses[keyof UpdateLeftoversResponses];
+
+export type DiscardLeftoversData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Batch Id
+         */
+        batch_id: string;
+    };
+    query?: never;
+    url: '/v1/leftovers/{batch_id}/discard';
+};
+
+export type DiscardLeftoversErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DiscardLeftoversError = DiscardLeftoversErrors[keyof DiscardLeftoversErrors];
+
+export type DiscardLeftoversResponses = {
+    /**
+     * Successful Response
+     */
+    200: LeftoverOut;
+};
+
+export type DiscardLeftoversResponse = DiscardLeftoversResponses[keyof DiscardLeftoversResponses];
 
 export type GetMeData = {
     body?: never;
@@ -5475,6 +6576,254 @@ export type UpdateTargetsResponses = {
 
 export type UpdateTargetsResponse = UpdateTargetsResponses[keyof UpdateTargetsResponses];
 
+export type DeleteMealPlanItemData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/v1/meal-plan-items/{item_id}';
+};
+
+export type DeleteMealPlanItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteMealPlanItemError = DeleteMealPlanItemErrors[keyof DeleteMealPlanItemErrors];
+
+export type DeleteMealPlanItemResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMealPlanItemResponse = DeleteMealPlanItemResponses[keyof DeleteMealPlanItemResponses];
+
+export type UpdateMealPlanItemData = {
+    body: PlanItemPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/v1/meal-plan-items/{item_id}';
+};
+
+export type UpdateMealPlanItemErrors = {
+    /**
+     * over_reservation (with `lines`), stale_version or request_in_progress
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateMealPlanItemError = UpdateMealPlanItemErrors[keyof UpdateMealPlanItemErrors];
+
+export type UpdateMealPlanItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: PlanItemOut;
+};
+
+export type UpdateMealPlanItemResponse = UpdateMealPlanItemResponses[keyof UpdateMealPlanItemResponses];
+
+export type GetMealPlanData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Week Start
+         *
+         * First day of the plan week (any weekday; the week is 7 days)
+         */
+        week_start: string;
+    };
+    query?: never;
+    url: '/v1/meal-plans/{week_start}';
+};
+
+export type GetMealPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMealPlanError = GetMealPlanErrors[keyof GetMealPlanErrors];
+
+export type GetMealPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: MealPlanOut;
+};
+
+export type GetMealPlanResponse = GetMealPlanResponses[keyof GetMealPlanResponses];
+
+export type CreateMealPlanData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Week Start
+         *
+         * First day of the plan week (any weekday; the week is 7 days)
+         */
+        week_start: string;
+    };
+    query?: never;
+    url: '/v1/meal-plans/{week_start}';
+};
+
+export type CreateMealPlanErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateMealPlanError = CreateMealPlanErrors[keyof CreateMealPlanErrors];
+
+export type CreateMealPlanResponses = {
+    /**
+     * Successful Response
+     */
+    200: MealPlanOut;
+    /**
+     * Created
+     */
+    201: MealPlanOut;
+};
+
+export type CreateMealPlanResponse = CreateMealPlanResponses[keyof CreateMealPlanResponses];
+
+export type AddMealPlanItemData = {
+    body: PlanItemCreate;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Week Start
+         *
+         * First day of the plan week (any weekday; the week is 7 days)
+         */
+        week_start: string;
+    };
+    query?: never;
+    url: '/v1/meal-plans/{week_start}/items';
+};
+
+export type AddMealPlanItemErrors = {
+    /**
+     * over_reservation (with `lines`), stale_version or request_in_progress
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddMealPlanItemError = AddMealPlanItemErrors[keyof AddMealPlanItemErrors];
+
+export type AddMealPlanItemResponses = {
+    /**
+     * Successful Response
+     */
+    201: PlanItemOut;
+};
+
+export type AddMealPlanItemResponse = AddMealPlanItemResponses[keyof AddMealPlanItemResponses];
+
+export type GenerateShoppingListData = {
+    body?: never;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Week Start
+         *
+         * First day of the plan week (any weekday; the week is 7 days)
+         */
+        week_start: string;
+    };
+    query?: never;
+    url: '/v1/meal-plans/{week_start}/shopping-list';
+};
+
+export type GenerateShoppingListErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GenerateShoppingListError = GenerateShoppingListErrors[keyof GenerateShoppingListErrors];
+
+export type GenerateShoppingListResponses = {
+    /**
+     * Successful Response
+     */
+    201: ShoppingListOut;
+};
+
+export type GenerateShoppingListResponse = GenerateShoppingListResponses[keyof GenerateShoppingListResponses];
+
 export type GetPublicMediaVariantData = {
     body?: never;
     path: {
@@ -5715,6 +7064,37 @@ export type GetPantryResponses = {
 
 export type GetPantryResponse = GetPantryResponses[keyof GetPantryResponses];
 
+export type GetPantryAvailabilityData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/pantry/availability';
+};
+
+export type GetPantryAvailabilityErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetPantryAvailabilityError = GetPantryAvailabilityErrors[keyof GetPantryAvailabilityErrors];
+
+export type GetPantryAvailabilityResponses = {
+    /**
+     * Successful Response
+     */
+    200: AvailabilityOut;
+};
+
+export type GetPantryAvailabilityResponse = GetPantryAvailabilityResponses[keyof GetPantryAvailabilityResponses];
+
 export type AddPantryItemsData = {
     body: AddItems;
     headers?: {
@@ -5832,6 +7212,357 @@ export type UpdatePantryLotResponses = {
 };
 
 export type UpdatePantryLotResponse = UpdatePantryLotResponses[keyof UpdatePantryLotResponses];
+
+export type ListReceiptsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/receipts';
+};
+
+export type ListReceiptsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListReceiptsError = ListReceiptsErrors[keyof ListReceiptsErrors];
+
+export type ListReceiptsResponses = {
+    /**
+     * Response Listreceipts
+     *
+     * Successful Response
+     */
+    200: Array<ReceiptSummary>;
+};
+
+export type ListReceiptsResponse = ListReceiptsResponses[keyof ListReceiptsResponses];
+
+export type UploadReceiptData = {
+    /**
+     * The receipt photo as raw bytes (≤ 10 MB). Content-Type must match the image.
+     */
+    body: Blob | File;
+    headers?: {
+        /**
+         * Content-Type
+         */
+        'content-type'?: string;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/receipts';
+};
+
+export type UploadReceiptErrors = {
+    /**
+     * duplicate_receipt
+     */
+    409: unknown;
+    /**
+     * too_large
+     */
+    413: unknown;
+    /**
+     * unsupported_image
+     */
+    415: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UploadReceiptError = UploadReceiptErrors[keyof UploadReceiptErrors];
+
+export type UploadReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    202: ReceiptOut;
+};
+
+export type UploadReceiptResponse = UploadReceiptResponses[keyof UploadReceiptResponses];
+
+export type DeleteReceiptData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}';
+};
+
+export type DeleteReceiptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteReceiptError = DeleteReceiptErrors[keyof DeleteReceiptErrors];
+
+export type DeleteReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteReceiptResponse = DeleteReceiptResponses[keyof DeleteReceiptResponses];
+
+export type GetReceiptData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}';
+};
+
+export type GetReceiptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetReceiptError = GetReceiptErrors[keyof GetReceiptErrors];
+
+export type GetReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReceiptOut;
+};
+
+export type GetReceiptResponse = GetReceiptResponses[keyof GetReceiptResponses];
+
+export type UpdateReceiptData = {
+    body: ReceiptPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}';
+};
+
+export type UpdateReceiptErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateReceiptError = UpdateReceiptErrors[keyof UpdateReceiptErrors];
+
+export type UpdateReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReceiptOut;
+};
+
+export type UpdateReceiptResponse = UpdateReceiptResponses[keyof UpdateReceiptResponses];
+
+export type AcceptReceiptData = {
+    body: AcceptRequest;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}/accept';
+};
+
+export type AcceptReceiptErrors = {
+    /**
+     * lines_unreviewed, already_accepted, still_processing
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AcceptReceiptError = AcceptReceiptErrors[keyof AcceptReceiptErrors];
+
+export type AcceptReceiptResponses = {
+    /**
+     * Successful Response
+     */
+    200: AcceptOut;
+};
+
+export type AcceptReceiptResponse = AcceptReceiptResponses[keyof AcceptReceiptResponses];
+
+export type GetReceiptImageData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}/image';
+};
+
+export type GetReceiptImageErrors = {
+    /**
+     * image_deleted
+     */
+    410: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetReceiptImageError = GetReceiptImageErrors[keyof GetReceiptImageErrors];
+
+export type GetReceiptImageResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type AddReceiptLineData = {
+    body: LineCreate;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}/lines';
+};
+
+export type AddReceiptLineErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddReceiptLineError = AddReceiptLineErrors[keyof AddReceiptLineErrors];
+
+export type AddReceiptLineResponses = {
+    /**
+     * Successful Response
+     */
+    201: ReceiptOut;
+};
+
+export type AddReceiptLineResponse = AddReceiptLineResponses[keyof AddReceiptLineResponses];
+
+export type UpdateReceiptLineData = {
+    body: LinePatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Receipt Id
+         */
+        receipt_id: string;
+        /**
+         * Line Id
+         */
+        line_id: string;
+    };
+    query?: never;
+    url: '/v1/receipts/{receipt_id}/lines/{line_id}';
+};
+
+export type UpdateReceiptLineErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateReceiptLineError = UpdateReceiptLineErrors[keyof UpdateReceiptLineErrors];
+
+export type UpdateReceiptLineResponses = {
+    /**
+     * Successful Response
+     */
+    200: ReceiptOut;
+};
+
+export type UpdateReceiptLineResponse = UpdateReceiptLineResponses[keyof UpdateReceiptLineResponses];
 
 export type ListRecipesData = {
     body?: never;
@@ -6013,3 +7744,347 @@ export type UndoRecommendationFeedbackResponses = {
 };
 
 export type UndoRecommendationFeedbackResponse = UndoRecommendationFeedbackResponses[keyof UndoRecommendationFeedbackResponses];
+
+export type ListShoppingListsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/shopping-lists';
+};
+
+export type ListShoppingListsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListShoppingListsError = ListShoppingListsErrors[keyof ListShoppingListsErrors];
+
+export type ListShoppingListsResponses = {
+    /**
+     * Response Listshoppinglists
+     *
+     * Successful Response
+     */
+    200: Array<ShoppingListSummary>;
+};
+
+export type ListShoppingListsResponse = ListShoppingListsResponses[keyof ListShoppingListsResponses];
+
+export type CreateShoppingListData = {
+    body: ShoppingListCreate;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/shopping-lists';
+};
+
+export type CreateShoppingListErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateShoppingListError = CreateShoppingListErrors[keyof CreateShoppingListErrors];
+
+export type CreateShoppingListResponses = {
+    /**
+     * Successful Response
+     */
+    201: ShoppingListOut;
+};
+
+export type CreateShoppingListResponse = CreateShoppingListResponses[keyof CreateShoppingListResponses];
+
+export type GetShoppingListData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}';
+};
+
+export type GetShoppingListErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetShoppingListError = GetShoppingListErrors[keyof GetShoppingListErrors];
+
+export type GetShoppingListResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShoppingListOut;
+};
+
+export type GetShoppingListResponse = GetShoppingListResponses[keyof GetShoppingListResponses];
+
+export type AddShoppingItemsToPantryData = {
+    body: AddToPantry;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/add-to-pantry';
+};
+
+export type AddShoppingItemsToPantryErrors = {
+    /**
+     * already_added or request_in_progress
+     */
+    409: unknown;
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddShoppingItemsToPantryError = AddShoppingItemsToPantryErrors[keyof AddShoppingItemsToPantryErrors];
+
+export type AddShoppingItemsToPantryResponses = {
+    /**
+     * Successful Response
+     */
+    200: AddToPantryOut;
+};
+
+export type AddShoppingItemsToPantryResponse = AddShoppingItemsToPantryResponses[keyof AddShoppingItemsToPantryResponses];
+
+export type ExportShoppingListPdfData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/export.pdf';
+};
+
+export type ExportShoppingListPdfErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportShoppingListPdfError = ExportShoppingListPdfErrors[keyof ExportShoppingListPdfErrors];
+
+export type ExportShoppingListPdfResponses = {
+    /**
+     * Printable list
+     */
+    200: Blob | File;
+};
+
+export type ExportShoppingListPdfResponse = ExportShoppingListPdfResponses[keyof ExportShoppingListPdfResponses];
+
+export type ExportShoppingListTextData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/export.txt';
+};
+
+export type ExportShoppingListTextErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ExportShoppingListTextError = ExportShoppingListTextErrors[keyof ExportShoppingListTextErrors];
+
+export type ExportShoppingListTextResponses = {
+    /**
+     * Plain text for share sheet and copy
+     */
+    200: unknown;
+};
+
+export type AddShoppingItemData = {
+    body: ShoppingItemCreate;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/items';
+};
+
+export type AddShoppingItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddShoppingItemError = AddShoppingItemErrors[keyof AddShoppingItemErrors];
+
+export type AddShoppingItemResponses = {
+    /**
+     * Successful Response
+     */
+    201: ShoppingItemOut;
+};
+
+export type AddShoppingItemResponse = AddShoppingItemResponses[keyof AddShoppingItemResponses];
+
+export type DeleteShoppingItemData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/items/{item_id}';
+};
+
+export type DeleteShoppingItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteShoppingItemError = DeleteShoppingItemErrors[keyof DeleteShoppingItemErrors];
+
+export type DeleteShoppingItemResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteShoppingItemResponse = DeleteShoppingItemResponses[keyof DeleteShoppingItemResponses];
+
+export type UpdateShoppingItemData = {
+    body: ShoppingItemPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * List Id
+         */
+        list_id: string;
+        /**
+         * Item Id
+         */
+        item_id: string;
+    };
+    query?: never;
+    url: '/v1/shopping-lists/{list_id}/items/{item_id}';
+};
+
+export type UpdateShoppingItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateShoppingItemError = UpdateShoppingItemErrors[keyof UpdateShoppingItemErrors];
+
+export type UpdateShoppingItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ShoppingItemOut;
+};
+
+export type UpdateShoppingItemResponse = UpdateShoppingItemResponses[keyof UpdateShoppingItemResponses];

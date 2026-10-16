@@ -30,6 +30,7 @@ from cookcircle_api.pantry.service import (
     record_movement,
     touch,
 )
+from cookcircle_api.planning.links import require_open_plan_item
 
 
 @dataclass(frozen=True)
@@ -214,6 +215,10 @@ async def confirm(
         ).first()
         if own is None:
             raise ApiError(422, "unknown_impression", "That recommendation isn't one of yours")
+    if body.meal_plan_item_id is not None:
+        await require_open_plan_item(
+            session, household_id=household_id, item_id=body.meal_plan_item_id, recipe_id=recipe.recipe_id
+        )
     needs = recipe.needs(body.servings)
     lots = await lock_lots_for_ingredients(session, household_id, [n.ingredient_id for n in needs])
     lines = plan(needs, _views(lots), body.used)
@@ -312,19 +317,18 @@ async def confirm(
         else await pantry_revision(session, household_id)
     )
     # Identifiers only: nutrition values never travel in events (constitution II).
-    await emit(
-        session,
-        "cook.confirmed",
-        {
-            "cook_event_id": str(cook.id),
-            "recipe_id": str(recipe.recipe_id),
-            "recipe_version_id": str(recipe.version_id),
-            "household_id": str(household_id),
-            "actor_id": str(actor_id),
-            "impression_id": str(body.impression_id) if body.impression_id else None,
-        },
-        household_id=household_id,
-    )
+    event: dict[str, Any] = {
+        "cook_event_id": str(cook.id),
+        "recipe_id": str(recipe.recipe_id),
+        "recipe_version_id": str(recipe.version_id),
+        "household_id": str(household_id),
+        "actor_id": str(actor_id),
+        "impression_id": str(body.impression_id) if body.impression_id else None,
+    }
+    if body.meal_plan_item_id is not None:
+        # The planning handler marks the meal cooked and releases its reservations (C2-C).
+        event["meal_plan_item_id"] = str(body.meal_plan_item_id)
+    await emit(session, "cook.confirmed", event, household_id=household_id)
     return s.CookEventOut(
         cook_event_id=cook.id,
         status="confirmed",

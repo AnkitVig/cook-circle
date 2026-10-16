@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, GetConfigData, GetConfigResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses } from './types.gen';
+import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptReceiptData, AcceptReceiptErrors, AcceptReceiptResponses, AddMealPlanItemData, AddMealPlanItemErrors, AddMealPlanItemResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AddReceiptLineData, AddReceiptLineErrors, AddReceiptLineResponses, AddShoppingItemData, AddShoppingItemErrors, AddShoppingItemResponses, AddShoppingItemsToPantryData, AddShoppingItemsToPantryErrors, AddShoppingItemsToPantryResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateLeftoversData, CreateLeftoversErrors, CreateLeftoversResponses, CreateMealPlanData, CreateMealPlanErrors, CreateMealPlanResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, CreateShoppingListData, CreateShoppingListErrors, CreateShoppingListResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMealPlanItemData, DeleteMealPlanItemErrors, DeleteMealPlanItemResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, DeleteShoppingItemData, DeleteShoppingItemErrors, DeleteShoppingItemResponses, DiscardLeftoversData, DiscardLeftoversErrors, DiscardLeftoversResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, ExportShoppingListPdfData, ExportShoppingListPdfErrors, ExportShoppingListPdfResponses, ExportShoppingListTextData, ExportShoppingListTextErrors, ExportShoppingListTextResponses, GenerateShoppingListData, GenerateShoppingListErrors, GenerateShoppingListResponses, GetConfigData, GetConfigResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMealPlanData, GetMealPlanErrors, GetMealPlanResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryAvailabilityData, GetPantryAvailabilityErrors, GetPantryAvailabilityResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetReceiptData, GetReceiptErrors, GetReceiptImageData, GetReceiptImageErrors, GetReceiptImageResponses, GetReceiptResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, GetShoppingListData, GetShoppingListErrors, GetShoppingListResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLeftoversData, ListLeftoversErrors, ListLeftoversResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, ListShoppingListsData, ListShoppingListsErrors, ListShoppingListsResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, LookupBarcodeData, LookupBarcodeErrors, LookupBarcodeResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateLeftoversData, UpdateLeftoversErrors, UpdateLeftoversResponses, UpdateMealPlanItemData, UpdateMealPlanItemErrors, UpdateMealPlanItemResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptLineData, UpdateReceiptLineErrors, UpdateReceiptLineResponses, UpdateReceiptResponses, UpdateShoppingItemData, UpdateShoppingItemErrors, UpdateShoppingItemResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses, UploadReceiptData, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -331,6 +331,11 @@ export const previewCook = <ThrowOnError extends boolean = false>(options: Optio
 export const undoCook = <ThrowOnError extends boolean = false>(options: Options<UndoCookData, ThrowOnError>): RequestResult<UndoCookResponses, UndoCookErrors, ThrowOnError> => (options.client ?? client).post<UndoCookResponses, UndoCookErrors, ThrowOnError>({ url: '/v1/cook-events/{cook_event_id}/undo', ...options });
 
 /**
+ * Lookup Barcode
+ */
+export const lookupBarcode = <ThrowOnError extends boolean = false>(options: Options<LookupBarcodeData, ThrowOnError>): RequestResult<LookupBarcodeResponses, LookupBarcodeErrors, ThrowOnError> => (options.client ?? client).get<LookupBarcodeResponses, LookupBarcodeErrors, ThrowOnError>({ url: '/v1/foods/barcode/{gtin}', ...options });
+
+/**
  * Search Foods
  *
  * Reviewed catalog foods for quick intake logging (FR-09), with their source label.
@@ -472,6 +477,42 @@ export const acceptInvite = <ThrowOnError extends boolean = false>(options: Opti
         ...options.headers
     }
 });
+
+/**
+ * List Leftovers
+ */
+export const listLeftovers = <ThrowOnError extends boolean = false>(options?: Options<ListLeftoversData, ThrowOnError>): RequestResult<ListLeftoversResponses, ListLeftoversErrors, ThrowOnError> => (options?.client ?? client).get<ListLeftoversResponses, ListLeftoversErrors, ThrowOnError>({ url: '/v1/leftovers', ...options });
+
+/**
+ * Create Leftovers
+ *
+ * Keep remaining portions of a cook as leftovers. Never touches the raw-ingredient pantry.
+ */
+export const createLeftovers = <ThrowOnError extends boolean = false>(options: Options<CreateLeftoversData, ThrowOnError>): RequestResult<CreateLeftoversResponses, CreateLeftoversErrors, ThrowOnError> => (options.client ?? client).post<CreateLeftoversResponses, CreateLeftoversErrors, ThrowOnError>({
+    url: '/v1/leftovers',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update Leftovers
+ */
+export const updateLeftovers = <ThrowOnError extends boolean = false>(options: Options<UpdateLeftoversData, ThrowOnError>): RequestResult<UpdateLeftoversResponses, UpdateLeftoversErrors, ThrowOnError> => (options.client ?? client).patch<UpdateLeftoversResponses, UpdateLeftoversErrors, ThrowOnError>({
+    url: '/v1/leftovers/{batch_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Discard Leftovers
+ */
+export const discardLeftovers = <ThrowOnError extends boolean = false>(options: Options<DiscardLeftoversData, ThrowOnError>): RequestResult<DiscardLeftoversResponses, DiscardLeftoversErrors, ThrowOnError> => (options.client ?? client).post<DiscardLeftoversResponses, DiscardLeftoversErrors, ThrowOnError>({ url: '/v1/leftovers/{batch_id}/discard', ...options });
 
 /**
  * Get Me
@@ -621,6 +662,58 @@ export const updateTargets = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * Delete Meal Plan Item
+ */
+export const deleteMealPlanItem = <ThrowOnError extends boolean = false>(options: Options<DeleteMealPlanItemData, ThrowOnError>): RequestResult<DeleteMealPlanItemResponses, DeleteMealPlanItemErrors, ThrowOnError> => (options.client ?? client).delete<DeleteMealPlanItemResponses, DeleteMealPlanItemErrors, ThrowOnError>({ url: '/v1/meal-plan-items/{item_id}', ...options });
+
+/**
+ * Update Meal Plan Item
+ *
+ * Move, resize or skip a planned meal. Skipping releases its reservations.
+ */
+export const updateMealPlanItem = <ThrowOnError extends boolean = false>(options: Options<UpdateMealPlanItemData, ThrowOnError>): RequestResult<UpdateMealPlanItemResponses, UpdateMealPlanItemErrors, ThrowOnError> => (options.client ?? client).patch<UpdateMealPlanItemResponses, UpdateMealPlanItemErrors, ThrowOnError>({
+    url: '/v1/meal-plan-items/{item_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Meal Plan
+ */
+export const getMealPlan = <ThrowOnError extends boolean = false>(options: Options<GetMealPlanData, ThrowOnError>): RequestResult<GetMealPlanResponses, GetMealPlanErrors, ThrowOnError> => (options.client ?? client).get<GetMealPlanResponses, GetMealPlanErrors, ThrowOnError>({ url: '/v1/meal-plans/{week_start}', ...options });
+
+/**
+ * Create Meal Plan
+ *
+ * Create the week's plan, or return it if it exists (safe to retry).
+ */
+export const createMealPlan = <ThrowOnError extends boolean = false>(options: Options<CreateMealPlanData, ThrowOnError>): RequestResult<CreateMealPlanResponses, CreateMealPlanErrors, ThrowOnError> => (options.client ?? client).put<CreateMealPlanResponses, CreateMealPlanErrors, ThrowOnError>({ url: '/v1/meal-plans/{week_start}', ...options });
+
+/**
+ * Add Meal Plan Item
+ *
+ * Plan a meal and softly reserve the known stock it needs. Physical stock is unchanged.
+ */
+export const addMealPlanItem = <ThrowOnError extends boolean = false>(options: Options<AddMealPlanItemData, ThrowOnError>): RequestResult<AddMealPlanItemResponses, AddMealPlanItemErrors, ThrowOnError> => (options.client ?? client).post<AddMealPlanItemResponses, AddMealPlanItemErrors, ThrowOnError>({
+    url: '/v1/meal-plans/{week_start}/items',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Generate Shopping List
+ *
+ * Create or refresh the week's list: needs - held stock - free known stock.
+ */
+export const generateShoppingList = <ThrowOnError extends boolean = false>(options: Options<GenerateShoppingListData, ThrowOnError>): RequestResult<GenerateShoppingListResponses, GenerateShoppingListErrors, ThrowOnError> => (options.client ?? client).post<GenerateShoppingListResponses, GenerateShoppingListErrors, ThrowOnError>({ url: '/v1/meal-plans/{week_start}/shopping-list', ...options });
+
+/**
  * Get Public Variant
  *
  * Public variant bytes for local setups without a CDN. Only published, public assets.
@@ -669,6 +762,13 @@ export const getMediaVariant = <ThrowOnError extends boolean = false>(options: O
 export const getPantry = <ThrowOnError extends boolean = false>(options?: Options<GetPantryData, ThrowOnError>): RequestResult<GetPantryResponses, GetPantryErrors, ThrowOnError> => (options?.client ?? client).get<GetPantryResponses, GetPantryErrors, ThrowOnError>({ url: '/v1/pantry', ...options });
 
 /**
+ * Get Pantry Availability
+ *
+ * Per lot: physical quantity, what planned meals hold, and what is still free.
+ */
+export const getPantryAvailability = <ThrowOnError extends boolean = false>(options?: Options<GetPantryAvailabilityData, ThrowOnError>): RequestResult<GetPantryAvailabilityResponses, GetPantryAvailabilityErrors, ThrowOnError> => (options?.client ?? client).get<GetPantryAvailabilityResponses, GetPantryAvailabilityErrors, ThrowOnError>({ url: '/v1/pantry/availability', ...options });
+
+/**
  * Add Pantry Items
  *
  * Add stock. Staples are only ever added when the user sends them explicitly (FR-03).
@@ -694,6 +794,97 @@ export const deletePantryLot = <ThrowOnError extends boolean = false>(options: O
  */
 export const updatePantryLot = <ThrowOnError extends boolean = false>(options: Options<UpdatePantryLotData, ThrowOnError>): RequestResult<UpdatePantryLotResponses, UpdatePantryLotErrors, ThrowOnError> => (options.client ?? client).patch<UpdatePantryLotResponses, UpdatePantryLotErrors, ThrowOnError>({
     url: '/v1/pantry/lots/{lot_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Receipts
+ */
+export const listReceipts = <ThrowOnError extends boolean = false>(options?: Options<ListReceiptsData, ThrowOnError>): RequestResult<ListReceiptsResponses, ListReceiptsErrors, ThrowOnError> => (options?.client ?? client).get<ListReceiptsResponses, ListReceiptsErrors, ThrowOnError>({ url: '/v1/receipts', ...options });
+
+/**
+ * Upload Receipt
+ *
+ * Store the photo privately and start reading it. Nothing is added to the pantry.
+ */
+export const uploadReceipt = <ThrowOnError extends boolean = false>(options: Options<UploadReceiptData, ThrowOnError>): RequestResult<UploadReceiptResponses, UploadReceiptErrors, ThrowOnError> => (options.client ?? client).post<UploadReceiptResponses, UploadReceiptErrors, ThrowOnError>({
+    bodySerializer: null,
+    url: '/v1/receipts',
+    ...options,
+    headers: {
+        'content-type': 'image/heic',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Receipt
+ *
+ * Delete the image, raw text and lines. Stock already accepted stays in the pantry.
+ */
+export const deleteReceipt = <ThrowOnError extends boolean = false>(options: Options<DeleteReceiptData, ThrowOnError>): RequestResult<DeleteReceiptResponses, DeleteReceiptErrors, ThrowOnError> => (options.client ?? client).delete<DeleteReceiptResponses, DeleteReceiptErrors, ThrowOnError>({ url: '/v1/receipts/{receipt_id}', ...options });
+
+/**
+ * Get Receipt
+ */
+export const getReceipt = <ThrowOnError extends boolean = false>(options: Options<GetReceiptData, ThrowOnError>): RequestResult<GetReceiptResponses, GetReceiptErrors, ThrowOnError> => (options.client ?? client).get<GetReceiptResponses, GetReceiptErrors, ThrowOnError>({ url: '/v1/receipts/{receipt_id}', ...options });
+
+/**
+ * Update Receipt
+ */
+export const updateReceipt = <ThrowOnError extends boolean = false>(options: Options<UpdateReceiptData, ThrowOnError>): RequestResult<UpdateReceiptResponses, UpdateReceiptErrors, ThrowOnError> => (options.client ?? client).patch<UpdateReceiptResponses, UpdateReceiptErrors, ThrowOnError>({
+    url: '/v1/receipts/{receipt_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Accept Receipt
+ *
+ * Add only the accepted lines to the household pantry (each a new lot).
+ */
+export const acceptReceipt = <ThrowOnError extends boolean = false>(options: Options<AcceptReceiptData, ThrowOnError>): RequestResult<AcceptReceiptResponses, AcceptReceiptErrors, ThrowOnError> => (options.client ?? client).post<AcceptReceiptResponses, AcceptReceiptErrors, ThrowOnError>({
+    url: '/v1/receipts/{receipt_id}/accept',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Receipt Image
+ */
+export const getReceiptImage = <ThrowOnError extends boolean = false>(options: Options<GetReceiptImageData, ThrowOnError>): RequestResult<GetReceiptImageResponses, GetReceiptImageErrors, ThrowOnError> => (options.client ?? client).get<GetReceiptImageResponses, GetReceiptImageErrors, ThrowOnError>({ url: '/v1/receipts/{receipt_id}/image', ...options });
+
+/**
+ * Add Receipt Line
+ *
+ * Enter a line by hand (e.g. when the photo couldn't be read).
+ */
+export const addReceiptLine = <ThrowOnError extends boolean = false>(options: Options<AddReceiptLineData, ThrowOnError>): RequestResult<AddReceiptLineResponses, AddReceiptLineErrors, ThrowOnError> => (options.client ?? client).post<AddReceiptLineResponses, AddReceiptLineErrors, ThrowOnError>({
+    url: '/v1/receipts/{receipt_id}/lines',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update Receipt Line
+ *
+ * Accept, reject or correct one proposed line.
+ */
+export const updateReceiptLine = <ThrowOnError extends boolean = false>(options: Options<UpdateReceiptLineData, ThrowOnError>): RequestResult<UpdateReceiptLineResponses, UpdateReceiptLineErrors, ThrowOnError> => (options.client ?? client).patch<UpdateReceiptLineResponses, UpdateReceiptLineErrors, ThrowOnError>({
+    url: '/v1/receipts/{receipt_id}/lines/{line_id}',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -749,3 +940,80 @@ export const sendRecommendationFeedback = <ThrowOnError extends boolean = false>
  * Undo keeps history and reverses the effect (FR-06): un-skip, un-hide, un-save.
  */
 export const undoRecommendationFeedback = <ThrowOnError extends boolean = false>(options: Options<UndoRecommendationFeedbackData, ThrowOnError>): RequestResult<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError> => (options.client ?? client).post<UndoRecommendationFeedbackResponses, UndoRecommendationFeedbackErrors, ThrowOnError>({ url: '/v1/recommendations/feedback/{feedback_id}/undo', ...options });
+
+/**
+ * List Shopping Lists
+ */
+export const listShoppingLists = <ThrowOnError extends boolean = false>(options?: Options<ListShoppingListsData, ThrowOnError>): RequestResult<ListShoppingListsResponses, ListShoppingListsErrors, ThrowOnError> => (options?.client ?? client).get<ListShoppingListsResponses, ListShoppingListsErrors, ThrowOnError>({ url: '/v1/shopping-lists', ...options });
+
+/**
+ * Create Shopping List
+ */
+export const createShoppingList = <ThrowOnError extends boolean = false>(options: Options<CreateShoppingListData, ThrowOnError>): RequestResult<CreateShoppingListResponses, CreateShoppingListErrors, ThrowOnError> => (options.client ?? client).post<CreateShoppingListResponses, CreateShoppingListErrors, ThrowOnError>({
+    url: '/v1/shopping-lists',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Shopping List
+ */
+export const getShoppingList = <ThrowOnError extends boolean = false>(options: Options<GetShoppingListData, ThrowOnError>): RequestResult<GetShoppingListResponses, GetShoppingListErrors, ThrowOnError> => (options.client ?? client).get<GetShoppingListResponses, GetShoppingListErrors, ThrowOnError>({ url: '/v1/shopping-lists/{list_id}', ...options });
+
+/**
+ * Add Shopping Items To Pantry
+ *
+ * Explicitly put bought items in the pantry as new lots (a purchase is not stock until now).
+ */
+export const addShoppingItemsToPantry = <ThrowOnError extends boolean = false>(options: Options<AddShoppingItemsToPantryData, ThrowOnError>): RequestResult<AddShoppingItemsToPantryResponses, AddShoppingItemsToPantryErrors, ThrowOnError> => (options.client ?? client).post<AddShoppingItemsToPantryResponses, AddShoppingItemsToPantryErrors, ThrowOnError>({
+    url: '/v1/shopping-lists/{list_id}/add-to-pantry',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Export Shopping List Pdf
+ */
+export const exportShoppingListPdf = <ThrowOnError extends boolean = false>(options: Options<ExportShoppingListPdfData, ThrowOnError>): RequestResult<ExportShoppingListPdfResponses, ExportShoppingListPdfErrors, ThrowOnError> => (options.client ?? client).get<ExportShoppingListPdfResponses, ExportShoppingListPdfErrors, ThrowOnError>({ url: '/v1/shopping-lists/{list_id}/export.pdf', ...options });
+
+/**
+ * Export Shopping List Text
+ */
+export const exportShoppingListText = <ThrowOnError extends boolean = false>(options: Options<ExportShoppingListTextData, ThrowOnError>): RequestResult<ExportShoppingListTextResponses, ExportShoppingListTextErrors, ThrowOnError> => (options.client ?? client).get<ExportShoppingListTextResponses, ExportShoppingListTextErrors, ThrowOnError>({ url: '/v1/shopping-lists/{list_id}/export.txt', ...options });
+
+/**
+ * Add Shopping Item
+ */
+export const addShoppingItem = <ThrowOnError extends boolean = false>(options: Options<AddShoppingItemData, ThrowOnError>): RequestResult<AddShoppingItemResponses, AddShoppingItemErrors, ThrowOnError> => (options.client ?? client).post<AddShoppingItemResponses, AddShoppingItemErrors, ThrowOnError>({
+    url: '/v1/shopping-lists/{list_id}/items',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Shopping Item
+ */
+export const deleteShoppingItem = <ThrowOnError extends boolean = false>(options: Options<DeleteShoppingItemData, ThrowOnError>): RequestResult<DeleteShoppingItemResponses, DeleteShoppingItemErrors, ThrowOnError> => (options.client ?? client).delete<DeleteShoppingItemResponses, DeleteShoppingItemErrors, ThrowOnError>({ url: '/v1/shopping-lists/{list_id}/items/{item_id}', ...options });
+
+/**
+ * Update Shopping Item
+ *
+ * Tick off or edit. Ticking is a note only: it never adds pantry stock.
+ */
+export const updateShoppingItem = <ThrowOnError extends boolean = false>(options: Options<UpdateShoppingItemData, ThrowOnError>): RequestResult<UpdateShoppingItemResponses, UpdateShoppingItemErrors, ThrowOnError> => (options.client ?? client).patch<UpdateShoppingItemResponses, UpdateShoppingItemErrors, ThrowOnError>({
+    url: '/v1/shopping-lists/{list_id}/items/{item_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

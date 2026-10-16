@@ -18,12 +18,15 @@ from cookcircle_api.common.errors import install_error_handlers
 from cookcircle_api.common.switches import load_switches
 from cookcircle_api.cooking.routes import router as cooking_router
 from cookcircle_api.db import dispose_engines
+from cookcircle_api.foods.routes import router as foods_router
 from cookcircle_api.identity.routes import router as identity_router
 from cookcircle_api.intake.routes import router as intake_router
 from cookcircle_api.media.routes import router as media_router
 from cookcircle_api.observability.setup import configure_logging, configure_sentry, request_context
 from cookcircle_api.pantry.routes import router as pantry_router
+from cookcircle_api.planning.routes import router as planning_router
 from cookcircle_api.privacy.routes import router as privacy_router
+from cookcircle_api.receipts.routes import router as receipts_router
 from cookcircle_api.recommendations.routes import router as recommendations_router
 from cookcircle_api.settings import get_settings
 
@@ -95,6 +98,9 @@ def create_app() -> FastAPI:
         pantry_router,
         cooking_router,
         intake_router,
+        planning_router,
+        foods_router,
+        receipts_router,
         recommendations_router,
         privacy_router,
         attestation_router,

@@ -39,6 +39,8 @@ PRIVATE_TABLES = [
     "device_attestations where user_id = :u",
     "attestation_challenges where user_id = :u",
     "idempotency_keys where user_id = :u",
+    # Receipt imports (C2-B): raw text and lines cascade; images are deleted below.
+    "receipt_imports where user_id = :u",
     "staff_roles where user_id = :u",
 ]
 
@@ -55,6 +57,19 @@ async def delete_account(session: AsyncSession, payload: dict[str, Any]) -> None
         return  # cancelled or already done: idempotent no-op
     if req.due_at > utcnow():
         raise RuntimeError("deletion not yet due")  # retried later by the job runner
+    # Collected before any household cascade removes the rows that point at the images.
+    receipt_images = (
+        (
+            await session.execute(
+                text(
+                    "select image_key from app.receipt_imports where user_id = :u and image_key is not null"
+                ),
+                {"u": user_id},
+            )
+        )
+        .scalars()
+        .all()
+    )
 
     memberships = (
         await session.execute(
@@ -118,6 +133,16 @@ async def delete_account(session: AsyncSession, payload: dict[str, Any]) -> None
         {"u": user_id},
     )
     settings = get_settings()
+    if receipt_images:
+        # Deleted by an idempotent follow-up job after this transaction commits, so no storage
+        # call happens while the deletion holds its locks (constitution V).
+        await session.execute(
+            text(
+                "insert into app.jobs (kind, payload, dedupe_key) values"
+                " ('receipts.delete_images', cast(:p as jsonb), :d) on conflict (dedupe_key) do nothing"
+            ),
+            {"p": json.dumps({"keys": list(receipt_images)}), "d": f"receipt-images:{user_id}"},
+        )
     if settings.supabase_secret_key is not None:
         secret = settings.supabase_secret_key.get_secret_value()
         async with httpx.AsyncClient(timeout=15) as client:
@@ -198,6 +223,16 @@ async def export_data(session: AsyncSession, payload: dict[str, Any]) -> None:
         "feedback": await _rows(
             session,
             "select recipe_id, action, reason, created_at from app.recommendation_feedback where user_id = :u",
+            u,
+        ),
+        "receipts": await _rows(
+            session,
+            "select r.id, r.status, r.retailer, r.purchased_on, r.created_at, r.accepted_at,"
+            " coalesce(json_agg(json_build_object('raw_text', l.raw_text, 'quantity', l.quantity,"
+            " 'unit', l.unit, 'status', l.status) order by l.position) filter (where l.id is not null),"
+            " '[]') as lines from app.receipt_imports r"
+            " left join app.receipt_lines l on l.receipt_import_id = r.id"
+            " where r.user_id = :u group by r.id order by r.created_at",
             u,
         ),
     }

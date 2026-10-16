@@ -7,18 +7,16 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Header, Query, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from sqlalchemy import select, text
 
 from cookcircle_api.auth.deps import CtxDep
-from cookcircle_api.catalog.models import Ingredient
 from cookcircle_api.common.errors import ApiError, not_found
 from cookcircle_api.common.idempotent import run_idempotent
 from cookcircle_api.pantry import schemas as s
 from cookcircle_api.pantry.models import PantryLot
 from cookcircle_api.pantry.service import (
+    add_items,
     bump_pantry_revision,
     lock_lots_by_id,
-    lock_lots_for_ingredients,
     lot_out,
     lots_out,
     pantry_revision,
@@ -42,15 +40,6 @@ async def get_pantry(ctx: CtxDep) -> s.PantryOut:
     )
 
 
-def _pick_existing(candidates: list[PantryLot], unit: str) -> PantryLot | None:
-    """The lot a repeated tap refers to: a non-empty lot, preferring the same unit, oldest first."""
-    live = [lot for lot in candidates if lot.presence_state != "empty"]
-    if not live:
-        return None
-    live.sort(key=lambda lot: (lot.unit != unit, lot.created_at, lot.id))
-    return live[0]
-
-
 @router.post(
     "/pantry/items",
     operation_id="addPantryItems",
@@ -65,104 +54,12 @@ async def add_pantry_items(
     await require_active_membership(ctx.session, ctx.household_id, ctx.user_id)
 
     async def handler() -> tuple[int, Any]:
-        session, hid = ctx.session, ctx.household_id
-        ingredient_ids = sorted({item.ingredient_id for item in body.items})
-        found = {
-            ing.id: ing
-            for ing in (
-                await session.execute(select(Ingredient).where(Ingredient.id.in_(ingredient_ids)))
-            ).scalars()
-        }
-        missing = [str(i) for i in ingredient_ids if i not in found]
-        if missing:
-            raise ApiError(
-                422, "unknown_ingredient", "Some ingredients are not in the catalog", extra={"ids": missing}
-            )
-        # Serialize concurrent adds of the same ingredient (two phones, one double tap) without
-        # taking row locks out of the global lots → household order.
-        for ingredient_id in ingredient_ids:
-            await session.execute(
-                text("select pg_advisory_xact_lock(hashtextextended(:k, 0))"),
-                {"k": f"pantry:{hid}:{ingredient_id}"},
-            )
-        lots = await lock_lots_for_ingredients(session, hid, ingredient_ids)
-        op_key = f"add:{ctx.user_id}:{idempotency_key}"
-        results: list[tuple[str, uuid.UUID]] = []
-        changed = created = False
-        for item in body.items:
-            ing = found[item.ingredient_id]
-            unit = item.unit or ing.default_unit
-            quantity = q3(item.quantity) if item.quantity is not None else None
-            existing = (
-                None
-                if item.new_lot
-                else _pick_existing([lot for lot in lots if lot.ingredient_id == ing.id], unit)
-            )
-            if existing is not None:
-                if existing.quantity is None and quantity is not None:
-                    existing.quantity, existing.unit = quantity, unit
-                    existing.presence_state = presence_for(quantity)
-                    touch(existing)
-                    await record_movement(
-                        session,
-                        household_id=hid,
-                        lot=existing,
-                        ingredient_id=ing.id,
-                        unit=unit,
-                        kind="edit",
-                        before=None,
-                        after=quantity,
-                        actor_id=ctx.user_id,
-                        operation_key=op_key,
-                    )
-                    results.append(("amount_filled", existing.id))
-                    changed = True
-                else:
-                    results.append(("existing", existing.id))
-                continue
-            lot = PantryLot(
-                id=uuid.uuid4(),
-                household_id=hid,
-                ingredient_id=ing.id,
-                quantity=quantity,
-                unit=unit,
-                presence_state=presence_for(quantity),
-                location=item.location or "pantry",
-                purchased_on=item.purchased_on,
-                label_date=item.label_date,
-                label_date_type=item.label_date_type,
-                opened_on=item.opened_on,
-                version=1,
-                created_by=ctx.user_id,
-            )
-            session.add(lot)
-            await session.flush()
-            lots.append(lot)
-            await record_movement(
-                session,
-                household_id=hid,
-                lot=lot,
-                ingredient_id=ing.id,
-                unit=unit,
-                kind="add",
-                before=None,
-                after=quantity,
-                delta=quantity,
-                actor_id=ctx.user_id,
-                operation_key=op_key,
-            )
-            results.append(("created", lot.id))
-            changed = created = True
-        await session.flush()
-        revision = (
-            await bump_pantry_revision(session, hid, "add")
-            if changed
-            else await pantry_revision(session, hid)
-        )
-        by_id = {lot.id: lot for lot in await lots_out(session, hid, [lot_id for _, lot_id in results])}
-        out = s.AddResult(
-            pantry_revision=revision,
-            items=[s.AddedItem.model_validate({"outcome": o, "lot": by_id[i]}) for o, i in results],
+        out, created = await add_items(
+            ctx.session,
+            household_id=ctx.household_id,
+            actor_id=ctx.user_id,
+            items=body.items,
+            operation_key=f"add:{ctx.user_id}:{idempotency_key}",
         )
         return (201 if created else 200), out
 
