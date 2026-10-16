@@ -188,3 +188,35 @@ async def test_stats_job_counts_only_consenting_households(new_user, owner_sql) 
         {"r": rid("rx_jeera_rice")},
     )
     assert rid("rx_tomato_rice") in [n[0] for n in neighbours]
+
+
+async def test_staff_featured_community_recipe_is_recommendable_but_tier2_is_not(new_user, owner_sql) -> None:
+    author: User = await new_user()
+    reader: User = await new_user()
+    for tier, slug in ((3, "rx_featured_rice"), (2, "rx_community_rice")):
+        recipe_id = rid(slug)
+        await owner_sql(
+            "insert into app.recipes (id, slug, owner_type, author_id, status, trust_tier, published_at)"
+            " values (:id, :slug, 'user', :a, 'published', :t, now()) on conflict do nothing",
+            {"id": recipe_id, "slug": slug, "a": str(author.id), "t": tier},
+        )
+        version = rid(slug + ":v1")
+        await owner_sql(
+            "insert into app.recipe_versions (id, recipe_id, version_number, title, cuisine, steps, yield_servings,"
+            " time_minutes, review_state, meal_types) values (:v, :r, 1, :t, 'indian', array['Cook'], 2, 15,"
+            " 'reviewed', array['dinner']) on conflict do nothing",
+            {"v": version, "r": recipe_id, "t": slug},
+        )
+        await owner_sql(
+            "update app.recipes set current_version_id = :v where id = :r", {"v": version, "r": recipe_id}
+        )
+        await owner_sql(
+            "insert into app.recipe_ingredients (recipe_version_id, position, ingredient_id, amount, unit)"
+            " select :v, 0, id, 100, 'g' from app.ingredients where slug = 'rx_rice'"
+            " and not exists (select 1 from app.recipe_ingredients where recipe_version_id = :v)",
+            {"v": version},
+        )
+    reset_catalog_cache()
+    await stock(owner_sql, await household_of(reader), "rx_rice")
+    slugs = recipe_slugs((await reader.post("/v1/recommendations", json={"mode": "use_what_we_have"})).json())
+    assert "rx_featured_rice" in slugs and "rx_community_rice" not in slugs

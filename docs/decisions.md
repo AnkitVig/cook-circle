@@ -935,3 +935,7 @@ Decision:
 - `social.write` limits every social write and `report` limits reports.
 - Creating posts, comments, reports, recipes and remixes, and staff case actions, need an Idempotency-Key.
 - Reports on `message` return 404 until chat ships.
+
+### D-145a — Staff-featured community recipes are recommendable
+Accepted · 2026-10-15 · Architect · Recommendations · gap 10, T31
+Decision: the recommender's candidate pool is every published Tier 3 recipe, catalog or community (Tier 3 = staff review + rights confirmed + full macro mapping). Tiers 1–2 never enter recommendations. The catalog cache key also covers Tier 3 community recipes so a newly featured recipe appears without waiting for the cache to expire.

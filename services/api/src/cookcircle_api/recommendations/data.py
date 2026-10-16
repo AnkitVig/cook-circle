@@ -39,7 +39,7 @@ async def catalog_version(session: AsyncSession) -> str:
         await session.execute(
             text(
                 "select count(*) as n, coalesce(max(greatest(published_at, withdrawn_at, created_at)), now()) as ts"
-                " from app.recipes where owner_type = 'catalog'"
+                " from app.recipes where owner_type = 'catalog' or trust_tier = 3"
             )
         )
     ).one()
@@ -143,10 +143,9 @@ async def load_world(session: AsyncSession, household_id: uuid.UUID, country: st
     if cached and cached[1] == version and time.monotonic() - cached[0] < CATALOG_CACHE_SECONDS:
         world = cached[2]
     else:
-        # Only staff-reviewed, rights-cleared Tier 3 recipes are recommendable (gap 10, T31).
-        docs, ing_ids = await _load_docs(
-            session, "r.owner_type = 'catalog' and r.status = 'published' and r.trust_tier = 3", {}
-        )
+        # Only Tier 3 is recommendable: staff-reviewed catalog recipes and staff-featured community
+        # recipes (gap 10, T31). Tiers 1-2 never enter recommendations.
+        docs, ing_ids = await _load_docs(session, "r.status = 'published' and r.trust_tier = 3", {})
         ingredients = await _load_ingredients(session, ing_ids)
         popularity = {
             r.recipe_id: e.Popularity(
