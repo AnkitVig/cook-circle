@@ -29,6 +29,14 @@ async def on_urgent_report(session: AsyncSession, payload: dict[str, Any]) -> No
             ),
             {"i": target_id},
         )
+    elif target_type == "message":
+        await session.execute(
+            text(
+                "update app.messages set body = null, media_asset_id = null,"
+                " deleted_at = coalesce(deleted_at, now()) where id = :i"
+            ),
+            {"i": target_id},
+        )
     elif target_type in ("profile", "recipe"):
         await place_hold(session, target_type, target_id, owner, "moderation", case_id)
 

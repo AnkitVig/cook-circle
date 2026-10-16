@@ -255,12 +255,12 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E18-T01 | Chat data model | `conversations`, `conversation_members`, `messages`, `message_reports`; RLS by membership; retention job (12 months) | D-070, D-071 | 2 | ⬜ |
-| E18-T02 | Realtime delivery | Supabase Realtime private channels authorized by RLS; reconnect, ordering, read receipts | D-070 | 2.5 | ⬜ |
-| E18-T03 | Eligibility and limits | DMs only between mutual follows or household members; groups ≤ 10; first-message rate limits; attestation required | D-071, D-024 | 1.5 | ⬜ |
-| E18-T04 | Safety in chat | Report with 10 surrounding messages, block ends the conversation, images through the media pipeline, links as plain text | D-071, gap 22 | 2 | ⬜ |
-| E18-T05 | Chat push | "New message from …" without body by default; opt-in previews | D-071 | 1 | ⬜ |
-| E18-T06 | Chat scale trigger | Alerting on Realtime connection limits; documented migration path to a managed provider | gap 25 | 1 | ⬜ |
+| E18-T01 | Chat data model | `conversations`, `conversation_members`, `messages`, `message_reports`; RLS by membership; retention job (12 months) | D-070, D-071 | 2 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; migration 0014, member-only RLS, 12-month retention job (D-196, D-197). Pending: mobile UI |
+| E18-T02 | Realtime delivery | Supabase Realtime private channels authorized by RLS; reconnect, ordering, read receipts | D-070 | 2.5 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; private `chat:<id>` broadcasts authorized by `chat_rt.can_receive`, ids-only events after commit, keyset history, read receipts (D-190, D-191). Pending: verify the Realtime policy on staging |
+| E18-T03 | Eligibility and limits | DMs only between mutual follows or household members; groups ≤ 10; first-message rate limits; attestation required | D-071, D-024 | 1.5 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; mutual follows or household for DMs, groups ≤10 from mutual follows, first-message limit, attestation (D-192, D-194) |
+| E18-T04 | Safety in chat | Report with 10 surrounding messages, block ends the conversation, images through the media pipeline, links as plain text | D-071, gap 22 | 2 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; report with 10 surrounding messages into a case, block ends DM, private member-only attachments (D-193, D-199). Pending: privacy-policy wording (no E2EE in v1) |
+| E18-T05 | Chat push | "New message from …" without body by default; opt-in previews | D-071 | 1 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; "New message from …" without body; opt-in previews; caps and quiet hours (D-195) |
+| E18-T06 | Chat scale trigger | Alerting on Realtime connection limits; documented migration path to a managed provider | gap 25 | 1 | 🟡 API behind `chat.enabled` (default off); `specs/018-chat`; `chat.realtime.estimated_peak_connections` metric, hourly `chat.scale_trigger` log alert, admin endpoint (D-198). Pending: wire the alert in observability |
 
 ### E17 · Monetisation and grocery — 9 ew
 

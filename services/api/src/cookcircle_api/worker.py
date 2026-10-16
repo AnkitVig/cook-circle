@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cookcircle_api.analytics import catalog as analytics
 from cookcircle_api.billing import jobs as billing_jobs
+from cookcircle_api.chat import jobs as chat_jobs
 from cookcircle_api.common import housekeeping
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.db import worker_session
@@ -48,6 +49,7 @@ JOB_HANDLERS: dict[str, Handler] = {
     **social_jobs.JOB_HANDLERS,
     **notification_jobs.JOB_HANDLERS,
     **ugc_jobs.JOB_HANDLERS,
+    **chat_jobs.JOB_HANDLERS,
 }
 TOPIC_HANDLERS: dict[str, list[Handler]] = {}
 for _source in (
@@ -57,6 +59,7 @@ for _source in (
     social_jobs.TOPIC_HANDLERS,
     notification_jobs.TOPIC_HANDLERS,
     moderation_jobs.TOPIC_HANDLERS,
+    chat_jobs.TOPIC_HANDLERS,
 ):
     for _topic, _handlers in _source.items():
         TOPIC_HANDLERS.setdefault(_topic, []).extend(_handlers)
@@ -66,6 +69,7 @@ SCHEDULE: list[tuple[str, int]] = [
     *media_jobs.SCHEDULE,
     *receipt_jobs.SCHEDULE,
     *social_jobs.SCHEDULE,
+    *chat_jobs.SCHEDULE,
 ]
 
 LEASE = timedelta(minutes=5)

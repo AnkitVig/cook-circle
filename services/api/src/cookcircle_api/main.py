@@ -15,6 +15,8 @@ from cookcircle_api.billing.routes import router as billing_router
 from cookcircle_api.catalog.admin_reads import router as catalog_admin_reads_router
 from cookcircle_api.catalog.admin_routes import router as catalog_admin_router
 from cookcircle_api.catalog.routes import router as catalog_router
+from cookcircle_api.chat.routes import admin_router as chat_admin_router
+from cookcircle_api.chat.routes import router as chat_router
 from cookcircle_api.common.errors import install_error_handlers
 from cookcircle_api.common.switches import load_switches
 from cookcircle_api.cooking.routes import router as cooking_router
@@ -126,6 +128,9 @@ def create_app() -> FastAPI:
         moderation_router,
         moderation_admin_router,
         legal_router,
+        # Cycle 4 chat: 404 `feature_disabled` until `chat.enabled` (D-090).
+        chat_router,
+        chat_admin_router,
     ):
         app.include_router(router)
     return app

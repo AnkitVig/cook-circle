@@ -14,7 +14,10 @@ from cookcircle_api.social.common import SocialOn, decode_cursor, encode_cursor
 
 router = APIRouter(prefix="/v1/notifications", tags=["notifications"], dependencies=[SocialOn])
 
-Kind = Literal["reaction", "comment", "reply", "follow", "follow_request", "tag", "system"]
+Kind = Literal["reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message"]
+PrefKind = Literal[
+    "reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message", "message_preview"
+]
 Channel = Literal["push", "email", "in_app"]
 
 
@@ -53,7 +56,7 @@ class MarkReadOut(BaseModel):
 
 class SocialPref(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Kind
+    kind: PrefKind
     channel: Channel
     enabled: bool
 
@@ -157,13 +160,23 @@ async def get_preferences(ctx: CtxDep) -> list[SocialPref]:
         ).all()
     }
     out = []
-    for kind in ("reaction", "comment", "reply", "follow", "follow_request", "tag", "system"):
+    for kind in ("reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message"):
         for channel in ("in_app", "push", "email"):
             default = umbrella.get(channel, DEFAULTS[channel])
             enabled = stored.get((kind, channel), default)
             if kind == "system" and channel == "in_app":
                 enabled = True
             out.append(SocialPref.model_validate({"kind": kind, "channel": channel, "enabled": enabled}))
+    # Message previews in pushes are opt-in only (D-195).
+    out.append(
+        SocialPref.model_validate(
+            {
+                "kind": "message_preview",
+                "channel": "push",
+                "enabled": stored.get(("message_preview", "push"), False),
+            }
+        )
+    )
     return out
 
 

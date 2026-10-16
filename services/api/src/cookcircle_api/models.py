@@ -1,6 +1,7 @@
 """Import every module's models so metadata is complete (Alembic, tests)."""
 
 from cookcircle_api.catalog import models as catalog_models
+from cookcircle_api.chat import models as chat_models
 from cookcircle_api.common import models as common_models
 from cookcircle_api.cooking import models as cooking_models
 from cookcircle_api.db import Base, apply_server_defaults
@@ -21,6 +22,7 @@ apply_server_defaults(Base.metadata)
 __all__ = [
     "Base",
     "catalog_models",
+    "chat_models",
     "common_models",
     "cooking_models",
     "foods_models",
