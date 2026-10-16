@@ -612,3 +612,14 @@ Revisit when: RevenueCat adds a dedicated refund event type, or we sell non-subs
 ### D-137 — Purchaser leaving: access follows the period, then the renewal
 Accepted · 2026-10-15 · Product · Commerce · gap 20
 Decision: leaving a household does not touch the entitlement. The old household stays premium until `current_period_end`, and the response's `purchaser_in_household: false` lets the app show the notice. The purchaser's new household gains access only from the next INITIAL_PURCHASE or RENEWAL, which re-attaches the row to their current household. The old household then has no entitlement from that purchaser.
+
+### D-141 — Admin/public web: BFF sessions, nonce CSP, Cache Components off
+Accepted · 2026-10-15 · Architect · Security / Web · amends D-023 (sign-in method for now)
+Context: `apps/admin` serves the MFA-gated staff console and the public pages (landing, legal drafts, web account deletion for Google Play, invite landing, deep-link association files) on one Next.js 16 app.
+Decision:
+- **BFF sessions.** Supabase sessions live only in httpOnly, SameSite=Lax cookies (Secure in production) written by `@supabase/ssr` on the server; client JS never sees an access or refresh token. Every API call is made server-side with `Authorization: Bearer`. Two cookie realms on one origin: `cc-staff` (path `/admin`) and `cc-account` (path `/account`), so a staff session never rides along on public pages.
+- **Staff sign-in.** Email one-time code (`shouldCreateUser: false`) then mandatory TOTP to reach `aal2`. Google Workspace OIDC (D-023) is still the target and slots in before the TOTP step. `src/proxy.ts` refreshes sessions and redirects (no session → sign-in, `aal1` → MFA); every page and server action re-verifies the session and aal itself, and the API enforces roles.
+- **CSP with per-request nonces** set in `src/proxy.ts` (`script-src 'self' 'nonce-…' 'strict-dynamic'`, `frame-ancestors 'none'`, `object-src 'none'`, `connect-src 'self'` + Supabase URL). Other headers (HSTS in production, nosniff, Referrer-Policy, Permissions-Policy, no-store + noindex on `/admin`, `/account`, `/invite`) come from `next.config.ts`.
+- **`cacheComponents` / Partial Prerendering off**, because a PPR static shell can't carry a per-request nonce (Next 16 CSP guide). All pages render per request; the public pages are small, and Cloudflare can still cache the well-known files.
+Alternatives: hash-based CSP via experimental SRI (keeps static pages, but experimental); `'unsafe-inline'` scripts (rejected: defeats the CSP).
+Revisit when: SRI-based CSP is stable in Next.js, or the public pages need CDN caching.

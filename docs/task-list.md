@@ -75,7 +75,7 @@ Goal: real accounts and households replace device-only state, with household and
 | E02-T05 | Invite deep links | `/invite/{token}` universal/app links + human code fallback (`KITCHEN-4F7Q`); Android install referrer | gap 6, T25 | E02-T04 | 0.5 | ⬜ |
 | E02-T06 | Account deletion | In-app and public web request; scheduled hard delete; household handover rules; T13 | FR-01, §14 | E02-T04 | 1 | ⬜ |
 | E02-T07 | Device-data import | First sign-in offers a one-time import of prototype device data (preferences, targets, pantry) with confirmation, then clears the local copy | D-011 | E02-T03, E04-T02 | 0.5 | ⬜ |
-| E02-T08 | Staff SSO for admin | Google Workspace OIDC + mandatory TOTP (`aal2`), `staff_roles`, audited actions | FR-12, D-023 | E02-T02 | 0.5 | ⬜ |
+| E02-T08 | Staff SSO for admin | Google Workspace OIDC + mandatory TOTP (`aal2`), `staff_roles`, audited actions | FR-12, D-023 | E02-T02 | 0.5 | 🟡 admin web: email code + TOTP aal2 done (D-100); Google Workspace OIDC pending |
 
 ### E03 · Catalog, nutrition and content — 10 ew (+ content workstream)
 
@@ -144,7 +144,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E08-T05 | Observability | OpenTelemetry → CloudWatch/X-Ray, Sentry in all apps with scrubbing, dashboards and alerts per §18 | D-034 | E08-T04 | 1 | ⬜ |
 | E08-T06 | Worker and jobs | `app.jobs` with SKIP LOCKED leases, retries, dead-letter review; outbox relay | D-032 | E02-T01 | 1 | ⬜ |
 | E08-T07 | Runbooks and recovery drill | Runbooks (AI outage, auth outage, stock inconsistency, leaked key, stuck deletion, DB restore…); a timed restore drill meeting RPO 1 h / RTO 4 h | §15, §18 | E08-T03 | 1 | ⬜ |
-| E08-T08 | Admin operations | Ingestion errors view, kill-switch panel, redacted service health; editor cannot read diaries | FR-12 | E02-T08, E10-T03 | 0.5 | ⬜ |
+| E08-T08 | Admin operations | Ingestion errors view, kill-switch panel, redacted service health; editor cannot read diaries | FR-12 | E02-T08, E10-T03 | 0.5 | 🟡 kill-switch panel, health, staff roles done; ingestion errors view pending |
 
 ### E10 · Analytics, flags and limits — 3 ew 🔒
 
