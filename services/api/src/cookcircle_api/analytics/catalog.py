@@ -47,7 +47,24 @@ CATALOG: dict[str, EventSpec] = {
     "ai.call_completed": EventSpec(
         "ai_call_completed",
         "essential_ops",
-        frozenset({"task", "provider", "model_version", "latency_ms", "fallback_used", "cost_micros"}),
+        # Operational telemetry only: never receipt text, items, prices or nutrition (D-127, D-098).
+        frozenset(
+            {
+                "task",
+                "provider",
+                "model",
+                "model_version",
+                "latency_ms",
+                "fallback",
+                "fallback_used",
+                "fallback_reason",
+                "line_count",
+                "input_tokens",
+                "output_tokens",
+                "cost_usd",
+                "cost_micros",
+            }
+        ),
     ),
 }
 

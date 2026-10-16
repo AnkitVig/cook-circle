@@ -229,3 +229,25 @@ async def test_requests_get_a_request_id_and_security_headers(client) -> None:
     assert response.headers["x-frame-options"] == "DENY"
     bad = await client.get("/v1/health", headers={"X-Request-ID": "<script>" * 20})
     assert bad.headers["x-request-id"] != "<script>" * 20
+
+
+async def test_ai_telemetry_from_receipts_passes_the_catalog_but_content_does_not() -> None:
+    spec = analytics.CATALOG["ai.call_completed"]
+    props = analytics.filter_properties(
+        spec,
+        {
+            "task": "receipt_extraction",
+            "provider": "anthropic",
+            "model": "m",
+            "latency_ms": 900,
+            "fallback": False,
+            "line_count": 12,
+            "input_tokens": 1500,
+            "output_tokens": 300,
+            "cost_usd": "0.004",
+            "raw_text": "2x PANEER 400G $9.99",
+            "items": ["paneer"],
+        },
+    )
+    assert "raw_text" not in props and "items" not in props
+    assert props["line_count"] == 12 and props["provider"] == "anthropic"
