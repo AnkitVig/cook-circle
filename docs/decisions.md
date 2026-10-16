@@ -402,3 +402,16 @@ Revisit when: more than 50,000 consented impressions (train LambdaRank), or more
 ### D-056 — Community "For you" feed reuses the engine but stays off until the Cycle 3 gate
 Accepted · 2026-10-15 · Architect · Social
 Decision: the Following feed is chronological (D-062). A ranked "For you" tab (posts scored by predicted cook-from-post, save and reaction rates, with the same integrity and diet-safety filters) is built behind `social.for_you.enabled`, default off, as the PRD requires a chronological feed first.
+
+### D-096 — Account deletion: 7-day cancellable grace, then purge
+Accepted · 2026-10-15 · Architect · Privacy · App Store 5.1.1(v)
+Decision: deletion starts in-app (or from the public web page) and is cancellable for `DELETION_GRACE_DAYS` (7). The worker then hands a shared household to the next member (oldest join), deletes a household of one with its kitchen data, purges the user's private rows (intake, targets, preferences, exclusions, saved, hides, feedback, sessions/impressions, devices), anonymises the profile and deletes the sign-in identity via the auth admin API when configured. Consent evidence and audit rows are retained as records of lawful processing (retention to be set with counsel, proposed 2 years).
+Revisit when: counsel sets retention, or social content exists (gap 15 tombstones join this job).
+
+### D-097 — Attestation verifiers are pluggable; `unverified` until implemented
+Accepted · 2026-10-15 · Architect · Security · gap 4
+Decision: the challenge/verify/record flow ships now (log-only, MVP). Apple App Attest and Play Integrity cryptographic verification plug in behind `Verifier`; until then every verdict is `unverified`, and `ATTESTATION_ENFORCE` stays false. Enforcement (E14-T02) requires both verifiers.
+
+### D-098 — Analytics scope: authoritative server events; impressions stay in the database
+Accepted · 2026-10-15 · Architect · Analytics · gap 1
+Decision: server events come from the outbox through an allow-listed catalog (no nutrient, ingredient, diary or free-text fields; HMAC identity; per-event consent purpose). Per-card impressions are not sent to PostHog; they live in `recommendation_impressions` with features and propensities and are exported to the warehouse (E16) instead, which is cheaper and keeps exposure data under our control.
