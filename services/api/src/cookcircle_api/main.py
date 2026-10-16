@@ -11,6 +11,7 @@ import cookcircle_api.models  # noqa: F401  (registers every table for FK resolu
 from cookcircle_api.admin.routes import router as admin_router
 from cookcircle_api.attestation.routes import router as attestation_router
 from cookcircle_api.auth.deps import PublicSession
+from cookcircle_api.billing.routes import router as billing_router
 from cookcircle_api.catalog.admin_routes import router as catalog_admin_router
 from cookcircle_api.catalog.routes import router as catalog_router
 from cookcircle_api.common.errors import install_error_handlers
@@ -19,6 +20,7 @@ from cookcircle_api.cooking.routes import router as cooking_router
 from cookcircle_api.db import dispose_engines
 from cookcircle_api.identity.routes import router as identity_router
 from cookcircle_api.intake.routes import router as intake_router
+from cookcircle_api.media.routes import router as media_router
 from cookcircle_api.pantry.routes import router as pantry_router
 from cookcircle_api.privacy.routes import router as privacy_router
 from cookcircle_api.recommendations.routes import router as recommendations_router
@@ -91,6 +93,8 @@ def create_app() -> FastAPI:
         recommendations_router,
         privacy_router,
         attestation_router,
+        media_router,
+        billing_router,
         admin_router,
     ):
         app.include_router(router)

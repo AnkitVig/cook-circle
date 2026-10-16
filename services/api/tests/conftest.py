@@ -22,6 +22,9 @@ from httpx import ASGITransport, AsyncClient
 from jwt.algorithms import ECAlgorithm
 from testcontainers.postgres import PostgresContainer
 
+# Hermetic settings: ignore any local services/api/.env (SMTP, Supabase keys, ...).
+os.environ["COOKCIRCLE_ENV_FILE"] = os.devnull
+
 pytest_plugins = ["tests.catalog_helpers"]
 
 API_DIR = Path(__file__).resolve().parents[1]

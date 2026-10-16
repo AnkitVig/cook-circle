@@ -230,7 +230,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E14-T01 | Media pipeline | Quarantine upload → re-encode WebP 320/640/1080 → CSAM hash match → classifier → CDN; T34, T35 | gap 12, D-064 | 3 | ⬜ |
+| E14-T01 | Media pipeline | Quarantine upload → re-encode WebP 320/640/1080 → CSAM hash match → classifier → CDN; T34, T35 | gap 12, D-064, D-130…D-134 | 3 | 🟡 API, worker and T34/T35 tests done (specs/009). Open: a real CSAM provider adapter (none ⇒ nothing publishes), classifier, bucket/CDN provisioning, CSAM runbook with counsel |
 | E14-T02 | Attestation enforced | Required on posting, commenting, following; T23 | gap 4, D-024 | 1 | ⬜ |
 | E14-T03 | Diet-culture safety | Watch list (kept private), NEDIC interstitial, filtered results; T36, T37 | gap 13, D-063 | 1.5 | ⬜ |
 | E14-T04 | Moderation tooling | Report queue, actions, appeals with SLA, audit; AI-assisted triage only, humans decide | §13, FR-13 | 2.5 | ⬜ |
@@ -266,7 +266,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E17-T01 | Household subscriptions | RevenueCat SDK, `subscription_entitlements`, deduplicated webhooks into `billing_events`; refund removes access within 5 min (T45) | gap 20, D-080 | 4 | ⬜ |
+| E17-T01 | Household subscriptions | RevenueCat SDK, `subscription_entitlements`, deduplicated webhooks into `billing_events`; refund removes access within 5 min (T45) | gap 20, D-080, D-135…D-137 | 4 | 🟡 Server side done (migration 0009, webhook, entitlement read, T45 test; specs/010). Open: mobile RevenueCat SDK and paywall, leave/renewal notice UI |
 | E17-T02 | Grocery handoff | Partner integration from C2-H, labelled affiliate links, never a ranking feature | D-081 | 4 | ⬜ |
 | E17-T03 | Billing operations | Refund and store-dispute runbooks; support role | gap 24 | 1 | ⬜ |
 

@@ -195,3 +195,19 @@ async def test_expired_idempotency_key_is_not_replayed_and_housekeeping_purges(n
         await purge_expired(session, {})
     left = await owner_sql("select count(*) from app.idempotency_keys where key = :k", {"k": key})
     assert left[0][0] == 0
+
+
+async def test_account_deletion_removes_own_media_but_keeps_blocked_evidence(new_user, owner_sql) -> None:
+    user: User = await new_user()
+    for state in ("clean", "blocked"):
+        await owner_sql(
+            "insert into app.media_assets (owner_user_id, purpose, storage_key, content_type, scan_state)"
+            " values (:u, 'post', :k, 'image/jpeg', :s)",
+            {"u": str(user.id), "k": f"quarantine/{user.id}/{state}", "s": state},
+        )
+    await make_due(owner_sql, user)
+    await drain()
+    left = await owner_sql(
+        "select scan_state from app.media_assets where owner_user_id = :u", {"u": str(user.id)}
+    )
+    assert [r[0] for r in left] == ["blocked"]

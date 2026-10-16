@@ -18,7 +18,8 @@ _SECRETS_DIR = os.environ.get("COOKCIRCLE_SECRETS_DIR")
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        # Tests point this at an empty file so a developer's local .env never leaks into them.
+        env_file=os.environ.get("COOKCIRCLE_ENV_FILE", ".env"),
         extra="ignore",
         secrets_dir=_SECRETS_DIR if _SECRETS_DIR and os.path.isdir(_SECRETS_DIR) else None,
     )
@@ -49,7 +50,9 @@ class Settings(BaseSettings):
     storage_quarantine_bucket: str = "quarantine"
     storage_public_bucket: str = "media-public"
     storage_private_bucket: str = "media-private"
+    storage_restricted_bucket: str = "trust-safety-evidence"  # CSAM evidence; never served (D-131)
     media_max_bytes: int = 15 * 1024 * 1024
+    media_upload_ttl_seconds: int = 15 * 60  # an unfinished upload is purged after this
 
     # Pepper for invite tokens/codes and email digests (HMAC); rotate by re-issuing invites.
     token_pepper: SecretStr = SecretStr("local-dev-token-pepper-change-me")

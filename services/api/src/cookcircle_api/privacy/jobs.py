@@ -96,6 +96,7 @@ async def delete_account(session: AsyncSession, payload: dict[str, Any]) -> None
             # A household of one: its shared kitchen data goes with the account.
             await session.execute(text("delete from app.households where id = :h"), {"h": m.household_id})
 
+    await _delete_media(session, user_id)
     for clause in PRIVATE_TABLES:
         await session.execute(text(f"delete from app.{clause}"), {"u": user_id})
     await session.execute(
@@ -128,6 +129,34 @@ async def delete_account(session: AsyncSession, payload: dict[str, Any]) -> None
                 response.raise_for_status()
     else:
         log.warning("account.identity_not_deleted_no_admin_key")
+
+
+async def _delete_media(session: AsyncSession, user_id: str) -> None:
+    """Remove the user's photos and their stored variants. Blocked assets (CSAM evidence) stay:
+    they are retained in the restricted store under the documented legal exception (D-096, D-132)."""
+    from cookcircle_api.common.ops import enqueue
+    from cookcircle_api.media.service import private_key, public_key
+
+    settings = get_settings()
+    rows = (
+        await session.execute(
+            text(
+                "delete from app.media_assets where owner_user_id = :u and scan_state <> 'blocked'"
+                " returning id, storage_key, variants"
+            ),
+            {"u": user_id},
+        )
+    ).all()
+    objects: list[list[str]] = []
+    for row in rows:
+        labels = [int(n) for n in (row.variants or {}).get("sizes", {})]
+        objects.append([settings.storage_quarantine_bucket, row.storage_key])
+        objects += [
+            [settings.storage_private_bucket, private_key(uuid.UUID(user_id), row.id, n)] for n in labels
+        ]
+        objects += [[settings.storage_public_bucket, public_key(row.id, n)] for n in labels]
+    if objects:
+        await enqueue(session, "media.purge_objects", {"objects": objects})
 
 
 def _json_default(value: object) -> str:
