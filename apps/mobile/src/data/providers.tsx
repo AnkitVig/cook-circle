@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -27,6 +28,8 @@ export function purgeAccountCache() {
     queryClient.removeQueries({ queryKey });
   }
   queryClient.getMutationCache().clear();
+  // Member-only chat photos live in expo-image's memory cache, keyed by URL only (D-232).
+  void Image.clearMemoryCache();
 }
 
 /**

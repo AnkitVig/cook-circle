@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useChatAvailable, useChatUnread } from '@/data/chat';
 import { useSwitch } from '@/data/cycle2';
 import {
   useCommunityAvailable,
@@ -38,6 +39,8 @@ export default function CommunityScreen() {
   const forYou = useForYouFeed(available && forYouOn && tab === 'for_you');
   const inbox = useInbox();
   const unread = inbox.data?.pages[0]?.unread_count ?? 0;
+  const chat = useChatAvailable();
+  const chatUnread = useChatUnread();
 
   const items: Post[] = useMemo(() => {
     if (tab === 'for_you') return forYou.data?.items ?? [];
@@ -83,6 +86,14 @@ export default function CommunityScreen() {
           label={unread > 0 ? t('community.inboxUnread', { count: unread }) : t('community.inbox')}
           onPress={() => router.push('/community/notifications')}
         />
+        {chat ? (
+          <Button
+            variant="secondary"
+            icon="💬"
+            label={chatUnread > 0 ? t('chat.titleUnread', { count: chatUnread }) : t('chat.title')}
+            onPress={() => router.push('/chat')}
+          />
+        ) : null}
         {hasProfile ? (
           <Button
             variant="secondary"

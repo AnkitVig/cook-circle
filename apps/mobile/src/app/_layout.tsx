@@ -148,6 +148,16 @@ export default function RootLayout() {
                 name="community/moderation"
                 options={{ title: t('moderation.title'), ...back }}
               />
+              <Stack.Screen name="chat/index" options={{ title: t('chat.title'), ...back }} />
+              <Stack.Screen name="chat/[id]" options={{ title: '', ...back }} />
+              <Stack.Screen
+                name="chat/details/[id]"
+                options={{ title: t('chat.detailsTitle'), ...back }}
+              />
+              <Stack.Screen
+                name="chat/new"
+                options={{ presentation: 'modal', title: t('chat.newTitle') }}
+              />
               <Stack.Screen name="ugc/index" options={{ title: t('ugc.myRecipes'), ...back }} />
               <Stack.Screen
                 name="ugc/edit"

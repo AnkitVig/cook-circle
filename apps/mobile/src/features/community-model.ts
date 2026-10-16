@@ -56,7 +56,7 @@ export function visibleMacros(post: { macros?: Macros }): NonNullable<Macros> | 
 
 // ---- Reports (FR-13, Apple 1.2) -------------------------------------------------------------
 
-export type ReportTarget = 'post' | 'comment' | 'profile' | 'recipe';
+export type ReportTarget = 'post' | 'comment' | 'profile' | 'recipe' | 'message';
 export type ApiReportReason =
   | 'spam'
   | 'harassment'
@@ -95,13 +95,14 @@ export function reportChoicesFor(target: ReportTarget) {
   return REPORT_CHOICES;
 }
 
+/** Generic `/v1/reports` body. Chat messages use the chat endpoint instead (D-193). */
 export function reportBody(
-  target: ReportTarget,
+  target: Exclude<ReportTarget, 'message'>,
   targetId: string,
   choiceId: string,
   details: string,
 ): {
-  target_type: ReportTarget;
+  target_type: Exclude<ReportTarget, 'message'>;
   target_id: string;
   reason: ApiReportReason;
   details: string | null;
