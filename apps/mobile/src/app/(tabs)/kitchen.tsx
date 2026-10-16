@@ -8,7 +8,7 @@ import { useSwitch } from '@/data/cycle2';
 import { useKitchenItems } from '@/features/adapters';
 import type { KitchenItem } from '@/features/kitchen-model';
 import { formatQty } from '@/ui/format';
-import { Banner, ErrorState, SkeletonList } from '@/ui/kit';
+import { Banner, ErrorState, LinkRow, SkeletonList } from '@/ui/kit';
 import { Button, EmptyState, Pill, Screen, Txt } from '@/ui/primitives';
 import { radius, space, useTheme } from '@/ui/theme';
 
@@ -24,6 +24,7 @@ export default function KitchenScreen() {
   const kitchen = useKitchenItems({ watch: true });
   const barcode = useSwitch('barcode.lookup.enabled');
   const receipts = useSwitch('receipts.import.enabled');
+  const planning = useSwitch('planning.enabled');
   const [query, setQuery] = useState('');
   const present = kitchen.items.filter((i) => !i.empty);
 
@@ -59,6 +60,16 @@ export default function KitchenScreen() {
         {t('kitchen.title')}
       </Txt>
       <Txt tone="muted">{t('kitchen.subtitle', { count: present.length })}</Txt>
+      {planning ? (
+        <View style={{ marginTop: space.md }}>
+          <LinkRow
+            emoji="🗓️"
+            title={t('plan.thisWeek')}
+            value={t('plan.thisWeekValue')}
+            onPress={() => router.push('/plan/week')}
+          />
+        </View>
+      ) : null}
       <Button
         icon="➕"
         label={t('kitchen.add')}

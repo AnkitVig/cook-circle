@@ -969,6 +969,67 @@ export type ConsentState = {
 };
 
 /**
+ * ConversationIn
+ */
+export type ConversationIn = {
+    /**
+     * Kind
+     */
+    kind?: 'direct' | 'group';
+    /**
+     * Member Ids
+     */
+    member_ids: Array<string>;
+    /**
+     * Title
+     */
+    title?: string | null;
+};
+
+/**
+ * ConversationOut
+ */
+export type ConversationOut = {
+    /**
+     * Can Send
+     */
+    can_send: boolean;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Ended
+     */
+    ended: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kind
+     */
+    kind: 'direct' | 'group';
+    last_message: LastMessage | null;
+    /**
+     * Members
+     */
+    members: Array<CookcircleApiChatSchemasMemberOut>;
+    /**
+     * Muted
+     */
+    muted: boolean;
+    /**
+     * Title
+     */
+    title: string | null;
+    /**
+     * Unread
+     */
+    unread: number;
+};
+
+/**
  * ConversionIn
  */
 export type ConversionIn = {
@@ -1684,7 +1745,7 @@ export type HouseholdOut = {
     /**
      * Members
      */
-    members: Array<MemberOut>;
+    members: Array<CookcircleApiIdentitySchemasMemberOut>;
     /**
      * My Role
      */
@@ -2154,6 +2215,24 @@ export type InviteOut = {
      * Revoked At
      */
     revoked_at: string | null;
+};
+
+/**
+ * LastMessage
+ */
+export type LastMessage = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Preview
+     */
+    preview: string;
+    /**
+     * Sender Name
+     */
+    sender_name: string;
 };
 
 /**
@@ -2848,29 +2927,133 @@ export type MediaRef = {
 };
 
 /**
- * MemberOut
+ * MessageEdit
  */
-export type MemberOut = {
+export type MessageEdit = {
     /**
-     * Display Name
+     * Body
      */
-    display_name: string | null;
+    body: string;
+};
+
+/**
+ * MessageIn
+ */
+export type MessageIn = {
     /**
-     * Is Me
+     * Body
      */
-    is_me: boolean;
+    body?: string | null;
     /**
-     * Joined At
+     * Media Id
      */
-    joined_at: string;
+    media_id?: string | null;
+};
+
+/**
+ * MessageOut
+ */
+export type MessageOut = {
     /**
-     * Role
+     * Body
      */
-    role: 'owner' | 'member';
+    body: string | null;
     /**
-     * User Id
+     * Conversation Id
      */
-    user_id: string;
+    conversation_id: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Deleted
+     */
+    deleted: boolean;
+    /**
+     * Display
+     */
+    display: string | null;
+    /**
+     * Edited At
+     */
+    edited_at: string | null;
+    /**
+     * Has Attachment
+     */
+    has_attachment: boolean;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Mine
+     */
+    is_mine: boolean;
+    /**
+     * Sender Id
+     */
+    sender_id: string | null;
+    /**
+     * Sender Name
+     */
+    sender_name: string;
+};
+
+/**
+ * MessagePage
+ */
+export type MessagePage = {
+    /**
+     * Items
+     */
+    items: Array<MessageOut>;
+    /**
+     * Next Cursor
+     */
+    next_cursor: string | null;
+};
+
+/**
+ * MessageReportIn
+ */
+export type MessageReportIn = {
+    /**
+     * Details
+     */
+    details?: string | null;
+    /**
+     * Reason
+     */
+    reason: 'spam' | 'harassment' | 'hate' | 'nudity' | 'violence' | 'eating_disorder' | 'self_harm' | 'impersonation' | 'copyright' | 'csam' | 'misinformation' | 'other';
+};
+
+/**
+ * MessageReportOut
+ */
+export type MessageReportOut = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Message
+     */
+    message: string;
+    /**
+     * Status
+     */
+    status: 'received';
+};
+
+/**
+ * MuteIn
+ */
+export type MuteIn = {
+    /**
+     * Muted
+     */
+    muted: boolean;
 };
 
 /**
@@ -3066,7 +3249,7 @@ export type NotificationOut = {
     /**
      * Kind
      */
-    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system';
+    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message';
     /**
      * Object Ref
      */
@@ -3771,6 +3954,16 @@ export type ReactionIn = {
      * Kind
      */
     kind?: 'like' | 'yum' | 'want_to_cook';
+};
+
+/**
+ * ReadIn
+ */
+export type ReadIn = {
+    /**
+     * Message Id
+     */
+    message_id: string;
 };
 
 /**
@@ -4793,6 +4986,46 @@ export type SavedOut = {
 };
 
 /**
+ * ScaleOut
+ *
+ * Gap 25 trigger for the chat transport: Realtime plan connection limits.
+ */
+export type ScaleOut = {
+    /**
+     * Active Members 24H
+     */
+    active_members_24h: number;
+    /**
+     * Alert
+     */
+    alert: boolean;
+    /**
+     * Connection Limit
+     */
+    connection_limit: number;
+    /**
+     * Estimated Peak Connections
+     */
+    estimated_peak_connections: number;
+    /**
+     * Messages Last Hour
+     */
+    messages_last_hour: number;
+    /**
+     * Metric
+     */
+    metric: string;
+    /**
+     * Threshold
+     */
+    threshold: number;
+    /**
+     * Utilisation
+     */
+    utilisation: number;
+};
+
+/**
  * SearchIn
  */
 export type SearchIn = {
@@ -5053,7 +5286,7 @@ export type SocialPref = {
     /**
      * Kind
      */
-    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system';
+    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message' | 'message_preview';
 };
 
 /**
@@ -5638,6 +5871,58 @@ export type WithdrawIn = {
 };
 
 /**
+ * MemberOut
+ */
+export type CookcircleApiChatSchemasMemberOut = {
+    /**
+     * Active
+     */
+    active: boolean;
+    /**
+     * Display Name
+     */
+    display_name: string;
+    /**
+     * Handle
+     */
+    handle: string | null;
+    /**
+     * Role
+     */
+    role: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * MemberOut
+ */
+export type CookcircleApiIdentitySchemasMemberOut = {
+    /**
+     * Display Name
+     */
+    display_name: string | null;
+    /**
+     * Is Me
+     */
+    is_me: boolean;
+    /**
+     * Joined At
+     */
+    joined_at: string;
+    /**
+     * Role
+     */
+    role: 'owner' | 'member';
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
  * ProfileOut
  */
 export type CookcircleApiIdentitySchemasProfileOut = {
@@ -5788,6 +6073,37 @@ export type CookcircleApiUgcSchemasIngredientRef = {
     name: string;
 };
 
+export type AdminChatScaleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/chat/scale';
+};
+
+export type AdminChatScaleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminChatScaleError = AdminChatScaleErrors[keyof AdminChatScaleErrors];
+
+export type AdminChatScaleResponses = {
+    /**
+     * Successful Response
+     */
+    200: ScaleOut;
+};
+
+export type AdminChatScaleResponse = AdminChatScaleResponses[keyof AdminChatScaleResponses];
+
 export type AdminListContentRightsData = {
     body?: never;
     headers?: {
@@ -5824,6 +6140,10 @@ export type AdminListContentRightsResponse = AdminListContentRightsResponses[key
 export type AdminCreateContentRightsData = {
     body: RightsIn;
     headers?: {
+        /**
+         * Idempotency-Key
+         */
+        'Idempotency-Key'?: string | null;
         /**
          * Authorization
          */
@@ -7464,6 +7784,464 @@ export type BlockResponses = {
 };
 
 export type BlockResponse = BlockResponses[keyof BlockResponses];
+
+export type ListConversationsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/chat/conversations';
+};
+
+export type ListConversationsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListConversationsError = ListConversationsErrors[keyof ListConversationsErrors];
+
+export type ListConversationsResponses = {
+    /**
+     * Response Listconversations
+     *
+     * Successful Response
+     */
+    200: Array<ConversationOut>;
+};
+
+export type ListConversationsResponse = ListConversationsResponses[keyof ListConversationsResponses];
+
+export type CreateConversationData = {
+    body: ConversationIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/chat/conversations';
+};
+
+export type CreateConversationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateConversationError = CreateConversationErrors[keyof CreateConversationErrors];
+
+export type CreateConversationResponses = {
+    /**
+     * Successful Response
+     */
+    201: ConversationOut;
+};
+
+export type CreateConversationResponse = CreateConversationResponses[keyof CreateConversationResponses];
+
+export type GetConversationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/conversations/{conversation_id}';
+};
+
+export type GetConversationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetConversationError = GetConversationErrors[keyof GetConversationErrors];
+
+export type GetConversationResponses = {
+    /**
+     * Successful Response
+     */
+    200: ConversationOut;
+};
+
+export type GetConversationResponse = GetConversationResponses[keyof GetConversationResponses];
+
+export type LeaveConversationData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/conversations/{conversation_id}/leave';
+};
+
+export type LeaveConversationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type LeaveConversationError = LeaveConversationErrors[keyof LeaveConversationErrors];
+
+export type LeaveConversationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type LeaveConversationResponse = LeaveConversationResponses[keyof LeaveConversationResponses];
+
+export type ListMessagesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: {
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/chat/conversations/{conversation_id}/messages';
+};
+
+export type ListMessagesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListMessagesError = ListMessagesErrors[keyof ListMessagesErrors];
+
+export type ListMessagesResponses = {
+    /**
+     * Successful Response
+     */
+    200: MessagePage;
+};
+
+export type ListMessagesResponse = ListMessagesResponses[keyof ListMessagesResponses];
+
+export type SendMessageData = {
+    body: MessageIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/conversations/{conversation_id}/messages';
+};
+
+export type SendMessageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SendMessageError = SendMessageErrors[keyof SendMessageErrors];
+
+export type SendMessageResponses = {
+    /**
+     * Successful Response
+     */
+    201: MessageOut;
+};
+
+export type SendMessageResponse = SendMessageResponses[keyof SendMessageResponses];
+
+export type MuteConversationData = {
+    body: MuteIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/conversations/{conversation_id}/mute';
+};
+
+export type MuteConversationErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MuteConversationError = MuteConversationErrors[keyof MuteConversationErrors];
+
+export type MuteConversationResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MuteConversationResponse = MuteConversationResponses[keyof MuteConversationResponses];
+
+export type MarkConversationReadData = {
+    body: ReadIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Conversation Id
+         */
+        conversation_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/conversations/{conversation_id}/read';
+};
+
+export type MarkConversationReadErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type MarkConversationReadError = MarkConversationReadErrors[keyof MarkConversationReadErrors];
+
+export type MarkConversationReadResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type MarkConversationReadResponse = MarkConversationReadResponses[keyof MarkConversationReadResponses];
+
+export type DeleteMessageData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Message Id
+         */
+        message_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/messages/{message_id}';
+};
+
+export type DeleteMessageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteMessageError = DeleteMessageErrors[keyof DeleteMessageErrors];
+
+export type DeleteMessageResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteMessageResponse = DeleteMessageResponses[keyof DeleteMessageResponses];
+
+export type EditMessageData = {
+    body: MessageEdit;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Message Id
+         */
+        message_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/messages/{message_id}';
+};
+
+export type EditMessageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type EditMessageError = EditMessageErrors[keyof EditMessageErrors];
+
+export type EditMessageResponses = {
+    /**
+     * Successful Response
+     */
+    200: MessageOut;
+};
+
+export type EditMessageResponse = EditMessageResponses[keyof EditMessageResponses];
+
+export type GetMessageAttachmentData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Message Id
+         */
+        message_id: string;
+        /**
+         * Size
+         */
+        size: number;
+    };
+    query?: never;
+    url: '/v1/chat/messages/{message_id}/attachment/{size}';
+};
+
+export type GetMessageAttachmentErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetMessageAttachmentError = GetMessageAttachmentErrors[keyof GetMessageAttachmentErrors];
+
+export type GetMessageAttachmentResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ReportMessageData = {
+    body: MessageReportIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Required; retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Message Id
+         */
+        message_id: string;
+    };
+    query?: never;
+    url: '/v1/chat/messages/{message_id}/report';
+};
+
+export type ReportMessageErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ReportMessageError = ReportMessageErrors[keyof ReportMessageErrors];
+
+export type ReportMessageResponses = {
+    /**
+     * Successful Response
+     */
+    201: MessageReportOut;
+};
+
+export type ReportMessageResponse = ReportMessageResponses[keyof ReportMessageResponses];
 
 export type DeleteCommentData = {
     body?: never;

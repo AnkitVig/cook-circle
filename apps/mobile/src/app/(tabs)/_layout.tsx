@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
 
+import { useCommunityAvailable } from '@/data/community';
 import { useSwitch } from '@/data/cycle2';
 import { signOutEverywhere } from '@/data/providers';
 import { useGate } from '@/features/gate';
@@ -21,6 +22,11 @@ export default function TabsLayout() {
   const mode = useSessionStore((s) => s.mode);
   const ready = gate.kind === 'ready';
   const planning = useSwitch('planning.enabled');
+  const community = useCommunityAvailable();
+  // Android's bottom navigation allows at most five tabs: Community takes the Plan slot, and
+  // the plan stays one tap away from Today and Kitchen (D-203).
+  const showCommunity = mode === 'account' && community;
+  const showPlan = mode === 'account' && planning && !showCommunity;
 
   // An invite opened while signed out resumes once sign-in and onboarding are done.
   useEffect(() => {
@@ -84,7 +90,14 @@ export default function TabsLayout() {
           md="kitchen"
         />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="plan" hidden={mode !== 'account' || !planning}>
+      <NativeTabs.Trigger name="community" hidden={!showCommunity}>
+        <NativeTabs.Trigger.Label>{t('tabs.community')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{ default: 'person.2', selected: 'person.2.fill' }}
+          md="groups"
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="plan" hidden={!showPlan}>
         <NativeTabs.Trigger.Label>{t('tabs.plan')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           sf={{ default: 'calendar', selected: 'calendar' }}

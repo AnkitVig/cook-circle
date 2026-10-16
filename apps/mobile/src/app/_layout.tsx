@@ -114,6 +114,46 @@ export default function RootLayout() {
                 name="barcode"
                 options={{ presentation: 'modal', title: t('barcode.title') }}
               />
+              <Stack.Screen name="plan/week" options={{ title: t('plan.title'), ...back }} />
+              <Stack.Screen
+                name="community/search"
+                options={{ title: t('community.search'), ...back }}
+              />
+              <Stack.Screen
+                name="community/post/[id]"
+                options={{ title: t('community.postTitle'), ...back }}
+              />
+              <Stack.Screen name="community/profile/[handle]" options={{ title: '', ...back }} />
+              <Stack.Screen
+                name="community/setup"
+                options={{ title: t('community.setupTitle'), ...back }}
+              />
+              <Stack.Screen
+                name="community/requests"
+                options={{ title: t('community.requests'), ...back }}
+              />
+              <Stack.Screen
+                name="community/blocks"
+                options={{ title: t('community.blockedMuted'), ...back }}
+              />
+              <Stack.Screen
+                name="community/compose"
+                options={{ presentation: 'modal', title: t('community.shareCook') }}
+              />
+              <Stack.Screen
+                name="community/notifications"
+                options={{ title: t('community.inbox'), ...back }}
+              />
+              <Stack.Screen
+                name="community/moderation"
+                options={{ title: t('moderation.title'), ...back }}
+              />
+              <Stack.Screen name="ugc/index" options={{ title: t('ugc.myRecipes'), ...back }} />
+              <Stack.Screen
+                name="ugc/edit"
+                options={{ presentation: 'modal', title: t('ugc.editTitle') }}
+              />
+              <Stack.Screen name="ugc/[id]" options={{ title: '', ...back }} />
               <Stack.Screen
                 name="settings/reminders"
                 options={{ title: t('reminders.title'), ...back }}
