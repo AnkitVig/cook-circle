@@ -18,16 +18,21 @@ import structlog
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from cookcircle_api.analytics import catalog as analytics
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.db import worker_session
+from cookcircle_api.privacy import jobs as privacy_jobs
 from cookcircle_api.recommendations import jobs as rec_jobs
 
 log = structlog.get_logger()
 
 Handler = Callable[[AsyncSession, dict[str, Any]], Awaitable[None]]
 
-JOB_HANDLERS: dict[str, Handler] = {**rec_jobs.JOB_HANDLERS}
-TOPIC_HANDLERS: dict[str, list[Handler]] = {**rec_jobs.TOPIC_HANDLERS}
+JOB_HANDLERS: dict[str, Handler] = {**rec_jobs.JOB_HANDLERS, **privacy_jobs.JOB_HANDLERS}
+TOPIC_HANDLERS: dict[str, list[Handler]] = {}
+for _source in (rec_jobs.TOPIC_HANDLERS, analytics.TOPIC_HANDLERS):
+    for _topic, _handlers in _source.items():
+        TOPIC_HANDLERS.setdefault(_topic, []).extend(_handlers)
 SCHEDULE: list[tuple[str, int]] = [*rec_jobs.SCHEDULE]
 
 LEASE = timedelta(minutes=5)

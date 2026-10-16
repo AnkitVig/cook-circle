@@ -69,3 +69,4 @@ asyncio_default_test_loop_scope = "session"
 # SQL composed only from module constants / fixed call sites, never from request input.
 "src/cookcircle_api/recommendations/jobs.py" = ["S608"]
 "src/cookcircle_api/recommendations/data.py" = ["S608"]
+"src/cookcircle_api/privacy/jobs.py" = ["S608"]
