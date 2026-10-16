@@ -454,6 +454,110 @@
         "title": "AdminRecipeOut",
         "type": "object"
       },
+      "AdminRecipeSummary": {
+        "properties": {
+          "cuisine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cuisine"
+          },
+          "current_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Version Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_review_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Review State"
+          },
+          "latest_version_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Version Id"
+          },
+          "nutrition_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nutrition Status"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "title",
+          "cuisine",
+          "latest_version_id",
+          "latest_review_state",
+          "current_version_id",
+          "nutrition_status",
+          "updated_at"
+        ],
+        "title": "AdminRecipeSummary",
+        "type": "object"
+      },
       "AgeAttestation": {
         "additionalProperties": false,
         "properties": {
@@ -1766,6 +1870,69 @@
           "nutrition"
         ],
         "title": "FoodAmountOut",
+        "type": "object"
+      },
+      "FoodHit": {
+        "properties": {
+          "data_version": {
+            "title": "Data Version",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "description_fr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Fr"
+          },
+          "food_state": {
+            "title": "Food State",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kcal_per_100g": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kcal Per 100G"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "reviewed_mappings": {
+            "title": "Reviewed Mappings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "data_version",
+          "description",
+          "description_fr",
+          "food_state",
+          "kcal_per_100g",
+          "reviewed_mappings"
+        ],
+        "title": "FoodHit",
         "type": "object"
       },
       "FoodOut": {
@@ -5813,7 +5980,7 @@
         "title": "RecipeIngredientOut",
         "type": "object"
       },
-      "RecipeLineIn": {
+      "RecipeLineIn-Input": {
         "additionalProperties": false,
         "properties": {
           "amount": {
@@ -5822,6 +5989,67 @@
                 "exclusiveMinimum": 0.0,
                 "type": "number"
               },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "food_state": {
+            "default": "raw",
+            "title": "Food State",
+            "type": "string"
+          },
+          "ingredient_id": {
+            "format": "uuid",
+            "title": "Ingredient Id",
+            "type": "string"
+          },
+          "optional": {
+            "default": false,
+            "title": "Optional",
+            "type": "boolean"
+          },
+          "preparation_note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation Note"
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "ml",
+              "pcs",
+              "tbsp",
+              "tsp",
+              "cup"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingredient_id",
+          "unit"
+        ],
+        "title": "RecipeLineIn",
+        "type": "object"
+      },
+      "RecipeLineIn-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
               {
                 "type": "string"
               },
@@ -6314,6 +6542,167 @@
           "recreated"
         ],
         "title": "Restored",
+        "type": "object"
+      },
+      "RightsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "display_allowed": {
+            "default": false,
+            "title": "Display Allowed",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "license_type": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "License Type",
+            "type": "string"
+          },
+          "offline_allowed": {
+            "default": false,
+            "title": "Offline Allowed",
+            "type": "boolean"
+          },
+          "owner": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "store_allowed": {
+            "default": false,
+            "title": "Store Allowed",
+            "type": "boolean"
+          },
+          "training_allowed": {
+            "default": false,
+            "title": "Training Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "owner",
+          "license_type"
+        ],
+        "title": "RightsIn",
+        "type": "object"
+      },
+      "RightsOut": {
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "display_allowed": {
+            "title": "Display Allowed",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "license_type": {
+            "title": "License Type",
+            "type": "string"
+          },
+          "offline_allowed": {
+            "title": "Offline Allowed",
+            "type": "boolean"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "store_allowed": {
+            "title": "Store Allowed",
+            "type": "boolean"
+          },
+          "training_allowed": {
+            "title": "Training Allowed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "owner",
+          "license_type",
+          "source_url",
+          "attribution",
+          "display_allowed",
+          "store_allowed",
+          "offline_allowed",
+          "training_allowed",
+          "expires_at"
+        ],
+        "title": "RightsOut",
         "type": "object"
       },
       "RowOut": {
@@ -7487,6 +7876,179 @@
         "title": "VerifyOut",
         "type": "object"
       },
+      "VersionDetail": {
+        "properties": {
+          "categories": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "cuisine": {
+            "enum": [
+              "indian",
+              "american",
+              "canadian"
+            ],
+            "title": "Cuisine",
+            "type": "string"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji"
+          },
+          "equipment": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Equipment",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ingredients": {
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineIn-Output"
+            },
+            "minItems": 1,
+            "title": "Ingredients",
+            "type": "array"
+          },
+          "meal_types": {
+            "default": [],
+            "items": {
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner",
+                "snack"
+              ],
+              "type": "string"
+            },
+            "title": "Meal Types",
+            "type": "array"
+          },
+          "nutrition_assumptions": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Nutrition Assumptions",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "recipe_id": {
+            "format": "uuid",
+            "title": "Recipe Id",
+            "type": "string"
+          },
+          "review_state": {
+            "title": "Review State",
+            "type": "string"
+          },
+          "rights_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rights Id"
+          },
+          "spice": {
+            "default": 0,
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Spice",
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "time_minutes": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 1440.0,
+            "title": "Time Minutes",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version_number": {
+            "title": "Version Number",
+            "type": "integer"
+          },
+          "yield_servings": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Yield Servings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "cuisine",
+          "steps",
+          "yield_servings",
+          "time_minutes",
+          "ingredients",
+          "id",
+          "recipe_id",
+          "version_number",
+          "review_state",
+          "published_at"
+        ],
+        "title": "VersionDetail",
+        "type": "object"
+      },
       "VersionIn": {
         "additionalProperties": false,
         "properties": {
@@ -7529,7 +8091,7 @@
           },
           "ingredients": {
             "items": {
-              "$ref": "#/components/schemas/RecipeLineIn"
+              "$ref": "#/components/schemas/RecipeLineIn-Input"
             },
             "minItems": 1,
             "title": "Ingredients",
@@ -7819,6 +8381,194 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/content-rights": {
+      "get": {
+        "operationId": "adminListContentRights",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RightsOut"
+                  },
+                  "title": "Response Adminlistcontentrights",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Rights",
+        "tags": [
+          "catalog-admin"
+        ]
+      },
+      "post": {
+        "description": "Each permission flag is independent; a source URL alone grants nothing (\u00a711).",
+        "operationId": "adminCreateContentRights",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RightsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Rights",
+        "tags": [
+          "catalog-admin"
+        ]
+      }
+    },
+    "/v1/admin/foods": {
+      "get": {
+        "description": "All imported foods (mapped or not), for proposing or re-pointing mappings.",
+        "operationId": "adminSearchFoods",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FoodHit"
+                  },
+                  "title": "Response Adminsearchfoods",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Foods",
+        "tags": [
+          "catalog-admin"
+        ]
+      }
+    },
     "/v1/admin/health": {
       "get": {
         "description": "Redacted service health: counts only, no payloads (FR-12).",
@@ -8824,6 +9574,66 @@
         ]
       }
     },
+    "/v1/admin/recipe-versions/{version_id}": {
+      "get": {
+        "description": "Full content of a version (incl. drafts and each line's food state) for the editor.",
+        "operationId": "adminGetRecipeVersion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Version",
+        "tags": [
+          "catalog-admin"
+        ]
+      }
+    },
     "/v1/admin/recipe-versions/{version_id}/publish-check": {
       "get": {
         "operationId": "adminPublishCheck",
@@ -8979,6 +9789,108 @@
       }
     },
     "/v1/admin/recipes": {
+      "get": {
+        "operationId": "adminListRecipes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "in_review",
+                    "published",
+                    "withdrawn"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminRecipeSummary"
+                  },
+                  "title": "Response Adminlistrecipes",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Recipes",
+        "tags": [
+          "catalog-admin"
+        ]
+      },
       "post": {
         "operationId": "adminCreateRecipe",
         "parameters": [

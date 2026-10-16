@@ -209,6 +209,52 @@ export type AdminRecipeOut = {
 };
 
 /**
+ * AdminRecipeSummary
+ */
+export type AdminRecipeSummary = {
+    /**
+     * Cuisine
+     */
+    cuisine: string | null;
+    /**
+     * Current Version Id
+     */
+    current_version_id: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Latest Review State
+     */
+    latest_review_state: string | null;
+    /**
+     * Latest Version Id
+     */
+    latest_version_id: string | null;
+    /**
+     * Nutrition Status
+     */
+    nutrition_status: string | null;
+    /**
+     * Slug
+     */
+    slug: string;
+    /**
+     * Status
+     */
+    status: string;
+    /**
+     * Title
+     */
+    title: string | null;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+};
+
+/**
  * AgeAttestation
  */
 export type AgeAttestation = {
@@ -944,6 +990,44 @@ export type FeedbackOut = {
 export type FoodAmountOut = {
     food: FoodOut;
     nutrition: Nutrition;
+};
+
+/**
+ * FoodHit
+ */
+export type FoodHit = {
+    /**
+     * Data Version
+     */
+    data_version: string;
+    /**
+     * Description
+     */
+    description: string;
+    /**
+     * Description Fr
+     */
+    description_fr: string | null;
+    /**
+     * Food State
+     */
+    food_state: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Kcal Per 100G
+     */
+    kcal_per_100g: string | null;
+    /**
+     * Provider
+     */
+    provider: string;
+    /**
+     * Reviewed Mappings
+     */
+    reviewed_mappings: number;
 };
 
 /**
@@ -2940,11 +3024,41 @@ export type RecipeIngredientOut = {
 /**
  * RecipeLineIn
  */
-export type RecipeLineIn = {
+export type RecipeLineInInput = {
     /**
      * Amount
      */
     amount?: number | string | null;
+    /**
+     * Food State
+     */
+    food_state?: string;
+    /**
+     * Ingredient Id
+     */
+    ingredient_id: string;
+    /**
+     * Optional
+     */
+    optional?: boolean;
+    /**
+     * Preparation Note
+     */
+    preparation_note?: string | null;
+    /**
+     * Unit
+     */
+    unit: 'g' | 'ml' | 'pcs' | 'tbsp' | 'tsp' | 'cup';
+};
+
+/**
+ * RecipeLineIn
+ */
+export type RecipeLineInOutput = {
+    /**
+     * Amount
+     */
+    amount?: string | null;
     /**
      * Food State
      */
@@ -3213,6 +3327,94 @@ export type Restored = {
      * Unit
      */
     unit: string;
+};
+
+/**
+ * RightsIn
+ */
+export type RightsIn = {
+    /**
+     * Attribution
+     */
+    attribution?: string | null;
+    /**
+     * Display Allowed
+     */
+    display_allowed?: boolean;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
+    /**
+     * License Type
+     */
+    license_type: string;
+    /**
+     * Offline Allowed
+     */
+    offline_allowed?: boolean;
+    /**
+     * Owner
+     */
+    owner: string;
+    /**
+     * Source Url
+     */
+    source_url?: string | null;
+    /**
+     * Store Allowed
+     */
+    store_allowed?: boolean;
+    /**
+     * Training Allowed
+     */
+    training_allowed?: boolean;
+};
+
+/**
+ * RightsOut
+ */
+export type RightsOut = {
+    /**
+     * Attribution
+     */
+    attribution: string | null;
+    /**
+     * Display Allowed
+     */
+    display_allowed: boolean;
+    /**
+     * Expires At
+     */
+    expires_at: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * License Type
+     */
+    license_type: string;
+    /**
+     * Offline Allowed
+     */
+    offline_allowed: boolean;
+    /**
+     * Owner
+     */
+    owner: string;
+    /**
+     * Source Url
+     */
+    source_url: string | null;
+    /**
+     * Store Allowed
+     */
+    store_allowed: boolean;
+    /**
+     * Training Allowed
+     */
+    training_allowed: boolean;
 };
 
 /**
@@ -3837,6 +4039,88 @@ export type VerifyOut = {
 };
 
 /**
+ * VersionDetail
+ */
+export type VersionDetail = {
+    /**
+     * Categories
+     */
+    categories?: Array<string>;
+    /**
+     * Cuisine
+     */
+    cuisine: 'indian' | 'american' | 'canadian';
+    /**
+     * Emoji
+     */
+    emoji?: string | null;
+    /**
+     * Equipment
+     */
+    equipment?: Array<string>;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Ingredients
+     */
+    ingredients: Array<RecipeLineInOutput>;
+    /**
+     * Meal Types
+     */
+    meal_types?: Array<'breakfast' | 'lunch' | 'dinner' | 'snack'>;
+    /**
+     * Nutrition Assumptions
+     */
+    nutrition_assumptions?: Array<string>;
+    /**
+     * Published At
+     */
+    published_at: string | null;
+    /**
+     * Recipe Id
+     */
+    recipe_id: string;
+    /**
+     * Review State
+     */
+    review_state: string;
+    /**
+     * Rights Id
+     */
+    rights_id?: string | null;
+    /**
+     * Spice
+     */
+    spice?: number;
+    /**
+     * Steps
+     */
+    steps: Array<string>;
+    /**
+     * Summary
+     */
+    summary?: string | null;
+    /**
+     * Time Minutes
+     */
+    time_minutes: number;
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Version Number
+     */
+    version_number: number;
+    /**
+     * Yield Servings
+     */
+    yield_servings: number;
+};
+
+/**
  * VersionIn
  */
 export type VersionIn = {
@@ -3859,7 +4143,7 @@ export type VersionIn = {
     /**
      * Ingredients
      */
-    ingredients: Array<RecipeLineIn>;
+    ingredients: Array<RecipeLineInInput>;
     /**
      * Meal Types
      */
@@ -3992,6 +4276,112 @@ export type CookcircleApiRecommendationsRoutesIngredientRef = {
      */
     name: string;
 };
+
+export type AdminListContentRightsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/content-rights';
+};
+
+export type AdminListContentRightsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminListContentRightsError = AdminListContentRightsErrors[keyof AdminListContentRightsErrors];
+
+export type AdminListContentRightsResponses = {
+    /**
+     * Response Adminlistcontentrights
+     *
+     * Successful Response
+     */
+    200: Array<RightsOut>;
+};
+
+export type AdminListContentRightsResponse = AdminListContentRightsResponses[keyof AdminListContentRightsResponses];
+
+export type AdminCreateContentRightsData = {
+    body: RightsIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/content-rights';
+};
+
+export type AdminCreateContentRightsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminCreateContentRightsError = AdminCreateContentRightsErrors[keyof AdminCreateContentRightsErrors];
+
+export type AdminCreateContentRightsResponses = {
+    /**
+     * Successful Response
+     */
+    201: RightsOut;
+};
+
+export type AdminCreateContentRightsResponse = AdminCreateContentRightsResponses[keyof AdminCreateContentRightsResponses];
+
+export type AdminSearchFoodsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query: {
+        /**
+         * Q
+         */
+        q: string;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/foods';
+};
+
+export type AdminSearchFoodsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminSearchFoodsError = AdminSearchFoodsErrors[keyof AdminSearchFoodsErrors];
+
+export type AdminSearchFoodsResponses = {
+    /**
+     * Response Adminsearchfoods
+     *
+     * Successful Response
+     */
+    200: Array<FoodHit>;
+};
+
+export type AdminSearchFoodsResponse = AdminSearchFoodsResponses[keyof AdminSearchFoodsResponses];
 
 export type AdminHealthData = {
     body?: never;
@@ -4492,6 +4882,42 @@ export type AdminRepointMappingResponses = {
 
 export type AdminRepointMappingResponse = AdminRepointMappingResponses[keyof AdminRepointMappingResponses];
 
+export type AdminGetRecipeVersionData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Version Id
+         */
+        version_id: string;
+    };
+    query?: never;
+    url: '/v1/admin/recipe-versions/{version_id}';
+};
+
+export type AdminGetRecipeVersionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminGetRecipeVersionError = AdminGetRecipeVersionErrors[keyof AdminGetRecipeVersionErrors];
+
+export type AdminGetRecipeVersionResponses = {
+    /**
+     * Successful Response
+     */
+    200: VersionDetail;
+};
+
+export type AdminGetRecipeVersionResponse = AdminGetRecipeVersionResponses[keyof AdminGetRecipeVersionResponses];
+
 export type AdminPublishCheckData = {
     body?: never;
     headers?: {
@@ -4572,6 +4998,52 @@ export type AdminReviewVersionResponses = {
 };
 
 export type AdminReviewVersionResponse = AdminReviewVersionResponses[keyof AdminReviewVersionResponses];
+
+export type AdminListRecipesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Status
+         */
+        status?: 'draft' | 'in_review' | 'published' | 'withdrawn' | null;
+        /**
+         * Q
+         */
+        q?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/admin/recipes';
+};
+
+export type AdminListRecipesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AdminListRecipesError = AdminListRecipesErrors[keyof AdminListRecipesErrors];
+
+export type AdminListRecipesResponses = {
+    /**
+     * Response Adminlistrecipes
+     *
+     * Successful Response
+     */
+    200: Array<AdminRecipeSummary>;
+};
+
+export type AdminListRecipesResponse = AdminListRecipesResponses[keyof AdminListRecipesResponses];
 
 export type AdminCreateRecipeData = {
     body: RecipeCreate;

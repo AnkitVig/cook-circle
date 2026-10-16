@@ -12,6 +12,7 @@ from cookcircle_api.admin.routes import router as admin_router
 from cookcircle_api.attestation.routes import router as attestation_router
 from cookcircle_api.auth.deps import PublicSession
 from cookcircle_api.billing.routes import router as billing_router
+from cookcircle_api.catalog.admin_reads import router as catalog_admin_reads_router
 from cookcircle_api.catalog.admin_routes import router as catalog_admin_router
 from cookcircle_api.catalog.routes import router as catalog_router
 from cookcircle_api.common.errors import install_error_handlers
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
     for router in (
         identity_router,
         catalog_router,
+        catalog_admin_reads_router,
         catalog_admin_router,
         pantry_router,
         cooking_router,
