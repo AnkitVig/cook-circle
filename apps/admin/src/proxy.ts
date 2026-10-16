@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { buildCsp, newNonce } from '@/lib/csp';
 import { supabaseConfig } from '@/lib/env';
+import { goneHtml, isWithdrawn, recipeSlugFromPath } from '@/lib/gone';
 import { cookieOptions, hardenCookie, realmForPath, type Realm } from '@/lib/supabase/config';
 
 const PUBLIC_ADMIN_PATHS = new Set(['/admin/sign-in']);
@@ -34,6 +35,19 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: forwarded() } });
   const { pathname } = request.nextUrl;
   const realm = realmForPath(pathname);
+
+  // 4. Withdrawn public recipes answer 410 Gone (lib/gone.ts explains why this lives here).
+  const slug = request.method === 'GET' ? recipeSlugFromPath(pathname) : null;
+  if (slug && (await isWithdrawn(slug))) {
+    return new NextResponse(goneHtml(nonce), {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Security-Policy': csp,
+        'Cache-Control': 'public, max-age=300',
+      },
+    });
+  }
 
   if (realm && config) {
     response = await refreshAndGate(request, realm, config, forwarded, response);

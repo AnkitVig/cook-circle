@@ -75,7 +75,7 @@ Goal: real accounts and households replace device-only state, with household and
 | E02-T05 | Invite deep links | `/invite/{token}` universal/app links + human code fallback (`KITCHEN-4F7Q`); Android install referrer | gap 6, T25 | E02-T04 | 0.5 | ⬜ |
 | E02-T06 | Account deletion | In-app and public web request; scheduled hard delete; household handover rules; T13 | FR-01, §14 | E02-T04 | 1 | ⬜ |
 | E02-T07 | Device-data import | First sign-in offers a one-time import of prototype device data (preferences, targets, pantry) with confirmation, then clears the local copy | D-011 | E02-T03, E04-T02 | 0.5 | ⬜ |
-| E02-T08 | Staff SSO for admin | Google Workspace OIDC + mandatory TOTP (`aal2`), `staff_roles`, audited actions | FR-12, D-023 | E02-T02 | 0.5 | 🟡 admin web: email code + TOTP aal2 done (D-100); Google Workspace OIDC pending |
+| E02-T08 | Staff SSO for admin | Google Workspace OIDC + mandatory TOTP (`aal2`), `staff_roles`, audited actions | FR-12, D-023 | E02-T02 | 0.5 | 🟡 admin web: email code + staff-role check + TOTP aal2 done (D-141); role-gated catalog/mapping consoles (D-142); Google Workspace OIDC pending |
 
 ### E03 · Catalog, nutrition and content — 10 ew (+ content workstream)
 
@@ -85,9 +85,9 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | --- | --- | --- | --- | --- | --- | --- |
 | E03-T01 | Catalog schema | `ingredients`, aliases, food states, `food_sources`, `food_nutrients`, `unit_conversions`, `recipes`/`recipe_versions`, `content_rights` | §11 | E02-T01 | 1.5 | ✅ 0001 tables + migration 0004 (code map, import runs, `staging.cnf_rows`, mapping supersede chain, version `published_at`) |
 | E03-T02 | CNF/FDC import pipeline | Worker job: download + checksum, stage, normalise per 100 g, nutrient code map, diff, publish by `data_version`; idempotent (T46); assumed-zero vs missing (T47) | Part 1d | E03-T01, P0-T07 | 2 | 🟡 CNF 2015 via CLI (`download-cnf`, `import-cnf`; staging, code map, assumed-zero, idempotent; T46/T47 pass; real release imports 5,690 foods). Pending: FDC, worker job + monthly release check, release diff |
-| E03-T03 | Ingredient mapping tool | Admin UI: map canonical ingredient + food state to one reviewed source food; precedence CNF → FDC Foundation → SR Legacy; re-pointing never changes snapshots (T52) | FR-12, Part 1d | E03-T02, E02-T08 | 1.5 | 🟡 Staff API done (propose/approve/reject/re-point, supersede chain, state check; T52 passes). Pending: admin web UI, FDC precedence |
+| E03-T03 | Ingredient mapping tool | Admin UI: map canonical ingredient + food state to one reviewed source food; precedence CNF → FDC Foundation → SR Legacy; re-pointing never changes snapshots (T52) | FR-12, Part 1d | E03-T02, E02-T08 | 1.5 | 🟡 Staff API done (propose/approve/reject/re-point, supersede chain, state check; T52 passes). Admin web `/admin/mappings` (queue, approve/reject/re-point, conversions editor) done. Pending: FDC precedence; food search for unmapped foods (API) |
 | E03-T04 | Nutrition engine + snapshots | `Decimal` maths, conversions, yield/refuse, `nutrition_snapshot` JSON with status/missing/assumptions/sources; one shared rounding module | §8, Part 1d | E03-T02 | 1.5 | ✅ `nutrition/engine.py` + `rounding.py`; refuse via edible fraction; cooking yield recorded as assumptions only |
-| E03-T05 | Recipe publishing workflow | Draft → review → publish/withdraw; publish blocked without rights, mapping coverage and review; withdrawal stops new recommendations | FR-12 | E03-T03 | 1.5 | 🟡 Staff API gate + withdraw (outbox `recipe.withdrawn`, 410 landing) done. Pending: admin web UI; recommender consuming the event (E05) |
+| E03-T05 | Recipe publishing workflow | Draft → review → publish/withdraw; publish blocked without rights, mapping coverage and review; withdrawal stops new recommendations | FR-12 | E03-T03 | 1.5 | 🟡 Staff API gate + withdraw (outbox `recipe.withdrawn`, 410 landing) done. Admin web `/admin/catalog` (drafts, version editor, publish check, review/publish/withdraw) done. Pending: recommender consuming the event (E05); admin draft listing endpoint |
 | E03-T06 | Catalog API + search | `/v1/recipes/{id}?servings=`, `/v1/foods/search`, typeahead over names and aliases (jeera/cumin) with Postgres FTS + trigram | FR-03, FR-07 | E03-T04 | 1 | ✅ Public API; typeahead on the trigram indexes (FTS not needed at this size) |
 | E03-T07 | Mobile switches to server catalog | Recipe detail and picker read the API; nutrition rows show real per-serving estimates with "est." and "How we calculated this" | FR-07, Part 1d display rules | E03-T06 | 1 | ⬜ |
 | E03-C1 | **Content workstream** (parallel, not engineering) | ~150 reviewed recipes (≥40 each Indian, American, Canadian) with owned photos; cultural review of the 18 drafts; dietitian review of rounding and labels | A09, D-013, D-014, O-006 | O-006 | content | ⬜ |
@@ -144,7 +144,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E08-T05 | Observability | OpenTelemetry → CloudWatch/X-Ray, Sentry in all apps with scrubbing, dashboards and alerts per §18 | D-034 | E08-T04 | 1 | ⬜ |
 | E08-T06 | Worker and jobs | `app.jobs` with SKIP LOCKED leases, retries, dead-letter review; outbox relay | D-032 | E02-T01 | 1 | ⬜ |
 | E08-T07 | Runbooks and recovery drill | Runbooks (AI outage, auth outage, stock inconsistency, leaked key, stuck deletion, DB restore…); a timed restore drill meeting RPO 1 h / RTO 4 h | §15, §18 | E08-T03 | 1 | ⬜ |
-| E08-T08 | Admin operations | Ingestion errors view, kill-switch panel, redacted service health; editor cannot read diaries | FR-12 | E02-T08, E10-T03 | 0.5 | 🟡 kill-switch panel, health, staff roles done; ingestion errors view pending |
+| E08-T08 | Admin operations | Ingestion errors view, kill-switch panel, redacted service health; editor cannot read diaries | FR-12 | E02-T08, E10-T03 | 0.5 | 🟡 kill-switch panel, health, staff roles (with holder list) done; editors use the catalog API only, which never exposes diaries; ingestion errors view pending |
 
 ### E10 · Analytics, flags and limits — 3 ew 🔒
 
@@ -158,7 +158,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Depends | Size | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E11-T01 | Public recipe pages | `/r/{slug}` statically generated, JSON-LD `Recipe`, OG images, sitemap, 410 on withdrawal; T24 | gap 5 | E03-T05, E08-T02 | 1.5 | ⬜ |
+| E11-T01 | Public recipe pages | `/r/{slug}` statically generated, JSON-LD `Recipe`, OG images, sitemap, 410 on withdrawal; T24 | gap 5 | E03-T05, E08-T02 | 1.5 | 🟡 `/r/[slug]` (server-rendered per request, D-143), JSON-LD, OG image, sitemap, robots, 410 via proxy (D-144) done. Pending: T24 automated test; recipe photos (no photo field in the API yet) |
 | E11-T02 | Deep link association | `apple-app-site-association`, `assetlinks.json`; release-build test | gap 6 | E08-T02 | 0.5 | ⬜ |
 | E11-T03 | Localization checks | ESLint rule against hard-coded JSX strings; CI fails on missing keys; fr-CA layout test (T26) | gap 7, D-018, O-001 | — | 1 | ⬜ |
 

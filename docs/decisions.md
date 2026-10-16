@@ -623,3 +623,33 @@ Decision:
 - **`cacheComponents` / Partial Prerendering off**, because a PPR static shell can't carry a per-request nonce (Next 16 CSP guide). All pages render per request; the public pages are small, and Cloudflare can still cache the well-known files.
 Alternatives: hash-based CSP via experimental SRI (keeps static pages, but experimental); `'unsafe-inline'` scripts (rejected: defeats the CSP).
 Revisit when: SRI-based CSP is stable in Next.js, or the public pages need CDN caching.
+
+### D-142 — Admin catalog and mapping consoles: role-gated, idempotent, types from the generated client
+Accepted · 2026-10-15 · Architect · Web / FR-12
+Decision:
+- `/admin/catalog` needs `editor` and `/admin/mappings` needs `nutrition_reviewer` (admin implies both, matching `app.is_staff`). Pages and every server action check the role; the API enforces it again.
+- Each write form mints one UUID `Idempotency-Key` on the client when it mounts, and the server action forwards it. A double click or retry replays the first result; a new key is minted after a success.
+- Response types are imported type-only from `packages/api-client` (generated from OpenAPI); nothing is hand-copied.
+- The version editor submits via a transition, not a plain form action, so React's automatic form reset doesn't wipe edits on a validation error.
+- The API has no draft listing, so the catalog page lists published recipes and opens drafts by ID. New versions prefill from the current published version; draft-only recipes start blank. Food states default to `raw` because the detail endpoint doesn't return them.
+- Re-pointing is labelled in the UI as never changing existing snapshots (T52). Food search only finds foods that already have a reviewed mapping, so reviewers can also paste a food ID.
+Revisit when: the API adds `GET /v1/admin/recipes` (drafts), version content reads, and a full food search.
+
+### D-143 — Public recipe pages render per request
+Accepted · 2026-10-15 · Architect · Web / gap 5
+Context: E11-T01 asks for statically generated `/r/{slug}` pages, but the nonce CSP (D-141) needs per-request rendering.
+Decision: `/r/[slug]` renders per request. It reads the API anonymously with a 5-minute fetch cache, so no user data and no token are involved, and Cloudflare can cache the HTML once CSP moves to hashes.
+- Nutrition is shown and put in JSON-LD only when the snapshot is `complete`, labelled "estimated". Otherwise the page says nutrition is incomplete.
+- Unreviewed recipes show "Draft, not yet reviewed" and are `noindex` and left out of the sitemap.
+- Attribution links render only for http(s) URLs.
+- "Cook this in CookCircle" uses `cookcircle://recipe/<slug>`; slugs match the app's recipe ids.
+- The OG image (`next/og`) shows kcal and protein only when nutrition is complete. Emoji glyphs are fetched by `next/og` from its default Twemoji CDN at render time.
+- `SITE_URL` (server-only, runtime) sets canonical, sitemap and Open Graph origins.
+Revisit when: CSP can be hash-based (D-141), or the API adds recipe photos.
+
+### D-144 — HTTP 410 for withdrawn recipes comes from the proxy
+Accepted · 2026-10-15 · Architect · Web / gap 5
+Context: App Router pages can only produce 404 via `notFound()`; there is no 410.
+Decision: `src/proxy.ts` checks `GET /r/<slug>` against the API, with a 1-minute in-memory cache per instance. A withdrawn recipe gets a self-contained 410 page (no scripts, nonce'd style). Any other result, or an API failure, falls through to the page, which also renders a "no longer available" message on a race.
+Consequences: one extra anonymous API read per uncached `/r/*` view.
+Revisit when: Next.js supports custom status codes from pages, or the edge (Cloudflare) can cache the API's 410.
