@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { AdminHeader } from '@/components/AdminHeader';
 import { ProblemAlert } from '@/components/Alerts';
-import { loadStaffRoles, requireStaffSession } from '@/lib/staff';
+import { hasRole, loadStaffRoles, requireStaffSession } from '@/lib/staff';
 
 export const metadata: Metadata = {
   title: { default: 'Staff console', template: '%s · CookCircle staff' },
@@ -21,10 +21,12 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
 
   const items = [
     { href: '/admin', label: 'Dashboard' },
+    ...(hasRole(roles, 'editor') ? [{ href: '/admin/catalog', label: 'Catalog' }] : []),
+    ...(hasRole(roles, 'nutrition_reviewer')
+      ? [{ href: '/admin/mappings', label: 'Mapping review' }]
+      : []),
     ...(roles.includes('admin') ? [{ href: '/admin/switches', label: 'Kill switches' }] : []),
     ...(roles.includes('admin') ? [{ href: '/admin/staff', label: 'Staff roles' }] : []),
-    { href: '/admin/catalog', label: 'Catalog' },
-    { href: '/admin/mappings', label: 'Mapping review' },
   ];
 
   return (

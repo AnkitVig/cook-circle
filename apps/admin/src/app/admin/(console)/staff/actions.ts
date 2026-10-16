@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { seg } from '@/lib/api';
 import type { ActionResult } from '@/lib/form-state';
 import { getStaffRoles, isUuid, STAFF_ROLES, staffApi, type StaffRole } from '@/lib/staff';
@@ -30,6 +32,7 @@ export async function grantRoleAction(
     body: { user_id: input.userId, role: input.role },
   });
   if (!result.ok) return { error: result.problem.title };
+  revalidatePath('/admin/staff');
   return { ok: true, message: `Granted ${input.role} to ${input.userId}.` };
 }
 
@@ -45,5 +48,6 @@ export async function revokeRoleAction(
     method: 'DELETE',
   });
   if (!result.ok) return { error: result.problem.title };
+  revalidatePath('/admin/staff');
   return { ok: true, message: `Revoked ${input.role} from ${input.userId}.` };
 }

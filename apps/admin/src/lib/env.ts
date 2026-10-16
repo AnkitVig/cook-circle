@@ -61,6 +61,14 @@ export function androidFingerprints(): string[] {
     .filter((f) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f));
 }
 
+/**
+ * Canonical public origin for absolute URLs (canonical links, sitemap, Open Graph). Read at
+ * request time (server only). Placeholder domain per D-031.
+ */
+export function siteUrl(): string {
+  return httpUrl(process.env.SITE_URL) ?? 'https://cookcircle.app';
+}
+
 export function contactEmail(): string {
   return clean(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? 'privacy@cookcircle.app';
 }

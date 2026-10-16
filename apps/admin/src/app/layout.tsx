@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 
+import { siteUrl } from '@/lib/env';
+
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: { default: 'CookCircle', template: '%s · CookCircle' },
   description:
     'CookCircle helps households cook with what they have and keep private, honest nutrition logs.',

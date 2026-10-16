@@ -31,7 +31,11 @@ export const requireStaffSession = cache(async (): Promise<VerifiedSession> => {
 /** Calls the API as the staff member. MFA and expiry problems become redirects. */
 export async function staffApi<T>(
   path: string,
-  init: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown } = {},
+  init: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: unknown;
+    idempotencyKey?: string;
+  } = {},
 ): Promise<ApiResult<T>> {
   const session = await requireStaffSession();
   const result = await apiRequest<T>(path, { ...init, token: session.accessToken });
@@ -77,6 +81,39 @@ export const loadStaffRoles = cache(
 export async function getStaffRoles(): Promise<StaffRole[] | null> {
   const result = await loadStaffRoles();
   return result.ok ? result.roles : null;
+}
+
+/** Same rule as the database's app.is_staff(): the admin role implies every other role. */
+export function hasRole(roles: readonly StaffRole[] | null | undefined, role: StaffRole): boolean {
+  return Boolean(roles && (roles.includes(role) || roles.includes('admin')));
+}
+
+/**
+ * For server actions: null when the caller holds `role`, else an error result. The API
+ * enforces the same rule; this keeps non-holders from making pointless calls.
+ */
+export async function requireRole(role: StaffRole): Promise<{ error: string } | null> {
+  const roles = await getStaffRoles();
+  return hasRole(roles, role) ? null : { error: `This needs the ${role} role.` };
+}
+
+/** One readable line from an API problem, including field errors and publish blockers. */
+export function problemMessage(problem: Problem): string {
+  const parts = [problem.title];
+  if (problem.detail) parts.push(problem.detail);
+  if (problem.errors?.length) {
+    parts.push(problem.errors.map((e) => (e.loc ? `${e.loc}: ${e.msg}` : e.msg)).join('; '));
+  }
+  return parts.join(' — ');
+}
+
+/**
+ * The Idempotency-Key a form generated when it mounted (one per intended submission, so a
+ * double click or retry replays instead of creating twice). Must be a UUID.
+ */
+export function idempotencyKey(fd: FormData): string | null {
+  const key = fd.get('idempotency_key');
+  return isUuid(key) ? key : null;
 }
 
 export function isUuid(value: unknown): value is string {

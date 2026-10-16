@@ -9,6 +9,8 @@ type Props = {
   name?: string;
   value?: string;
   formNoValidate?: boolean;
+  /** Per-button action, for forms with two different submit actions. */
+  formAction?: (formData: FormData) => void | Promise<void>;
 };
 
 export function SubmitButton({
@@ -18,6 +20,7 @@ export function SubmitButton({
   name,
   value,
   formNoValidate,
+  formAction,
 }: Props) {
   const { pending } = useFormStatus();
   const cls = variant === 'primary' ? 'button' : `button button--${variant}`;
@@ -28,6 +31,7 @@ export function SubmitButton({
       name={name}
       value={value}
       formNoValidate={formNoValidate}
+      formAction={formAction}
       disabled={pending}
       aria-disabled={pending}>
       {pending && pendingLabel ? pendingLabel : children}
