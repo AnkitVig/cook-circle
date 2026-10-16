@@ -211,20 +211,20 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E12-T01 | Public profiles and handles | `public_profiles`, reserved handles, change limits, private accounts, verification by staff; T30 | gap 9, D-061 | 2 | ⬜ |
-| E12-T02 | Social graph | Follows, follow requests, blocks (symmetric effect), mutes; household members suggested, never auto-followed; T40 | D-061 | 2.5 | ⬜ |
-| E12-T03 | Post a cook | `public_activities` with explicit per-post projection, macros hidden by default, tags needing acceptance; T27, T28, T29 | gap 8, D-060 | 3 | ⬜ |
-| E12-T04 | Reactions and comments | With report/block/mute on every surface | FR-13 | 2 | ⬜ |
-| E12-T05 | Age gate and store rating | Year-of-birth screen, under-18 blocked (T38); updated store questionnaires | gap 14 | 1 | ⬜ |
-| E12-T06 | Social deletion semantics | Tombstones, counter recalculation, remix attribution; T39 | gap 15 | 1.5 | ⬜ |
+| E12-T01 | Public profiles and handles | `public_profiles`, reserved handles, change limits, private accounts, verification by staff; T30 | gap 9, D-061 | 2 | 🟡 API behind default-off switches (D-090, D-160); `specs/012-social-foundation`; T30 passes; staff-only verification (D-161). Pending: mobile UI, staging |
+| E12-T02 | Social graph | Follows, follow requests, blocks (symmetric effect), mutes; household members suggested, never auto-followed; T40 | D-061 | 2.5 | 🟡 API behind default-off switches (D-090, D-160); follows, requests, symmetric blocks, mutes; T40 passes (D-162, D-165). Pending: household follow suggestions, mobile UI |
+| E12-T03 | Post a cook | `public_activities` with explicit per-post projection, macros hidden by default, tags needing acceptance; T27, T28, T29 | gap 8, D-060 | 3 | 🟡 API behind default-off switches (D-090, D-160); `public_activities` projection, macros opt-in, tags need acceptance; T27, T28, T29, T36 pass (D-163). Pending: photo posts wait for E14-T01, mobile UI |
+| E12-T04 | Reactions and comments | With report/block/mute on every surface | FR-13 | 2 | 🟡 API behind default-off switches (D-090, D-160); reactions, one-level comments, async counters; report/block/mute on every surface tested (D-164, D-179). Pending: mobile UI |
+| E12-T05 | Age gate and store rating | Year-of-birth screen, under-18 blocked (T38); updated store questionnaires | gap 14 | 1 | 🟡 Year-of-birth gate + 24 h install lockout done (T38, `identity/`). Pending: updated store questionnaires (manual) |
+| E12-T06 | Social deletion semantics | Tombstones, counter recalculation, remix attribution; T39 | gap 15 | 1.5 | 🟡 API behind default-off switches (D-090, D-160); tombstones, counter recount, remix attribution, handle hold, 30-day purge; T39 passes (D-178) |
 
 ### E13 · User-generated recipes and rights — 7 ew
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E13-T01 | Recipe authoring | Free-text ingredient lines → parser with confidence; below 0.8 needs confirmation; unmapped → "nutrition incomplete" (T32) | gap 10 | 3 | ⬜ |
-| E13-T02 | Trust tiers | Tiers 0–3 with automated Tier 2 checks; only Tier 3 is recommendable (T31) | gap 10, D-063 | 2 | ⬜ |
-| E13-T03 | Copyright handling | Licence in terms, `/legal/copyright` notices, hide on complete notice (T33), MinHash near-duplicate check, repeat-infringer rule | gap 11 | 2 | ⬜ |
+| E13-T01 | Recipe authoring | Free-text ingredient lines → parser with confidence; below 0.8 needs confirmation; unmapped → "nutrition incomplete" (T32) | gap 10 | 3 | 🟡 API behind `ugc.recipes.enabled`; `specs/013-ugc-rights`; deterministic parser, <0.8 confirm, unmapped ⇒ "Nutrition incomplete"; T32 passes (D-170, D-173). Pending: mobile UI |
+| E13-T02 | Trust tiers | Tiers 0–3 with automated Tier 2 checks; only Tier 3 is recommendable (T31) | gap 10, D-063 | 2 | 🟡 Tiers 0–3, Tier 2 sync + worker checks, Tier 3 staff-only (trigger); T31 passes (D-175). Pending: recommender opting in featured community recipes |
+| E13-T03 | Copyright handling | Licence in terms, `/legal/copyright` notices, hide on complete notice (T33), MinHash near-duplicate check, repeat-infringer rule | gap 11 | 2 | 🟡 `/v1/legal/copyright-notices`, hold on complete notice, MinHash ≥0.8 ⇒ review, repeat-infringer rule; T33 passes (D-166, D-169). Pending: licence text + DMCA/notice-and-notice with counsel |
 
 ### E14 · Media and safety — 8 ew 🔒
 
@@ -232,15 +232,15 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | --- | --- | --- | --- | --- | --- |
 | E14-T01 | Media pipeline | Quarantine upload → re-encode WebP 320/640/1080 → CSAM hash match → classifier → CDN; T34, T35 | gap 12, D-064 | 3 | ⬜ |
 | E14-T02 | Attestation enforced | Required on posting, commenting, following; T23 | gap 4, D-024 | 1 | ⬜ |
-| E14-T03 | Diet-culture safety | Watch list (kept private), NEDIC interstitial, filtered results; T36, T37 | gap 13, D-063 | 1.5 | ⬜ |
-| E14-T04 | Moderation tooling | Report queue, actions, appeals with SLA, audit; AI-assisted triage only, humans decide | §13, FR-13 | 2.5 | ⬜ |
+| E14-T03 | Diet-culture safety | Watch list (kept private), NEDIC interstitial, filtered results; T36, T37 | gap 13, D-063 | 1.5 | 🟡 Watch list from env/secret file (never committed), priority cases, NEDIC interstitial withholding results, filtered search; T36, T37 pass (D-167). Pending: dietitian-reviewed guideline, classifier signals |
+| E14-T04 | Moderation tooling | Report queue, actions, appeals with SLA, audit; AI-assisted triage only, humans decide | §13, FR-13 | 2.5 | 🟡 Reports, one-case-per-target queue with SLAs, actions, appeals, rights decisions, all staff calls audited (`specs/014-safety-moderation`, D-168). Pending: admin web UI, AI triage (reorder only), moderation staffing |
 
 ### E15 · Social at scale — 10 ew
 
 | ID | Task | Deliverable and acceptance | Refs | Size | Status |
 | --- | --- | --- | --- | --- | --- |
-| E15-T01 | Following feed | Chronological fan-out-on-read, keyset pagination, async counters; T41; empty-feed "Cooked this week" | gap 16, gap 23, D-062 | 3 | ⬜ |
-| E15-T02 | Notification fan-out | `notifications` with 15-minute grouping, per-kind/channel preferences, 5 pushes/day cap; T43 | gap 18, D-035 | 2.5 | ⬜ |
+| E15-T01 | Following feed | Chronological fan-out-on-read, keyset pagination, async counters; T41; empty-feed "Cooked this week" | gap 16, gap 23, D-062 | 3 | 🟡 Fan-out-on-read following feed, keyset cursor, async counters, "Cooked this week", For You behind switch; T40, T41 pass (`specs/015-feed-notifications`, D-174, D-177). Pending: mobile UI |
+| E15-T02 | Notification fan-out | `notifications` with 15-minute grouping, per-kind/channel preferences, 5 pushes/day cap; T43 | gap 18, D-035 | 2.5 | 🟡 `notifications` with 15-min grouping, per-kind prefs, 5 pushes/day, quiet-hour deferral, Expo push without nutrition text; T43 passes (D-171, D-172). Pending: weekly email digest |
 | E15-T03 | Search upgrade | Typesense/Meilisearch self-hosted in-region when the gap 17 trigger fires; outbox-fed; T42 | gap 17 | 2.5 | ⬜ |
 | E15-T04 | Valkey counters and scale triggers | Counters to Valkey with 10 s flush; ADR-15 triggers wired to alerts | gap 16, gap 25 | 2 | ⬜ |
 | C3-S | Subscription experiment | Validate willingness to pay before Cycle 4 billing | §4, O-008 | 1 | ⬜ |

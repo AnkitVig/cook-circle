@@ -20,6 +20,7 @@ from cookcircle_api import storage
 from cookcircle_api.common.ops import utcnow
 from cookcircle_api.notifications import email
 from cookcircle_api.settings import get_settings
+from cookcircle_api.social.deletion import remove_social_footprint
 
 log = structlog.get_logger()
 
@@ -55,6 +56,9 @@ async def delete_account(session: AsyncSession, payload: dict[str, Any]) -> None
         return  # cancelled or already done: idempotent no-op
     if req.due_at > utcnow():
         raise RuntimeError("deletion not yet due")  # retried later by the job runner
+
+    # Community content first (gap 15, T39): off every surface, tombstones, counters re-run.
+    await remove_social_footprint(session, user_id)
 
     memberships = (
         await session.execute(

@@ -563,3 +563,175 @@ Decision:
 ### D-140 — Catalog privacy-review fixes and catalog-food logging
 Accepted · 2026-10-15 · Architect · Privacy / Domain
 Decision: (1) rights rows are readable only for the current version of a published catalog recipe whose rights allow display and haven't expired; (2) the optional-token catalog session applies the same inactive-account check as `get_ctx`; (3) catalog editors act only on catalog recipe versions (user recipes go to trust & safety, D-023); (4) public catalog listings and lookups are catalog-only; (5) `seed` fails closed unless ENVIRONMENT is set explicitly; (6) the worker group lost USAGE on `extensions`. Unpublished draft versions are hidden from non-privileged readers, while the current version and anything ever published stay visible so cook history keeps working (migration 0010). E06-T04: `catalog_food` intake now uses the nutrition engine; unknown nutrients stay null and units without a reviewed conversion return 422 instead of guessing.
+
+## 13. Community build (E12–E15, Cycle 3 behind switches, 2026-10-15)
+
+### D-160 — Community surfaces answer 404 `feature_disabled` until their switch is on
+Accepted · 2026-10-15 · Architect · Social · D-090
+Decision: profiles, the graph, feeds and notifications need `social.enabled`. Posting and commenting also need `social.posting.enabled`. "For you" needs `social.for_you.enabled` and user recipes need `ugc.recipes.enabled`. All default to off. A disabled surface returns 404 `feature_disabled`, so an app that doesn't know about it treats it as missing. Reports and the public copyright form work when either `social.enabled` or `ugc.recipes.enabled` is on. Staff moderation tools are never switched off.
+Consequences: the Cycle 3 gate controls exposure. Turning the switches off hides the community but leaves the data in place.
+
+### D-161 — Handles: stored lowercase, citext-unique, skeleton check against reserved and verified names
+Accepted · 2026-10-15 · Architect · Social · gap 9, T30
+Decision:
+- Input is trimmed, has any leading `@` removed and is lowercased. Handles must match `^[a-z0-9_.]{3,24}$` and can't start or end with a dot or contain `..`.
+- `public_profiles.handle` is `citext UNIQUE`, and a check constraint keeps it lowercase.
+- A handle is refused with one neutral message ("That handle isn't available") if it is reserved, or if its confusable skeleton (0→o, 1/i→l, 3→e, 4→a, 5→s, 7→t, 8→b, 9→g, `_` and `.` dropped, rn→m, vv→w) equals that of a reserved or staff-verified handle. The same message covers a handle that is taken or held.
+- A handle can change once per 30 days. The released handle is held for 14 days, also when the profile is deleted or the account is deleted.
+- Verification can be set only by trust & safety, enforced by a trigger on the column.
+Revisit when: research shows that a display-case handle ("ChefAnna") matters to people.
+
+### D-162 — Visibility lives in RLS through SECURITY DEFINER helpers; blocks hide content both ways but a profile only from those its owner blocked
+Accepted · 2026-10-15 · Architect · Security · D-061, D-095
+Decision:
+- Helpers with a pinned `search_path` decide post and recipe visibility: `is_blocked_between`, `has_blocked`, `follows_user`, `is_private_account`, `is_content_held`, `is_tagged_in`, `cook_event_access`, `is_active_member`, `follow_counts`, `handle_in_use`, `open_moderation_case`, `is_integrity_flagged` and `has_posting_restriction`. They avoid recursive policies.
+- A blocker can still see the blocked person's profile row, so they can find them and unblock. Content is hidden in both directions.
+- People tagged in a post can see it.
+- `app.can_view_recipe` is replaced so that user recipes follow their trust tier (gap 10). Catalog behaviour is unchanged.
+Alternatives: filtering only in application code (one missed query leaks); hiding the profile both ways (the blocker could never unblock).
+
+### D-163 — Posting a cook: membership at posting time, internal household id, macros only from a complete recipe estimate
+Accepted · 2026-10-15 · Architect · Social · gap 8, D-060, T27, T28
+Decision:
+- A post needs `cook_event_id`. A definer function, `cook_event_access`, says only whether the caller is an active member of the cook's household (`member`, `other` or `none`) and never reveals the household itself. `other` returns 403 `not_a_member`; after that the membership row is locked `FOR SHARE`.
+- `public_activities.household_id` is stored only to check tag eligibility and is never serialized.
+- With `show_macros=true` the post copies the four core per-serving display values from the recipe version's snapshot, and only if the snapshot is complete. Otherwise the post has no macros.
+- The `macros` key is left out of the response, not sent as null, when there are none.
+- Media must be the poster's own `published` assets (422 otherwise), with at most 4.
+- Tagged people must be active household members with a public profile.
+
+### D-164 — Counters are recomputed from source rows, never incremented
+Accepted · 2026-10-15 · Architect · Social · D-062, gap 15
+Decision: reaction and comment events (outbox) trigger a recount of the affected post. An hourly `social.recount_counters` job corrects any drift, and account deletion queues a targeted recount. The comment count includes active comments only.
+Consequences: handlers are idempotent and replays converge; the cost is one count query per event.
+Revisit when: the gap 16 Phase 2 trigger fires, at which point counters move to Valkey (E15-T04).
+
+### D-165 — Following feed includes your own posts; follow-then-block race closed twice
+Accepted · 2026-10-15 · Architect · Social · gap 16, T40, T41
+Decision:
+- Fan-out on read over self plus followees, with keyset pagination on `(created_at desc, id desc)` and an opaque cursor.
+- Block and follow transactions take `pg_advisory_xact_lock(hashtextextended(pair))`.
+- Every feed, post and comment read also applies `is_blocked_between`, so a follow row left by a race never shows content.
+
+### D-166 — MinHash near-duplicates computed on the fly against the published corpus
+Accepted · 2026-10-15 · Architect · Rights · gap 11
+Decision:
+- Word 3-shingles of the method text (steps only; ingredient lists are facts), 64 permutations of a 64-bit blake2b base hash under universal hashing mod 2^61−1.
+- The corpus is published catalog recipes plus community recipes at Tier 1 and above, excluding only the recipe itself. A remix is compared with its source too, so a followers-only recipe can't go public through a remix without review.
+- An estimated similarity of 0.8 or more opens a `duplicate_check` case and sets the recipe `in_review`; it never blocks.
+Revisit when: the corpus exceeds about 5,000 recipes. Then persist signatures and add LSH banding.
+
+### D-167 — Watch list: out of the repo, normalised matching, review not removal, interstitial withholds results
+Accepted · 2026-10-15 · Trust & safety · Safety · gap 13, T37
+Decision:
+- The list loads from `COOKCIRCLE_WATCHLIST_FILE`, then `COOKCIRCLE_SECRETS_DIR/watchlist_terms`, then `WATCHLIST_TERMS`.
+- Matching runs on whole words or phrases after NFKC, casefolding, accent stripping and folding look-alike characters, and on whole hashtags.
+- A hit on posted text opens a high-priority case. Matched terms are stored only as case evidence, never logged or returned. Content stays up until a human decides. Matching posts never enter "For you".
+- A matching search returns the NEDIC and 9-8-8 interstitial with results withheld until `ack_interstitial` is true. Search is a POST so terms never reach URL access logs. Results are always filtered.
+Revisit when: a classifier signal is added (gap 13 "classifier signals"). The guideline needs dietitian review before launch.
+
+### D-168 — One open case per target, monotonic priority, SLAs by severity, every staff call audited
+Accepted · 2026-10-15 · Trust & safety · Moderation · FR-13, §13
+Decision:
+- `app.open_moderation_case` upserts the single open case for a target. Priority only rises and the SLA only shortens.
+- SLAs: urgent (csam, self_harm) 1 h; high (eating_disorder, impersonation, copyright, harassment, hate, watch-list hits, complete rights notices) 24 h; normal 72 h. Appeals 72 h.
+- Urgent reports hide the target at once, pending review, through the worker.
+- Staff actions are hide, restore, remove, warn, suspend_posting and dismiss. They notify the owner and close the reports.
+- Every `/v1/admin/moderation/*` call, including reads of evidence, writes an audit row.
+- Reporters can't see or edit cases. Owners see only decisions that were acted on, so they can appeal; they never see open reports.
+
+### D-169 — Copyright notices: public, IP-digest limited, hide in the worker, catalog content never auto-hidden
+Accepted · 2026-10-15 · Legal · Rights · gap 11, T33
+Decision:
+- The form needs no sign-in and no CAPTCHA. Pydantic validates it, and it is rate-limited on the `report` limit keyed by an HMAC of the IP; only the digest is stored.
+- A notice is complete when it has a good-faith statement, an accuracy statement and a signature.
+- For a complete notice about community content, the worker places a `rights_notice` hold, opens a high-priority case and notifies the author, within seconds (the requirement is 1 h).
+- Notices about licensed catalog content open a case but are not hidden automatically, because an anonymous form must not be able to take the catalog down.
+- Three notices upheld within 12 months suspend posting with no end date (`repeat_infringer`) until staff lift it.
+Revisit when: counsel confirms the DMCA agent and the Canadian notice-and-notice handling.
+
+### D-170 — Deterministic ingredient-line parser with a fixed confidence table
+Accepted · 2026-10-15 · Architect · UGC · gap 10, T32
+Decision:
+- The grammar reads quantity, unit, name and note.
+- Only exact unit factors are used (kg, l, oz, lb; never ingredient densities).
+- Names resolve through the catalog's `search_ingredients`. Confidence is 0.95 for an exact name or alias, 0.90 after plural folding, 0.80 when the name ends with the ingredient, 0.50–0.70 for partial matches.
+- Below 0.8 the author must confirm. A line with no candidate is `unmapped`.
+Alternatives: an LLM parser (constitution IV: mappings that affect nutrition stay deterministic; an AI may later only *suggest*).
+
+### D-171 — Per-kind social notification preferences live in their own table
+Accepted · 2026-10-15 · Architect · Notifications · gap 18
+Context: the identity endpoint `/v1/me/notification-preferences` validates `kind` against a fixed list and replaces every row on PUT, so per-kind social rows in `notification_preferences` would break it or be wiped.
+Decision:
+- Channel master switches and quiet hours stay in `notification_preferences` under kind `social`, which reuses the existing table and endpoint.
+- Per-kind toggles (reaction, comment, reply, follow, follow_request, tag, system) go in `social_notification_prefs`, served by `/v1/notifications/preferences`.
+- Resolution order: per-kind, then `social`, then defaults (in-app and push on, email off). System notices are always delivered in-app.
+
+### D-172 — Notification grouping, push cap and quiet hours
+Accepted · 2026-10-15 · Architect · Notifications · gap 18, T43
+Decision:
+- Merge into the newest *unread* row with the same group key created within 15 minutes. Only a new row can push.
+- At most 5 social pushes per recipient per local day; system notices are not capped.
+- During quiet hours the push is deferred to the window's end rather than dropped.
+- Push text is a neutral summary with no nutrition, weight or household data, and is sent only when `notifications.push.enabled` is on.
+- Muted and blocked actors never notify.
+
+### D-173 — User recipe versions and nutrition status
+Accepted · 2026-10-15 · Architect · UGC · FR-07, D-104
+Decision:
+- Every edit writes a new `recipe_versions` row, so cooks and posts keep the version they used.
+- Confirming an ingredient line updates the current version in place. User versions never get a catalog `published_at`, and cooks copy their own snapshot.
+- `nutrition_snapshot` is stored only when every line is mapped with an amount and all four core macros are known. Otherwise it is null and the API says "Nutrition incomplete" with no numbers.
+- Labels follow the tier: "Your estimate", "Community estimate, unreviewed", "Reviewed estimate".
+
+### D-174 — "Cooked this week" cold-start definition
+Accepted · 2026-10-15 · Product · Social · gap 23
+Decision: shown when the first feed page has nothing from anyone else. It contains public posts from public accounts in the last 7 days whose recipe is Tier 3, or Tier 2 with complete nutrition and at least 3 reactions ("high quality"). Blocked, muted, held and integrity-flagged posts are excluded. Posts are ordered by reactions plus twice the comments, then recency, up to 10.
+Revisit when: founding-cook data shows a better quality signal (saves, cooks from post).
+
+### D-175 — Trust tier states and Tier 3 by staff only
+Accepted · 2026-10-15 · Architect · UGC · gap 10, D-063, T31
+Decision:
+- Tier 0 is `draft` (household only). Tiers 1–3 are `published`.
+- Tier 1 is immediate and needs a public profile.
+- Tier 2 runs structural checks synchronously (a step, a mapped ingredient, clean media; 422 on failure) and text and near-duplicate checks in the worker. A pass publishes; a hit sends the recipe to review. A staff `dismiss` promotes it.
+- Tier 3 comes only from `POST /v1/admin/moderation/recipes/{id}/feature`, which requires a published Tier 2 recipe, complete nutrition, `rights_confirmed` and no hold. A trigger blocks non-staff writes of Tier 3.
+Consequences: the recommender still loads only catalog Tier 3 (`recommendations/data.py`), so featured community recipes are not recommended until that module opts them in (follow-up).
+
+### D-176 — Remix rules
+Accepted · 2026-10-15 · Architect · Rights · gap 15, constitution X
+Decision:
+- Only shared community recipes (Tier 1 and above, published, visible to the remixer) can be remixed. Licensed catalog recipes return 422 `remix_not_allowed`.
+- A remix is a new Tier 0 recipe with `remixed_from_id`. Its attribution shows the source title and author handle, or "Original recipe removed" once the source is withdrawn, deleted or no longer visible.
+
+### D-177 — "For you" v1 scoring
+Accepted · 2026-10-15 · Architect · Social · D-056
+Decision:
+- Hand-weighted score: 0.45 recency (1/(1+h/24)) + 0.30 engagement (saturating log of reactions and comments) + 0.15 household cuisine affinity from `taste_profiles` + 0.10 if the author is followed.
+- At most two posts per author.
+- Candidates are public posts from public accounts in the last 14 days, with the same block, mute and hold filters plus integrity filters (open high or urgent case, posting restriction, watch-list match).
+- It stays behind `social.for_you.enabled`.
+Revisit when: post impressions are logged, so that cook-from-post and save rates can be learned (D-051 pattern).
+
+### D-178 — Social deletion implementation
+Accepted · 2026-10-15 · Architect · Privacy · gap 15, D-096, T39
+Decision: `social.deletion.remove_social_footprint` runs first in the account-deletion job and does the following:
+- posts move to `deleted` and their caption and macros are cleared;
+- media links and tags (by or of the person) are deleted;
+- comments become tombstones (text and author cleared);
+- reactions, follows, requests, blocks and mutes are deleted;
+- user recipes are withdrawn **and detached from the household**, so a household-of-one cascade can't remove other households' cook history;
+- their media is made private;
+- notifications are deleted, and the person is removed from other people's actor lists;
+- the profile is deleted and the handle held for 14 days;
+- a counter recount is queued.
+Moderation cases, reports, notices and restrictions are kept. `social.purge_deleted` runs daily and hard-deletes posts after 30 days, and also withdrawn user recipes that no cook references.
+
+### D-179 — Community writes need a public profile, attestation where the PRD requires it, rate limits and idempotency
+Accepted · 2026-10-15 · Architect · Security · FR-13, D-024
+Decision:
+- Posting, commenting, reacting, following and Tier 1–2 recipes need a public profile (403 `public_profile_required`), so household users stay undiscoverable.
+- `require_attested` applies to posting, commenting and following (and follow requests), as the PRD requires.
+- `social.write` limits every social write and `report` limits reports.
+- Creating posts, comments, reports, recipes and remixes, and staff case actions, need an Idempotency-Key.
+- Reports on `message` return 404 until chat ships.
