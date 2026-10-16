@@ -21,6 +21,7 @@ from cookcircle_api.db import dispose_engines
 from cookcircle_api.identity.routes import router as identity_router
 from cookcircle_api.intake.routes import router as intake_router
 from cookcircle_api.media.routes import router as media_router
+from cookcircle_api.observability.setup import configure_logging, configure_sentry, request_context
 from cookcircle_api.pantry.routes import router as pantry_router
 from cookcircle_api.privacy.routes import router as privacy_router
 from cookcircle_api.recommendations.routes import router as recommendations_router
@@ -57,6 +58,8 @@ async def security_headers(request: Request, call_next: Callable[[Request], Awai
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    configure_logging(settings)
+    configure_sentry(settings)
     app = FastAPI(
         title="CookCircle API",
         version="0.1.0",
@@ -67,11 +70,13 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
     app.middleware("http")(security_headers)
+    app.middleware("http")(request_context)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+        expose_headers=["X-Request-ID", "Retry-After"],
     )
 
     @app.get("/v1/health", operation_id="getHealth", tags=["meta"])

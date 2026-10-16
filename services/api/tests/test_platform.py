@@ -220,3 +220,12 @@ async def test_admin_lists_staff_role_holders(new_user, owner_sql) -> None:
     assert {"user_id": str(admin.id), "role": "admin"}.items() <= next(
         r for r in roles if r["user_id"] == str(admin.id)
     ).items()
+
+
+async def test_requests_get_a_request_id_and_security_headers(client) -> None:
+    response = await client.get("/v1/health", headers={"X-Request-ID": "abc-123"})
+    assert response.headers["x-request-id"] == "abc-123"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    bad = await client.get("/v1/health", headers={"X-Request-ID": "<script>" * 20})
+    assert bad.headers["x-request-id"] != "<script>" * 20
