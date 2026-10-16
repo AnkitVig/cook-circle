@@ -626,5 +626,5 @@ Revisit when: SRI-based CSP is stable in Next.js, or the public pages need CDN c
 
 ### D-142a — Security scan baseline (E09-T03, local)
 Accepted · 2026-10-15 · Architect · Security
-Decision: pip-audit (no known vulnerabilities) and gitleaks (no leaks in history) are clean. `js-yaml` is pinned to ≥4.3.2 through a pnpm override (3 high CPU-exhaustion advisories in the client generator). Five remaining JavaScript advisories (node-forge, braces, sprintf-js, uuid<11, decode-uri-component) are in Expo/Metro build tooling, have no compatible patched release, and only process our own inputs on developer/CI machines; they are listed by GHSA id in `pnpm-workspace.yaml` `auditConfig.ignoreGhsas`, so any new advisory still fails CI.
+Decision: pip-audit (no known vulnerabilities) and gitleaks (no leaks in history) are clean. `js-yaml` is pinned to ≥4.3.2 through a pnpm override (3 high CPU-exhaustion advisories in the client generator). Five remaining JavaScript advisories (node-forge, braces, sprintf-js, uuid<11, decode-uri-component) are in Expo/Metro build tooling, have no compatible patched release, and only process our own inputs on developer/CI machines; they are listed by GHSA id in the root `package.json` `pnpm.auditConfig.ignoreGhsas`, so any new advisory still fails CI.
 Revisit when: each Expo SDK upgrade, or a patched release appears (remove the entry).

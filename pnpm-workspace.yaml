@@ -6,11 +6,3 @@ ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
 
-# Accepted dev/build-tool advisories with no compatible fix (D-142a). Recheck on each Expo SDK upgrade.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-86w9-cpqp-85rv  # node-forge: Expo CLI local dev certificates, no patched release
-    - GHSA-vfj7-8cjw-p6xm  # braces: Metro/micromatch glob parsing of our own paths, no patched release
-    - GHSA-hp3w-g68c-fv3c  # sprintf-js: build tooling, no patched release
-    - GHSA-w5hq-g745-h8pq  # uuid <11: transitive in Expo tooling; we never pass buffers to v3/v5/v6
-    - GHSA-vcc3-ghjq-m6fr  # decode-uri-component: build tooling, only inputs are our own paths
