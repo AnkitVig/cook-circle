@@ -11,6 +11,8 @@ export const SWITCH_DEFAULTS = {
   'social.enabled': false,
   'social.posting.enabled': false,
   'social.for_you.enabled': false,
+  'social.circles.enabled': false,
+  'social.gatherings.enabled': false,
   'ugc.recipes.enabled': false,
   'chat.enabled': false,
   /**
@@ -26,6 +28,8 @@ export type SwitchName = keyof typeof SWITCH_DEFAULTS;
 const REQUIRES: Partial<Record<SwitchName, SwitchName>> = {
   'social.posting.enabled': 'social.enabled',
   'social.for_you.enabled': 'social.enabled',
+  'social.circles.enabled': 'social.enabled',
+  'social.gatherings.enabled': 'social.enabled',
   'chat.attachments.enabled': 'chat.enabled',
 };
 
