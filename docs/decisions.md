@@ -1308,3 +1308,64 @@ Accepted · 2026-12-21 · Product owner · Content rights · FR-19, constitution
 Decision: store only the reel URL and the text the user types or pastes. Never download, rehost or scrape the video. Ingredients go through the UGC parser. The result is a private recipe card credited to the original creator. Sharing posts the link and the user's own notes. Creator name, title and thumbnail come from Meta's oEmbed only with an approved app token, are shown under Meta's display terms, and the feature works without them.
 Consequences: Meta platform terms review before `social.reel_import.enabled` is turned on.
 Revisit when: Meta offers a content-licensing route or creators opt in to CookCircle directly.
+
+### D-248 — "Friends" means approved followers
+Accepted · 2026-12-21 · Engineering · Social · FR-14, spec 020 R1
+Decision: the existing `followers` visibility is the "Friends" audience, and invites "from Friends" go to people who follow the inviter (approved follow rows). No separate friends graph.
+Alternatives: mutual follows only (too narrow for people who rarely follow back); a friends table (duplicates follows and their block handling).
+Revisit when: users ask to invite people they follow but who don't follow them.
+
+### D-249 — Post kinds, circle audience and dish rows
+Accepted · 2026-12-21 · Engineering · Social · FR-14, spec 020 R2
+Decision: `public_activities.kind` (`cook`, `food_update`, `photo`, `cooking_tonight`, `cooking_week`) is backfilled from `is_food_update`; `visibility` adds `circle` with `circle_id`. Cooking-card dishes live in `activity_dishes` rows, not JSON. A photo post needs a published photo; cooking cards need 1–12 dishes and never carry a cook, household or macros; food updates stay followers-only (D-241). Kind and circle can't change after posting (trigger).
+Revisit when: a new share kind is added.
+
+### D-250 — Cooking cards expire in the read policy
+Accepted · 2026-12-21 · Engineering · Social · FR-003a, spec 020 R3
+Decision: cooking cards get `expires_at` (24 h tonight, 7 d week) unless "Keep on my profile" is chosen. The RLS read policy hides expired cards from everyone but the author, so feeds, profiles, comments and reactions all follow one rule; no cleanup job is needed for correctness.
+Revisit when: authors want to edit an expiry after posting.
+
+### D-251 — Circle posts appear only in the circle's feed
+Accepted · 2026-12-21 · Engineering · Social · FR-15, spec 020 R4
+Decision: the following feed and profile posts exclude `visibility = 'circle'`; circle posts are read through `GET /v1/circles/{id}/feed`, and RLS still requires current membership for any direct read (T56).
+Revisit when: users ask for a combined home feed.
+
+### D-252 — Single-use, hashed invite links for circles and gatherings
+Accepted · 2026-12-21 · Engineering · Social / Security · FR-15, FR-16, spec 020 R5
+Decision: one `social_invites` table; a 32-byte token is returned once and stored only as `crypto.digest(token, "social_invite")`, single use, 7-day expiry, revocable, rate-limited (`social.invite` 30/h, `social.redeem` 20/h). Redemption runs in a security-definer function and refuses blocked users with a neutral message. Mobile opens `/join/<token>` and acts only when the person taps Join.
+Revisit when: hosts ask for multi-use links.
+
+### D-253 — Guest acceptance and waitlist rules live in the database
+Accepted · 2026-12-21 · Engineering · Social · FR-014, FR-014a, spec 020 R6, constitution V
+Decision: RSVP, approve, remove, claim and cancel are security-definer functions that lock the gathering row `FOR UPDATE` first. Direct and circle guests are accepted while places remain, otherwise waitlisted; link guests are pending until the host approves. Freed places promote the oldest waitlisted guest and emit `social.gathering_promoted` in the same transaction. RSVP is a `PUT` that sets the caller's reply, so a retry yields the same state; it does not take an `Idempotency-Key` (deviation from tasks T021, which said idempotency on RSVP). Create, invite, link, claim and cancel do.
+Revisit when: RSVP gains side effects that a retry could duplicate.
+
+### D-254 — Address and dietary notes in their own tables, purged after the event
+Accepted · 2026-12-21 · Engineering · Social / Privacy · FR-016, T58, T59, spec 020 R7
+Decision: the exact address is in `gathering_addresses` (read: host or accepted guest) and dietary notes in `gathering_dietary_notes` (read: author or host), because RLS can't hide a single column. An hourly job deletes both 7 days after `ends_at`, or after `starts_at` + 6 h when there is no end; cancelling deletes them at once. The neighbourhood field refuses text that looks like a street address. Neither is sent in notifications or logs.
+Revisit when: hosts need the address kept for recurring gatherings.
+
+### D-255 — Gathering chat membership is synced inside the gathering functions
+Accepted · 2026-12-21 · Engineering · Social / Chat · FR-016, spec 020 R8
+Decision: conversation kind `gathering`, one per gathering, created when the first guest is accepted while chat is on. Members are always the host plus accepted guests; `gathering_chat_sync` runs inside RSVP, approve, remove and promotion, so promoted waitlist guests join without an API round trip. This replaces the planned `chat/service.py` helpers (deviation from T022). Blocked senders stay hidden by the existing 0015 message policy.
+Revisit when: chat moves to its own service.
+
+### D-256 — Circle and gathering notifications
+Accepted · 2026-12-21 · Engineering · Social / Notifications · spec 020 R9
+Decision: notification kinds `circle` and `gathering`, written by the worker from outbox topics `social.circle_invited` and `social.gathering_invited/changed/promoted/request/cancelled`, under the existing 5-per-day push cap and per-kind preferences. Text is neutral and never includes the address, notes or food.
+Revisit when: hosts ask for reminders before an event.
+
+### D-257 — Big steppers for date and time
+Accepted · 2026-12-21 · Engineering · Mobile / Accessibility · spec 020 R10
+Decision: gatherings use two large −/+ rows (day with Today/Tomorrow labels, time in 15-minute steps) built on the adjustable accessibility role, instead of a native date-picker dependency.
+Revisit when: usability tests (E19-T08) show people want a calendar.
+
+### D-258 — Circles and gatherings ship dark
+Accepted · 2026-12-21 · Engineering · Release · spec 020 R11
+Decision: `social.circles.enabled` and `social.gatherings.enabled` default off and require `social.enabled`; new post kinds use `social.posting.enabled`, and circle-audience posts also need the circles switch. The server answers `feature_disabled`, and the app hides entries when off.
+Revisit when: the pilot is approved.
+
+### D-259 — Release 1 defaults for the security checklist gaps
+Accepted · 2026-12-21 · Engineering · Social / Privacy · spec 020 checklists/security.md
+Decision: the host sees all guests; accepted guests see accepted guests; others see counts only (CHK004). Food updates stay followers-only; photos and cooking cards may be public (CHK012). Past circle posts stay in the circle when the author leaves (CHK014). Deleting a circle removes circle-based visibility but keeps existing guest rows (CHK015). Cancelling deletes address and notes at once and notifies guests (CHK017). Account deletion cascades guest rows, notes and claims (CHK018). Addresses, notes and tokens are never logged or sent to analytics (CHK022). Circle and gathering writes use the posting attestation dependency (CHK023).
+Revisit when: the reviewer marks any checklist item as not met.
