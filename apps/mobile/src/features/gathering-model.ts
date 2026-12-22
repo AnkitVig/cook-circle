@@ -3,6 +3,8 @@
  * only choose words and next steps for what it returned. Pure, unit tested.
  */
 
+export const KIND_EMOJI = { potluck: '🥘', lunch: '🥗', dinner: '🍽️' } as const;
+
 export type GuestStatus = 'none' | 'pending' | 'accepted' | 'waitlisted';
 export type Rsvp = 'invited' | 'going' | 'maybe' | 'declined';
 
