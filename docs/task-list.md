@@ -246,6 +246,19 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E15-T04 | Valkey counters and scale triggers | Counters to Valkey with 10 s flush; ADR-15 triggers wired to alerts | gap 16, gap 25 | 2 | ⬜ |
 | C3-S | Subscription experiment | Validate willingness to pay before Cycle 4 billing | §4, O-008 | 1 | ⬜ |
 
+### E19 · Social circle — 22 ew (PRD Part 2, D-242…D-247)
+
+| ID | Task | Deliverable and acceptance | Refs | Size | Status |
+| --- | --- | --- | --- | --- | --- |
+| E19-T01 | Share button + audience picker | One Share entry (Snap / What I'm cooking / Gathering / Import reel); Circle / Friends / Public with Friends default; preview before post; T54, T55 | FR-14, D-242 | 3 | ⬜ |
+| E19-T02 | What I'm cooking | Plan/today-pick suggestions, edited and confirmed before sharing; manual dishes; T53 | FR-14, D-242 | 2 | ⬜ |
+| E19-T03 | Circles | Invite-only groups, roles, single-use links, circle feed, leave/remove; T56, T57 | FR-15, D-243 | 4 | ⬜ |
+| E19-T04 | Gatherings | Date/time/place, RSVP + waitlist, who-brings-what, host-only dietary notes, address release + purge, E18 thread; T58, T59 | FR-16, D-244 | 4 | ⬜ |
+| E19-T05 | Home pop-ups | Pop-up type, verified hosts, attestation, neighbourhood-only public list, request-to-join, report pause; T60, T61 | FR-17, D-245 | 3 | ⬜ (counsel review first) |
+| E19-T06 | Discovery feed | Full-screen swipe feed with button alternatives; deterministic eligibility, then taste/pantry/social ranking; T62 | FR-18, D-246 | 3 | ⬜ |
+| E19-T07 | Reel import | Share-sheet/paste link, typed caption + ingredients through the UGC parser, private credited card, optional oEmbed; T63, T64 | FR-19, D-247 | 2 | ⬜ (Meta terms review first) |
+| E19-T08 | Usability for every age | 48 pt targets app-wide, plain-language steps, tests with 60+ and 18–25 participants | PRD Part 2 | 1 | ⬜ |
+
 ---
 
 ## Phase 4 — Chat and commerce (Cycle 4)
