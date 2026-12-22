@@ -127,6 +127,12 @@ class PublicActivity(Base):
         CheckConstraint("visibility in ('followers','public')", name="visibility"),
         CheckConstraint("status in ('active','hidden_by_moderation','deleted')", name="status"),
         CheckConstraint("show_macros or macro_snapshot is null", name="macros"),
+        CheckConstraint(
+            "not is_food_update or (cook_event_id is null and household_id is null "
+            "and recipe_version_id is null and macro_snapshot is null and not show_macros "
+            "and visibility = 'followers' and caption is not null and caption ~ '[^[:space:]]')",
+            name="food_update_projection",
+        ),
     )
     id: Mapped[uuid.UUID] = uuid_pk()
     author_id: Mapped[uuid.UUID] = mapped_column(
@@ -142,6 +148,7 @@ class PublicActivity(Base):
     visibility: Mapped[str] = mapped_column(Text, nullable=False)
     show_macros: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     macro_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    is_food_update: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     status: Mapped[str] = mapped_column(Text, nullable=False, default="active")
     created_at: Mapped[datetime] = timestamp_now()
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
