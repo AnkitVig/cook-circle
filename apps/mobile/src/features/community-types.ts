@@ -17,8 +17,14 @@ export type Post = {
   id: string;
   author: Author;
   caption: string | null;
-  visibility: 'followers' | 'public';
+  visibility: 'followers' | 'public' | 'circle';
   is_food_update?: boolean;
+  /** Spec 020: what kind of share this is. Older servers omit it. */
+  kind?: 'cook' | 'food_update' | 'photo' | 'cooking_tonight' | 'cooking_week';
+  circle?: { id: string; name: string } | null;
+  dishes?: { label: string; recipe: { recipe_id: string; title: string } | null }[];
+  /** Cooking cards leave feeds at this time unless kept on the profile. */
+  expires_at?: string | null;
   recipe: { recipe_id: string; title: string; emoji: string | null; community: boolean } | null;
   media: { id: string; variants: Record<string, unknown> }[];
   tags: Author[];

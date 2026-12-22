@@ -13,6 +13,7 @@ import {
   useInbox,
   useMyPublicProfile,
 } from '@/data/community';
+import { useCirclesAvailable, useGatheringsAvailable } from '@/data/social-circle';
 import { coldStart, mergePages } from '@/features/community-model';
 import type { Post } from '@/features/community-types';
 import { PostCard } from '@/features/post-card';
@@ -34,6 +35,8 @@ export default function CommunityScreen() {
   const forYouOn = useSwitch('social.for_you.enabled');
   const posting = useSwitch('social.posting.enabled');
   const profile = useMyPublicProfile();
+  const circlesOn = useCirclesAvailable();
+  const gatheringsOn = useGatheringsAvailable();
   const [tab, setTab] = useState<Tab>('following');
   const following = useFollowingFeed();
   const forYou = useForYouFeed(available && forYouOn && tab === 'for_you');
@@ -119,13 +122,34 @@ export default function CommunityScreen() {
 
       {hasProfile && posting ? (
         <Button
-          icon="📸"
-          label={t('community.newPostTitle')}
-          accessibilityHint={t('community.newPostHint')}
-          onPress={() =>
-            router.push({ pathname: '/community/compose', params: { kind: 'update' } })
-          }
+          icon="📣"
+          label={t('share.button')}
+          accessibilityHint={t('share.buttonHint')}
+          onPress={() => router.push('/share')}
         />
+      ) : null}
+
+      {hasProfile && (circlesOn || gatheringsOn) ? (
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          {circlesOn ? (
+            <Button
+              variant="secondary"
+              icon="🔒"
+              label={t('circles.title')}
+              onPress={() => router.push('/circles')}
+              style={{ flex: 1 }}
+            />
+          ) : null}
+          {gatheringsOn ? (
+            <Button
+              variant="secondary"
+              icon="🥘"
+              label={t('gatherings.title')}
+              onPress={() => router.push('/gatherings')}
+              style={{ flex: 1 }}
+            />
+          ) : null}
+        </View>
       ) : null}
 
       {forYouOn ? (

@@ -11,6 +11,7 @@ import { radius, space, TOUCH, useTheme } from '@/ui/theme';
 import { Avatar } from './avatar';
 import { variantSize, visibleMacros } from './community-model';
 import type { Post } from './community-types';
+import { hoursLeft } from './cooking-card';
 import { SafetyMenu } from './safety-menu';
 
 const REACTIONS = [
@@ -39,6 +40,10 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
   const openPost = () =>
     !detail && router.push({ pathname: '/community/post/[id]', params: { id: post.id } });
 
+  const cooking = post.kind === 'cooking_tonight' || post.kind === 'cooking_week';
+  const dishes = post.dishes ?? [];
+  const left = hoursLeft(post.expires_at);
+
   const held = post.moderation_state === 'held_for_review';
   const hidden = post.moderation_state === 'hidden_by_moderation';
 
@@ -65,7 +70,13 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
               {author.verified_kind ? ' ✓' : ''}
             </Txt>
             <Txt variant="caption" tone="muted" numberOfLines={1}>
-              {`@${author.handle} · ${ago(post.created_at)}${post.visibility === 'followers' ? ` · ${t('community.followersOnly')}` : ''}`}
+              {`@${author.handle} · ${ago(post.created_at)}${
+                post.circle
+                  ? ` · ${t('share.inCircle', { name: post.circle.name })}`
+                  : post.visibility === 'followers'
+                    ? ` · ${t('community.followersOnly')}`
+                    : ''
+              }`}
             </Txt>
           </View>
         </Pressable>
@@ -107,8 +118,9 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
         accessibilityLabel={
           detail
             ? undefined
-            : [post.recipe?.title, post.caption].filter(Boolean).join('. ') ||
-              t('community.openPost')
+            : [post.recipe?.title, ...dishes.map((d) => d.label), post.caption]
+                .filter(Boolean)
+                .join('. ') || t('community.openPost')
         }
         accessibilityHint={detail ? undefined : t('community.openPostHint')}
         disabled={detail}
@@ -126,6 +138,29 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
           />
         ) : null}
         {post.is_food_update ? <Pill tone="neutral" label={t('community.kindUpdate')} /> : null}
+        {cooking ? (
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}>
+            <Pill
+              tone="primary"
+              label={t(post.kind === 'cooking_tonight' ? 'share.tonightPill' : 'share.weekPill')}
+            />
+            {left !== null ? (
+              <Pill tone="neutral" label={t('share.hoursLeft', { count: left })} />
+            ) : null}
+          </View>
+        ) : null}
+        {cooking && dishes.length > 0 ? (
+          <View
+            accessible
+            accessibilityLabel={t('share.dishesLabel', {
+              dishes: dishes.map((d) => d.label).join(', '),
+            })}
+            style={{ gap: 2 }}>
+            {dishes.map((d, i) => (
+              <Txt key={`${d.label}-${i}`} variant="heading">{`🍲 ${d.label}`}</Txt>
+            ))}
+          </View>
+        ) : null}
         {post.recipe ? (
           <Txt variant="heading">{`${post.recipe.emoji ?? '🍽️'} ${post.recipe.title}`}</Txt>
         ) : null}

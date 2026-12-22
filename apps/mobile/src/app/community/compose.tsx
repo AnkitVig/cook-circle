@@ -12,6 +12,8 @@ import {
   useMyPublicProfile,
 } from '@/data/community';
 import { useCookEvents, useHousehold } from '@/data/hooks';
+import { AudiencePicker } from '@/features/audience-picker';
+import type { Audience } from '@/features/cooking-card';
 import { pickPhoto } from '@/features/photo-pick';
 import { isApiError } from '@/lib/api-error';
 import { signatureOf } from '@/lib/idempotency';
@@ -32,16 +34,22 @@ import {
 import { radius, space } from '@/ui/theme';
 
 /**
- * Share a cook (E12-T03, gap 8). Macros are off by default; when on, the post shows the
+ * Share a photo of what you made, a logged cook, or a quick update (E12-T03, gap 8; spec 020
+ * FR-001/FR-005). Macros are off by default; when on, the post shows the
  * recipe's per-serving estimate, never what anyone ate. Photos are checked before anyone
  * sees them. Tagged household members must accept before their name appears.
  */
+type Kind = 'photo' | 'cook' | 'update';
+
 export default function ComposeScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ cookEventId?: string; kind?: string }>();
   const available = useCommunityAvailable();
-  const [kind, setKind] = useState<'cook' | 'update'>(params.kind === 'update' ? 'update' : 'cook');
+  const [kind, setKind] = useState<Kind>(
+    params.kind === 'update' ? 'update' : params.kind === 'cook' ? 'cook' : 'photo',
+  );
   const foodUpdate = kind === 'update';
+  const snap = kind === 'photo';
   const posting = useSwitch('social.posting.enabled');
   const profile = useMyPublicProfile();
   const cooks = useCookEvents(30);
@@ -50,7 +58,7 @@ export default function ComposeScreen() {
   const key = useActionKey();
   const [cookId, setCookId] = useState<string | null>(params.cookEventId ?? null);
   const [caption, setCaption] = useState('');
-  const [visibility, setVisibility] = useState<'followers' | 'public'>('followers');
+  const [audience, setAudience] = useState<Audience>({ visibility: 'followers' });
   const [showMacros, setShowMacros] = useState(false);
   const [photo, setPhoto] = useState<{ uri: string; id: string | null; state: string } | null>(
     null,
@@ -91,7 +99,11 @@ export default function ComposeScreen() {
 
   const recent = (cooks.data ?? []).filter((c) => c.status === 'confirmed');
   const selectedCook = recent.find((cook) => cook.id === cookId);
-  const ready = foodUpdate ? caption.trim().length > 0 : !!selectedCook;
+  const ready = foodUpdate
+    ? caption.trim().length > 0
+    : snap
+      ? photo?.state === 'ready' && !!photo.id
+      : !!selectedCook;
   // Only household members with a public profile can be tagged (D-163); ids come from the
   // household roster, which never includes anyone's diary or targets.
   const taggable = (household.data?.members ?? []).filter((m) => !m.is_me);
@@ -126,13 +138,16 @@ export default function ComposeScreen() {
   const submit = async () => {
     if (!ready || create.isPending || (photo !== null && photo.state !== 'ready')) return;
     setError(null);
+    const isCook = kind === 'cook';
     const body = {
-      cook_event_id: foodUpdate ? null : (selectedCook?.id ?? null),
+      kind: isCook ? ('cook' as const) : snap ? ('photo' as const) : ('food_update' as const),
+      cook_event_id: isCook ? (selectedCook?.id ?? null) : null,
       caption: caption.trim() || null,
-      visibility: foodUpdate ? ('followers' as const) : visibility,
-      show_macros: !foodUpdate && showMacros,
+      visibility: foodUpdate ? ('followers' as const) : audience.visibility,
+      circle_id: !foodUpdate && audience.visibility === 'circle' ? audience.circleId : null,
+      show_macros: isCook && showMacros,
       media_ids: photo?.id ? [photo.id] : [],
-      tag_user_ids: foodUpdate ? [] : tags,
+      tag_user_ids: isCook ? tags : [],
     };
     try {
       const post = (await create.mutateAsync({ body, key: key.for(signatureOf(body)) })) as {
@@ -151,7 +166,9 @@ export default function ComposeScreen() {
               ? t('community.photoFailed')
               : isApiError(e, 'public_profile_required')
                 ? t('community.needProfile')
-                : t('errors.saveFailed'),
+                : isApiError(e, 'not_circle_member')
+                  ? t('share.notInCircle')
+                  : t('errors.saveFailed'),
       );
     }
   };
@@ -162,19 +179,26 @@ export default function ComposeScreen() {
         <Txt variant="heading" accessibilityRole="header">
           {t('community.newPostTitle')}
         </Txt>
-        <Segmented<'cook' | 'update'>
+        <Segmented<Kind>
           value={kind}
           onChange={setKind}
           options={[
+            { value: 'photo', label: t('share.kindPhoto') },
             { value: 'cook', label: t('community.kindCook') },
             { value: 'update', label: t('community.kindUpdate') },
           ]}
         />
         <Txt tone="muted">
-          {t(foodUpdate ? 'community.foodUpdatePrivacy' : 'community.cookPostPrivacy')}
+          {t(
+            foodUpdate
+              ? 'community.foodUpdatePrivacy'
+              : snap
+                ? 'share.photoPrivacy'
+                : 'community.cookPostPrivacy',
+          )}
         </Txt>
       </Card>
-      {!foodUpdate ? (
+      {kind === 'cook' ? (
         <>
           <SectionTitle>{t('community.whichCook')}</SectionTitle>
           {cooks.isPending ? (
@@ -199,7 +223,9 @@ export default function ComposeScreen() {
           )}
         </>
       ) : null}
-      <SectionTitle hint={t('community.photosChecked')}>{t('community.photo')}</SectionTitle>
+      <SectionTitle hint={t('community.photosChecked')}>
+        {snap ? t('share.photoRequired') : t('community.photo')}
+      </SectionTitle>
       {photo ? (
         <View style={{ gap: space.sm }}>
           <Image
@@ -255,15 +281,11 @@ export default function ComposeScreen() {
       ) : (
         <>
           <SectionTitle>{t('community.whoCanSee')}</SectionTitle>
-          <Segmented<'followers' | 'public'>
-            value={visibility}
-            onChange={setVisibility}
-            options={[
-              { value: 'followers', label: t('community.visFollowers') },
-              { value: 'public', label: t('community.visPublic') },
-            ]}
-          />
-
+          <AudiencePicker value={audience} onChange={setAudience} />
+        </>
+      )}
+      {kind === 'cook' ? (
+        <>
           <ToggleRow
             title={t('community.showMacros')}
             description={t('community.showMacrosDesc')}
@@ -293,7 +315,7 @@ export default function ComposeScreen() {
             </>
           ) : null}
         </>
-      )}
+      ) : null}
       {error ? (
         <Banner tone="caution" icon="⚠️">
           {error}

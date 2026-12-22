@@ -52,12 +52,14 @@ const idem = (vars: object) => idempotencyHeaders(vars, newKey);
 
 export function useCirclesAvailable(): boolean {
   const community = useCommunityAvailable();
-  return community && useSwitch('social.circles.enabled');
+  const on = useSwitch('social.circles.enabled');
+  return community && on;
 }
 
 export function useGatheringsAvailable(): boolean {
   const community = useCommunityAvailable();
-  return community && useSwitch('social.gatherings.enabled');
+  const on = useSwitch('social.gatherings.enabled');
+  return community && on;
 }
 
 function useInvalidate() {
@@ -208,7 +210,7 @@ export function useCreateGathering() {
   const invalidate = useInvalidate();
   return useMutation({
     mutationFn: (v: { body: GatheringIn; key: string }) =>
-      unwrap(createGathering({ body: v.body, headers: idem(v) })),
+      unwrap(createGathering({ body: v.body, headers: idem(v) })) as Promise<{ id: string }>,
     onSettled: () => invalidate(['gatherings']),
   });
 }
