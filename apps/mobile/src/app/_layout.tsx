@@ -168,6 +168,35 @@ export default function RootLayout() {
                 name="settings/reminders"
                 options={{ title: t('reminders.title'), ...back }}
               />
+              <Stack.Screen name="share/index" options={{ title: t('share.title'), ...back }} />
+              <Stack.Screen
+                name="share/cooking"
+                options={{ title: t('share.cookingTitle'), ...back }}
+              />
+              <Stack.Screen name="circles/index" options={{ title: t('circles.title'), ...back }} />
+              <Stack.Screen
+                name="circles/new"
+                options={{ presentation: 'modal', title: t('circles.new') }}
+              />
+              <Stack.Screen name="circles/[id]/index" options={{ title: '', ...back }} />
+              <Stack.Screen
+                name="circles/[id]/invite"
+                options={{ title: t('circles.invite'), ...back }}
+              />
+              <Stack.Screen name="join/[token]" options={{ title: t('join.title') }} />
+              <Stack.Screen
+                name="gatherings/index"
+                options={{ title: t('gatherings.title'), ...back }}
+              />
+              <Stack.Screen
+                name="gatherings/new"
+                options={{ title: t('gatherings.new'), ...back }}
+              />
+              <Stack.Screen name="gatherings/[id]/index" options={{ title: '', ...back }} />
+              <Stack.Screen
+                name="gatherings/[id]/guests"
+                options={{ title: t('gatherings.guests'), ...back }}
+              />
               <Stack.Screen
                 name="settings/privacy"
                 options={{ title: t('settings.privacy'), ...back }}
