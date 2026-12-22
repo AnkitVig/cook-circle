@@ -112,13 +112,45 @@ async def purge_deleted(session: AsyncSession, payload: dict[str, Any]) -> None:
     await session.execute(text("delete from app.handle_holds where held_until < now()"))
 
 
+async def purge_gathering_addresses(session: AsyncSession, payload: dict[str, Any]) -> None:
+    """Delete exact addresses and dietary notes 7 days after a gathering (spec 020 R7; T58).
+
+    The end is `ends_at`, or `starts_at` + 6 hours when no end was given."""
+    ended = (
+        (
+            await session.execute(
+                text(
+                    "update app.gatherings set address_purged_at = now()"
+                    " where address_purged_at is null"
+                    "   and coalesce(ends_at, starts_at + interval '6 hours') < now() - interval '7 days'"
+                    " returning id"
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if ended:
+        await session.execute(
+            text("delete from app.gathering_addresses where gathering_id = any(:g)"), {"g": ended}
+        )
+        await session.execute(
+            text("delete from app.gathering_dietary_notes where gathering_id = any(:g)"), {"g": ended}
+        )
+
+
 JOB_HANDLERS = {
     "social.recount_counters": recount_counters,
     "social.purge_deleted": purge_deleted,
+    "social.purge_gathering_addresses": purge_gathering_addresses,
 }
 TOPIC_HANDLERS = {
     "social.reaction_changed": [on_counter_event],
     "social.comment_changed": [on_counter_event],
     "household.member_left": [on_member_left],
 }
-SCHEDULE = [("social.recount_counters", 3600), ("social.purge_deleted", 24 * 3600)]
+SCHEDULE = [
+    ("social.recount_counters", 3600),
+    ("social.purge_deleted", 24 * 3600),
+    ("social.purge_gathering_addresses", 3600),
+]

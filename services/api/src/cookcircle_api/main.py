@@ -38,6 +38,7 @@ from cookcircle_api.recommendations.routes import router as recommendations_rout
 from cookcircle_api.settings import get_settings
 from cookcircle_api.social.circles import router as circles_router
 from cookcircle_api.social.feed import router as feed_router
+from cookcircle_api.social.gatherings import router as gatherings_router
 from cookcircle_api.social.invites import router as invites_router
 from cookcircle_api.social.posts import router as posts_router
 from cookcircle_api.social.profiles import router as profiles_router
@@ -127,6 +128,7 @@ def create_app() -> FastAPI:
         feed_router,
         # Spec 020: 404 `feature_disabled` until `social.circles.enabled` / `social.gatherings.enabled`.
         circles_router,
+        gatherings_router,
         invites_router,
         notifications_router,
         ugc_router,
