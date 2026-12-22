@@ -52,7 +52,8 @@ async def enqueue(
             "k": kind,
             "p": json.dumps(payload, default=str),
             "d": dedupe_key,
-            "a": utcnow() + (delay or timedelta()),
+            # No delay: let the database stamp it (worker due-checks use the database clock too).
+            "a": utcnow() + delay if delay else None,
         },
     )
 
@@ -113,6 +114,11 @@ class Idempotency:
                 .with_for_update()
             )
         ).scalar_one_or_none()
+        if row is not None and row.expires_at <= utcnow():
+            # An expired key is forgotten, never replayed (stale responses must not resurface).
+            await self.session.delete(row)
+            await self.session.flush()
+            row = None
         if row is None:
             self.session.add(
                 IdempotencyKey(

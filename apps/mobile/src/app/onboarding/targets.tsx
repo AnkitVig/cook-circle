@@ -11,7 +11,8 @@ import {
   type MacroSplit,
 } from '@/domain/macros';
 import type { TargetMode } from '@/domain/types';
-import { useAppStore } from '@/store/app-store';
+import { useProfileSource } from '@/features/adapters';
+import { Banner } from '@/ui/kit';
 import { OnboardingFrame } from '@/ui/onboarding-frame';
 import { Card, Chip, ChipRow, OptionCard, SectionTitle, Stepper, Txt } from '@/ui/primitives';
 import { space } from '@/ui/theme';
@@ -40,8 +41,9 @@ const DEFAULT_KCAL = 2000;
 export default function TargetsStep() {
   const { t } = useTranslation();
   const { edit } = useLocalSearchParams<{ edit?: string }>();
-  const current = useAppStore((s) => s.targets);
-  const setTargets = useAppStore((s) => s.setTargets);
+  const source = useProfileSource();
+  const current = source.targets;
+  const [failed, setFailed] = useState(false);
 
   const [mode, setMode] = useState<TargetMode>(current.mode);
   const [kcal, setKcal] = useState(current.kcal ?? DEFAULT_KCAL);
@@ -65,8 +67,14 @@ export default function TargetsStep() {
     : { mode, kcal: null, proteinG: null, carbsG: null, fatG: null };
   const errors = validateTargets(values);
 
-  const next = () => {
-    setTargets(values);
+  const next = async () => {
+    setFailed(false);
+    try {
+      await source.saveTargets(values);
+    } catch {
+      setFailed(true);
+      return;
+    }
     if (edit) router.back();
     else router.push('/onboarding/pantry');
   };
@@ -78,7 +86,7 @@ export default function TargetsStep() {
       title={t('onboarding.targetsTitle')}
       body={t('onboarding.targetsBody')}
       onAction={next}
-      actionDisabled={errors.length > 0}>
+      actionDisabled={errors.length > 0 || source.saving}>
       <View style={{ gap: space.sm }} accessibilityRole="radiogroup">
         {MODES.map((m) => (
           <OptionCard
@@ -170,6 +178,13 @@ export default function TargetsStep() {
       <Txt variant="caption" tone="muted" style={{ marginTop: space.xl }}>
         {t('onboarding.targetsNote')}
       </Txt>
+      {failed ? (
+        <View style={{ marginTop: space.md }}>
+          <Banner tone="caution" icon="⚠️">
+            {t('errors.saveFailed')}
+          </Banner>
+        </View>
+      ) : null}
     </OnboardingFrame>
   );
 }

@@ -18,7 +18,8 @@ _SECRETS_DIR = os.environ.get("COOKCIRCLE_SECRETS_DIR")
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        # Tests point this at an empty file so a developer's local .env never leaks into them.
+        env_file=os.environ.get("COOKCIRCLE_ENV_FILE", ".env"),
         extra="ignore",
         secrets_dir=_SECRETS_DIR if _SECRETS_DIR and os.path.isdir(_SECRETS_DIR) else None,
     )
@@ -27,6 +28,8 @@ class Settings(BaseSettings):
     public_base_url: str = "http://127.0.0.1:8000"
     web_base_url: str = "http://127.0.0.1:3000"
     cors_origins: list[str] = ["http://127.0.0.1:3000", "http://localhost:3000"]
+    # Forwarding headers are honoured only from these proxies (ALB / Cloudflare egress ranges).
+    trusted_proxy_cidrs: list[str] = []
 
     # Databases (D-094). User traffic uses the non-owner role; the worker its own role.
     database_url: str = "postgresql+asyncpg://cookcircle_api:cookcircle_api@127.0.0.1:54322/postgres"
@@ -49,7 +52,9 @@ class Settings(BaseSettings):
     storage_quarantine_bucket: str = "quarantine"
     storage_public_bucket: str = "media-public"
     storage_private_bucket: str = "media-private"
+    storage_restricted_bucket: str = "trust-safety-evidence"  # CSAM evidence; never served (D-131)
     media_max_bytes: int = 15 * 1024 * 1024
+    media_upload_ttl_seconds: int = 15 * 60  # an unfinished upload is purged after this
 
     # Pepper for invite tokens/codes and email digests (HMAC); rotate by re-issuing invites.
     token_pepper: SecretStr = SecretStr("local-dev-token-pepper-change-me")
@@ -66,6 +71,11 @@ class Settings(BaseSettings):
     ai_explainer_model: str = "claude-haiku-4-5-20251001"
     ai_receipt_model: str = "claude-sonnet-5-5"
     ai_timeout_seconds: float = 3.0
+    ai_receipt_timeout_seconds: float = 30.0
+
+    # Receipt import (C2-B). Images stay in the private bucket and are deleted after retention.
+    receipt_max_bytes: int = 10 * 1024 * 1024
+    receipt_image_retention_days: int = 30
 
     # Notifications (D-035).
     expo_access_token: SecretStr | None = None
@@ -79,6 +89,9 @@ class Settings(BaseSettings):
     csam_provider: Literal["none", "photodna", "safer", "cloudflare"] = "none"
     csam_api_key: SecretStr | None = None
     csam_endpoint: str | None = None
+
+    # Chat (D-070, gap 25): Realtime plan connection limit used by the scale trigger.
+    chat_realtime_connection_limit: int = 500
 
     # Device attestation (D-024).
     apple_team_id: str | None = None
@@ -94,6 +107,9 @@ class Settings(BaseSettings):
     fdc_api_key: SecretStr | None = None
     open_food_facts_user_agent: str = "CookCircle/0.1 (contact: dev@cookcircle.app)"
     open_food_facts_enabled: bool = False  # ODbL legal review first
+    open_food_facts_base_url: str = "https://world.openfoodfacts.org"
+    open_food_facts_timeout_seconds: float = 5.0
+    external_food_cache_days: int = 30
 
     # Observability (D-034).
     sentry_dsn: SecretStr | None = None

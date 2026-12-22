@@ -1,5 +1,12 @@
 import { Stack } from 'expo-router';
 
+import { useReduceMotion } from '@/ui/kit';
+
 export default function OnboardingLayout() {
-  return <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }} />;
+  const reduceMotion = useReduceMotion();
+  return (
+    <Stack
+      screenOptions={{ headerShown: false, animation: reduceMotion ? 'none' : 'slide_from_right' }}
+    />
+  );
 }

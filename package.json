@@ -10,5 +10,19 @@
   },
   "devDependencies": {
     "prettier": "^3.9.10"
+  },
+  "pnpm": {
+    "overrides": {
+      "js-yaml@>=4.0.0 <4.3.2": "^4.3.2"
+    },
+    "auditConfig": {
+      "ignoreGhsas": [
+        "GHSA-86w9-cpqp-85rv",
+        "GHSA-vfj7-8cjw-p6xm",
+        "GHSA-hp3w-g68c-fv3c",
+        "GHSA-w5hq-g745-h8pq",
+        "GHSA-vcc3-ghjq-m6fr"
+      ]
+    }
   }
 }

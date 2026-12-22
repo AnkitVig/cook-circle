@@ -72,7 +72,9 @@ _engines: dict[str, AsyncEngine] = {}
 
 def engine_for(url: str) -> AsyncEngine:
     if url not in _engines:
-        _engines[url] = create_async_engine(url, pool_pre_ping=True, pool_size=get_settings().db_pool_size)
+        _engines[url] = create_async_engine(
+            url, pool_pre_ping=True, pool_size=get_settings().db_pool_size, hide_parameters=True
+        )
     return _engines[url]
 
 

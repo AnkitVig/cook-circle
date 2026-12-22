@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -54,16 +55,31 @@ export function Screen({
   edges = ['top'],
   footer,
   contentStyle,
+  refreshing,
+  onRefresh,
 }: {
   children: ReactNode;
   scroll?: boolean;
   edges?: Edge[];
   footer?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Pull-to-refresh; also reachable through a visible retry/refresh control on each screen. */
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }) {
   const t = useTheme();
   const body = scroll ? (
     <ScrollView
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={!!refreshing}
+            onRefresh={onRefresh}
+            tintColor={t.primary}
+            colors={[t.primary]}
+          />
+        ) : undefined
+      }
       contentContainerStyle={[styles.screenContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
       contentInsetAdjustmentBehavior="automatic">
@@ -102,9 +118,12 @@ export function Button({
   disabled,
   icon,
   accessibilityHint,
+  accessibilityLabel,
   style,
 }: {
   label: string;
+  /** Spoken label when the visible label is a symbol (e.g. "‹"). */
+  accessibilityLabel?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   disabled?: boolean;
@@ -125,7 +144,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
@@ -446,7 +465,7 @@ const styles = StyleSheet.create({
   buttonIcon: { fontSize: 18 },
   buttonLabel: { fontSize: 17, fontWeight: '700' },
   chip: {
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: radius.pill,
     borderWidth: 1,
     paddingHorizontal: space.md + 2,

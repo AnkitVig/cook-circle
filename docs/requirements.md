@@ -1462,3 +1462,115 @@ Rounding proposal for the dietitian to confirm: energy to the nearest 5 kcal, ma
 
 Reference data reaches the app only through reviewed mappings and versioned snapshots; barcode results stay in their own cache so the ODbL share-alike terms never touch the core catalog.
 
+
+---
+
+# Appendix — Part 2 — Social Circle (Cycle 3, added 2026-12-21)
+
+Owner-approved product direction from the working session of 21 December 2026 (decisions D-242 to D-247). It extends Cycle 3 (Community) and reuses E12–E15 and E18. Every rule in FR-13, Gap 13 (diet safety) and the constitution still applies.
+
+## Vision
+
+**CookCircle is where home cooking becomes social.** Strava turned a solitary run into something you share with friends. CookCircle does the same for the meal you cooked tonight, the potluck you're organising this weekend and the supper club running from a neighbour's kitchen.
+
+What sets it apart from Instagram and other recipe apps:
+
+1. **It knows your kitchen.** The feed ranks recipes by your taste *and* by what is in your pantry, so "that looks good" becomes "I can cook that tonight".
+2. **It gets people to the table.** Posts lead to cooking, and cooking leads to gatherings. Instagram ends at a like; CookCircle ends with people at a meal.
+3. **It works for everyone.** One Share button, one question per step and plain language, so a grandparent and a student can both use it without help.
+
+### North-star metric and growth loops
+
+- **North star:** *shared meals per weekly active user*, counting cooks shared, gatherings held and pop-up seats filled. Proposed target, to validate in the pilot.
+- **Loop 1, gatherings:** a host invites guests by private link, guests sign up to RSVP, and guests later host their own gatherings. Every gathering brings in new users.
+- **Loop 2, reels to cooking:** a user imports a reel, it becomes a recipe card, they cook it from their pantry, they post "Made it", and friends save the recipe.
+- **Loop 3, circles:** a circle's shared feed and events bring members back every week. Each circle is a small, close community.
+- **Guardrails:** no calorie or weight leaderboards, no guilt streaks, no engagement-bait notifications. Social pushes stay within the gap 18 cap of 5 per day.
+
+## FR-14 — Share flow and audience — MUST (Cycle 3)
+
+One prominent **Share** button opens four plainly labelled choices: **Snap what I made** (photo plus caption, as on Instagram), **What I'm cooking** (tonight or this week), **Plan a gathering** and **Import a reel**.
+
+- **What I'm cooking:** the app may *suggest* a card from the household's meal plan or today's pick. Nothing is shared until the user reviews it, can edit or remove any item, and taps Share. The user can also pick or type dishes manually. A plan post never means the meal was cooked or eaten (constitution I).
+- **Audience picker on every post:** *Circle* (pick one), *Friends* (approved followers) or *Public*. **Friends is pre-selected.** Public is never pre-selected. Each option shows a one-line explanation. A preview always appears before posting.
+- **Plain-language steps:** each screen asks one question ("Who should see this?"). Buttons have word labels, not only icons. Every swipe has a button alternative (constitution VIII).
+- No intake, targets, pantry quantities or household name appear in any post (T36 still applies).
+
+Acceptance: T53, T54, T55.
+
+## FR-15 — Circles — MUST (Cycle 3)
+
+Private, invite-only groups such as "Sunday Potluck Crew" or "Office Lunch Club", each with its own feed, members and gatherings.
+
+- Roles are owner, admin and member. Members are invited from Friends or by a single-use, expiring link that requires sign-up. Size is capped at 150 (a proposal).
+- Circle posts are visible only to current members. Leaving or being removed revokes access straight away. Report, block and mute work inside circles. A block hides each person's content from the other inside a shared circle.
+- Circle names and descriptions pass the moderation watch list. No public directory of circles exists in this cycle.
+
+Acceptance: T56, T57.
+
+## FR-16 — Gatherings: potlucks, lunches and dinners — MUST (Cycle 3)
+
+- A host creates a gathering with a title, date and time, place and an optional guest limit. Guests come from Friends, a circle or a private link.
+- **RSVP:** Going, Maybe or Can't go, plus a waitlist when full.
+- **Who brings what:** the host lists dish slots (main, side, dessert, drinks). Guests claim a slot and can attach a recipe. Guests can also share dietary restrictions *with the host only*, as an explicit opt-in per gathering. These never come from private targets.
+- **Place privacy:** before acceptance, guests see the neighbourhood only. The exact address is shown only to accepted guests and is removed 7 days after the gathering.
+- **Event chat:** each gathering has a group thread that reuses E18 chat, with its safety controls and switches.
+
+Acceptance: T58, T59.
+
+## FR-17 — Home pop-ups and supper clubs — SHOULD (Cycle 3)
+
+A gathering of type *pop-up* lets home cooks run small dinners, nooks or speakeasy-style supper clubs from their home.
+
+- **No money moves in the app in this cycle.** A host may show a suggested contribution as text. Paid ticketing needs a later decision covering the payments partner, refunds and permits.
+- **Public "near me" list:** hosts choose invite-only (the default) or public for each pop-up. Public listing requires a staff-verified host, an attestation that the host follows local food and home-business rules, and an allergen and ingredients note. The list shows neighbourhood-level location only (a coarse area, never coordinates). Guests *request* a seat, and the host approves. The exact address is released only after approval.
+- Guests can report a pop-up. Repeated reports or safety reports pause the listing until reviewed. CookCircle does not certify food safety and the app says so.
+
+Acceptance: T60, T61.
+
+## FR-18 — Discovery feed (reel-style) — MUST (Cycle 3)
+
+- A full-screen, vertical, swipe-up feed of photo posts, recipe cards and imported reel links. Every swipe has Next and Previous buttons.
+- **Ranking** reuses the deterministic recommendation pipeline. Exclusions and allergies are filtered in code first (constitution IV). The order then reflects taste, pantry match ("You have 6 of 8 ingredients") and social closeness. Affiliate signals are never a ranking feature (D-081). There is no sort by calories.
+- **Video upload is out of scope** until a video moderation pipeline exists. Imported reels appear as a link card.
+
+Acceptance: T62.
+
+## FR-19 — Instagram reel import — SHOULD (Cycle 3)
+
+- The user shares a reel link into CookCircle (share sheet) or pastes it. CookCircle stores **only the URL and the text the user types or pastes**: caption, ingredients and steps. **It never downloads, rehosts or scrapes the video.**
+- Ingredient lines go through the existing UGC parser (gap 10 rules: confidence below 0.8 needs confirmation, and unmapped lines mean incomplete nutrition).
+- The result is a **private recipe card** in My recipes, credited to the source with "Original reel by @handle" and the link. Sharing posts the link and the user's own notes, never a copy of the creator's content.
+- Metadata such as creator name, title and thumbnail comes from Meta's official oEmbed endpoint *only* if an approved app token is configured. It is shown under Meta's display terms, not stored beyond them, and the feature degrades cleanly without it (constitution XI).
+
+Acceptance: T63, T64.
+
+## Usability for every age
+
+- At least 48 pt tap targets and high contrast app-wide. Text scales to the largest system size without clipping.
+- Before the Cycle 3 gate: a usability test with at least 5 participants aged 60 or over and at least 5 aged 18–25. Each must complete *Share a photo*, *Join a circle* and *RSVP to a gathering* without help.
+
+## Tests
+
+- T53: a "What I'm cooking" suggestion is never visible to anyone until the author confirms it; removed items never appear.
+- T54: every post creation defaults to Friends; a post to a circle is unreadable by non-members (API and RLS).
+- T55: no post, circle, gathering or pop-up payload contains intake, targets, pantry quantities or household name.
+- T56: leaving or removal from a circle revokes feed, post and gathering access immediately.
+- T57: circle invite links are single-use, expire, and cannot be redeemed by a blocked user.
+- T58: the exact address is returned only to accepted guests and is purged 7 days after the gathering.
+- T59: guest dietary notes are visible to the host only and only for that gathering.
+- T60: a public pop-up listing never exposes coordinates or exact address; unverified hosts cannot list publicly.
+- T61: report thresholds pause a public pop-up until staff review.
+- T62: the discovery feed never returns an item that violates the viewer's exclusions; each swipe action has a button equivalent.
+- T63: reel import stores no media bytes from Instagram; with no oEmbed token configured the import still works.
+- T64: an imported recipe card is private by default and credits the original creator link.
+
+## Out of scope for this part (parked)
+
+- Paid pop-up tickets, video uploads, a public directory of circles, a map with pins
+- Cheat or flex meals (parked by the owner on 21 December 2026)
+- Snap-to-pantry photo recognition, store ordering (Sobeys, Walmart, Metro), price comparison and household budget: next PRD round, building on gap 21 and C2-H
+
+## Gate
+
+Part 2 features ship behind default-off switches (`social.circles.enabled`, `social.gatherings.enabled`, `social.popups.enabled`, `social.discovery.enabled`, `social.reel_import.enabled`). They turn on only after the revised Cycle 3 gate, a privacy review, counsel's review of FR-17 (home food rules, liability) and FR-19 (Meta platform terms), and the usability test above.

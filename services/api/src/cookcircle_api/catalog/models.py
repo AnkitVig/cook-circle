@@ -145,6 +145,12 @@ class IngredientFoodMapping(Base):
     review_status: Mapped[str] = mapped_column(Text, nullable=False, default="proposed")
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     valid_from: Mapped[datetime] = timestamp_now()
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    review_note: Mapped[str | None] = mapped_column(Text)
+    # Re-pointing inserts a new mapping that supersedes the old one; the old row is never edited (T52).
+    supersedes_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("ingredient_food_mappings.id", name="fk_ingredient_food_mappings_supersedes_id")
+    )
 
 
 class UnitConversion(Base):
@@ -219,6 +225,9 @@ class Recipe(Base):
         CheckConstraint("trust_tier between 0 and 3", name="tier"),
         CheckConstraint("owner_type = 'catalog' or author_id is not null", name="author"),
     )
+    # No INSERT ... RETURNING: the read policy (`app.can_view_recipe`) can't see a row inserted
+    # by the same statement, so returning server defaults would fail RLS. Defaults load lazily.
+    __mapper_args__ = {"eager_defaults": False}  # noqa: RUF012
     id: Mapped[uuid.UUID] = uuid_pk()
     slug: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
     owner_type: Mapped[str] = mapped_column(Text, nullable=False, default="catalog")
@@ -263,6 +272,9 @@ class RecipeVersion(Base):
     nutrition_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     review_state: Mapped[str] = mapped_column(Text, nullable=False, default="draft")
     reviewed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    # Set once, when the version is first published; the snapshot is frozen from then on.
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    nutrition_assumptions: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
     created_at: Mapped[datetime] = timestamp_now()
 
 
@@ -285,3 +297,33 @@ class RecipeIngredient(Base):
     preparation_note: Mapped[str | None] = mapped_column(Text)
     original_text: Mapped[str | None] = mapped_column(Text)
     parse_confidence: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
+
+
+class NutrientCodeMap(Base):
+    """Provider nutrient id -> CookCircle nutrient code (Part 1d step 3)."""
+
+    __tablename__ = "nutrient_code_map"
+    __table_args__ = (
+        CheckConstraint("factor > 0", name="factor"),
+        CheckConstraint("provider in ('CNF','FDC')", name="provider"),
+        UniqueConstraint("provider", "nutrient_code", name="provider"),
+    )
+    provider: Mapped[str] = mapped_column(Text, primary_key=True)
+    source_nutrient_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    nutrient_code: Mapped[str] = mapped_column(Text, nullable=False)
+    unit: Mapped[str] = mapped_column(Text, nullable=False)
+    factor: Mapped[Decimal] = mapped_column(Numeric(12, 6), nullable=False, default=Decimal(1))
+
+
+class FoodImportRun(Base):
+    """One row per import of a source release; the importer is idempotent (T46)."""
+
+    __tablename__ = "food_import_runs"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    data_version: Mapped[str] = mapped_column(Text, nullable=False)
+    source_name: Mapped[str] = mapped_column(Text, nullable=False)
+    sha256: Mapped[str | None] = mapped_column(Text)
+    counts: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict)
+    started_at: Mapped[datetime] = timestamp_now()
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
