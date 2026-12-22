@@ -39,6 +39,14 @@ VERBS = {
     "follow_request": "asked to follow you",
     "tag": "tagged you in a cook",
 }
+# Circle and gathering events (spec 020). Never the address, notes or anything about food amounts.
+EVENT_VERBS = {
+    "circle_invited": "invited you to a circle",
+    "gathering_invited": "invited you to a gathering",
+    "gathering_changed": "updated a gathering",
+    "gathering_request": "asked to join your gathering",
+    "gathering_cancelled": "cancelled a gathering",
+}
 SYSTEM_MESSAGES = {
     "rights_notice_received": "We received a copyright notice about something you shared. It's hidden while we review it.",
     "rights_notice_upheld": "A copyright notice about something you shared was upheld.",
@@ -58,6 +66,10 @@ def summary(kind: str, names: list[str], count: int, data: dict[str, Any]) -> st
             f" and {count - 1} other" + ("s" if count > 2 else "") if count > 1 else ""
         )
     lead = names[0] if names else "Someone"
+    if kind == "gathering" and data.get("event") == "gathering_promoted":
+        return "A place opened up at a gathering. You're going!"
+    if kind in ("circle", "gathering"):
+        return f"{lead} {EVENT_VERBS.get(str(data.get('event')), 'has an update for you')}"
     others = count - 1
     if others >= 1:
         lead = f"{lead} and {others} other" + ("s" if others > 1 else "")
@@ -273,6 +285,22 @@ async def on_deliver(session: AsyncSession, payload: dict[str, Any]) -> None:
     )
 
 
+def _event_handler(kind: str, event: str, ref_key: str) -> Any:
+    async def handle(session: AsyncSession, payload: dict[str, Any]) -> None:
+        ref = payload[ref_key]
+        await deliver(
+            session,
+            recipient_id=payload["target_id"],
+            kind=kind,
+            group_key=f"{event}:{ref}",
+            object_ref=f"{kind}:{ref}",
+            actor_id=payload.get("actor_id"),
+            data={"event": event},
+        )
+
+    return handle
+
+
 # ---- push job -----------------------------------------------------------------------------
 
 
@@ -426,4 +454,10 @@ TOPIC_HANDLERS = {
     "social.follow_requested": [on_follow_requested],
     "social.tagged": [on_tagged],
     "notifications.deliver": [on_deliver],
+    "social.circle_invited": [_event_handler("circle", "circle_invited", "circle_id")],
+    "social.gathering_invited": [_event_handler("gathering", "gathering_invited", "gathering_id")],
+    "social.gathering_changed": [_event_handler("gathering", "gathering_changed", "gathering_id")],
+    "social.gathering_promoted": [_event_handler("gathering", "gathering_promoted", "gathering_id")],
+    "social.gathering_request": [_event_handler("gathering", "gathering_request", "gathering_id")],
+    "social.gathering_cancelled": [_event_handler("gathering", "gathering_cancelled", "gathering_id")],
 }

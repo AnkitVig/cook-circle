@@ -14,9 +14,30 @@ from cookcircle_api.social.common import SocialOn, decode_cursor, encode_cursor
 
 router = APIRouter(prefix="/v1/notifications", tags=["notifications"], dependencies=[SocialOn])
 
-Kind = Literal["reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message"]
+Kind = Literal[
+    "reaction",
+    "comment",
+    "reply",
+    "follow",
+    "follow_request",
+    "tag",
+    "system",
+    "message",
+    "circle",
+    "gathering",
+]
 PrefKind = Literal[
-    "reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message", "message_preview"
+    "reaction",
+    "comment",
+    "reply",
+    "follow",
+    "follow_request",
+    "tag",
+    "system",
+    "message",
+    "message_preview",
+    "circle",
+    "gathering",
 ]
 Channel = Literal["push", "email", "in_app"]
 
@@ -160,7 +181,18 @@ async def get_preferences(ctx: CtxDep) -> list[SocialPref]:
         ).all()
     }
     out = []
-    for kind in ("reaction", "comment", "reply", "follow", "follow_request", "tag", "system", "message"):
+    for kind in (
+        "reaction",
+        "comment",
+        "reply",
+        "follow",
+        "follow_request",
+        "tag",
+        "system",
+        "message",
+        "circle",
+        "gathering",
+    ):
         for channel in ("in_app", "push", "email"):
             default = umbrella.get(channel, DEFAULTS[channel])
             enabled = stored.get((kind, channel), default)
