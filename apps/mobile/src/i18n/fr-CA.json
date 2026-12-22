@@ -191,7 +191,17 @@
     "hideReason_dont_like_ingredient": "Je n'aime pas un ingrédient",
     "hideReason_too_long": "Trop long à préparer",
     "hideReason_too_spicy": "Trop épicé",
-    "hideReason_other": "Autre chose"
+    "hideReason_other": "Autre chose",
+    "decisionTitle": "Quoi manger aujourd’hui?",
+    "featuredPick": "Votre suggestion de repas",
+    "swapPick": "Changer de repas",
+    "showFilters": "Préférences du repas",
+    "hideFilters": "Masquer les préférences",
+    "moreOptions": "Voir les autres repas",
+    "hideOptions": "Masquer les autres repas",
+    "openDiary": "Ouvrir le journal alimentaire",
+    "openCommunity": "Ouvrir la communauté",
+    "communityPilot": "La communauté est accessible aux comptes admissibles lorsque le projet pilote est ouvert."
   },
   "kitchen": {
     "title": "Cuisine",
@@ -493,7 +503,10 @@
     "deleteConfirm": "Supprimer cette entrée ?",
     "deleteBody": "Elle sera retirée de votre journal. Les portions d'un plat cuisiné retournent au plat.",
     "catalogEditHint": "Pour changer la quantité, supprimez cette entrée et ajoutez-la de nouveau.",
-    "foodPreviewFailed": "Nous n'avons pas pu calculer la valeur nutritive pour cette quantité. Essayez une autre quantité ou unité."
+    "foodPreviewFailed": "Nous n'avons pas pu calculer la valeur nutritive pour cette quantité. Essayez une autre quantité ou unité.",
+    "loggedEnergy": "Calories consignées",
+    "energySummary": "Calories consignées : {{value}}",
+    "shareFoodUpdate": "Partager une nouvelle gourmande"
   },
   "household": {
     "title": "Foyer",
@@ -1014,7 +1027,17 @@
     "tagPeople": "Cuisiné avec",
     "tagHint": "Les personnes identifiées doivent accepter avant que leur nom apparaisse.",
     "post": "Publier",
-    "notMember": "Seuls les membres du foyer qui a cuisiné ce plat peuvent le partager."
+    "notMember": "Seuls les membres du foyer qui a cuisiné ce plat peuvent le partager.",
+    "intro": "Découvrez ce que cuisinent les personnes que vous suivez et partagez vos moments gourmands.",
+    "newPostTitle": "Partager un moment gourmand",
+    "newPostHint": "Choisissez un repas cuisiné ou écrivez une nouvelle pour vos abonnés.",
+    "kindCook": "Repas cuisiné",
+    "kindUpdate": "Nouvelle gourmande",
+    "foodUpdateCaption": "Que souhaitez-vous partager?",
+    "foodUpdatePrivacy": "Écrivez ce que vous souhaitez partager. Votre journal et vos totaux de calories restent privés.",
+    "foodUpdateAudience": "Seuls vos abonnés peuvent voir cette nouvelle.",
+    "cookPostPrivacy": "Choisissez un repas que vous avez cuisiné, puis décidez quoi partager.",
+    "emptyFollowingTitle": "Trouvez des personnes à suivre"
   },
   "safety": {
     "menuLabel": "Plus d'options pour {{what}}",

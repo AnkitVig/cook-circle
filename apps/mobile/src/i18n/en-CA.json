@@ -188,7 +188,17 @@
     "hideReason_dont_like_ingredient": "I don't like an ingredient",
     "hideReason_too_long": "Takes too long",
     "hideReason_too_spicy": "Too spicy",
-    "hideReason_other": "Something else"
+    "hideReason_other": "Something else",
+    "decisionTitle": "What should I eat today?",
+    "featuredPick": "Your meal pick",
+    "swapPick": "Swap meal",
+    "showFilters": "Meal preferences",
+    "hideFilters": "Hide meal preferences",
+    "moreOptions": "See other meals",
+    "hideOptions": "Hide other meals",
+    "openDiary": "Open food diary",
+    "openCommunity": "Open community",
+    "communityPilot": "Community is available to eligible accounts when the pilot is open."
   },
   "kitchen": {
     "title": "Kitchen",
@@ -490,7 +500,10 @@
     "deleteConfirm": "Delete this entry?",
     "deleteBody": "It's removed from your diary. Portions from a cook go back to the batch.",
     "catalogEditHint": "To change the amount, delete this entry and add it again.",
-    "foodPreviewFailed": "We couldn't work out nutrition for this amount. Try another amount or unit."
+    "foodPreviewFailed": "We couldn't work out nutrition for this amount. Try another amount or unit.",
+    "loggedEnergy": "Calories logged",
+    "energySummary": "Calories logged: {{value}}",
+    "shareFoodUpdate": "Share a food update"
   },
   "household": {
     "title": "Household",
@@ -1011,7 +1024,17 @@
     "tagPeople": "Cooked with",
     "tagHint": "People you tag must agree before their name appears.",
     "post": "Post",
-    "notMember": "Only members of the household that cooked this can share it."
+    "notMember": "Only members of the household that cooked this can share it.",
+    "intro": "See what people you follow are cooking and share your own food moments.",
+    "newPostTitle": "Share a food moment",
+    "newPostHint": "Choose a cooked meal or write an update for followers.",
+    "kindCook": "Cooked meal",
+    "kindUpdate": "Food update",
+    "foodUpdateCaption": "What would you like to share?",
+    "foodUpdatePrivacy": "Write what you want to share. Your diary and calorie totals stay private.",
+    "foodUpdateAudience": "Only your followers can see this update.",
+    "cookPostPrivacy": "Choose a meal you cooked, then decide what to share.",
+    "emptyFollowingTitle": "Find people to follow"
   },
   "safety": {
     "menuLabel": "More options for {{what}}",
