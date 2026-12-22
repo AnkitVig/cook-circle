@@ -19,6 +19,8 @@ DEFAULTS: dict[str, bool] = {
     "social.enabled": False,
     "social.posting.enabled": False,
     "social.for_you.enabled": False,
+    "social.circles.enabled": False,
+    "social.gatherings.enabled": False,
     "ugc.recipes.enabled": False,
     "chat.enabled": False,
     "chat.attachments.enabled": False,

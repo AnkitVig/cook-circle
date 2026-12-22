@@ -124,7 +124,7 @@ class PublicActivity(Base):
     __tablename__ = "public_activities"
     __table_args__ = (
         CheckConstraint("caption is null or char_length(caption) <= 500", name="caption"),
-        CheckConstraint("visibility in ('followers','public')", name="visibility"),
+        CheckConstraint("visibility in ('followers','public','circle')", name="visibility"),
         CheckConstraint("status in ('active','hidden_by_moderation','deleted')", name="status"),
         CheckConstraint("show_macros or macro_snapshot is null", name="macros"),
         CheckConstraint(
@@ -149,6 +149,10 @@ class PublicActivity(Base):
     show_macros: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     macro_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     is_food_update: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
+    # Spec 020 (migration 0017): post kind, circle audience and expiry of cooking cards.
+    kind: Mapped[str] = mapped_column(Text, nullable=False, server_default="cook")
+    circle_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("circles.id", ondelete="CASCADE"))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(Text, nullable=False, default="active")
     created_at: Mapped[datetime] = timestamp_now()
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -243,3 +247,16 @@ __all__ = [
     "PublicProfile",
     "ReservedHandle",
 ]
+
+
+class Circle(Base):
+    """A private, invite-only group (spec 020; migration 0017 holds the checks and RLS)."""
+
+    __tablename__ = "circles"
+    id: Mapped[uuid.UUID] = uuid_pk()
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("profiles.id", ondelete="CASCADE"), nullable=False)
+    member_cap: Mapped[int] = mapped_column(nullable=False, default=150)
+    created_at: Mapped[datetime] = timestamp_now()
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

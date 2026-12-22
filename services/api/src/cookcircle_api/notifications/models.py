@@ -15,10 +15,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from cookcircle_api.db import Base, timestamp_now, uuid_pk
 
-KINDS = "('reaction','comment','reply','follow','follow_request','tag','system','message')"
-PREF_KINDS = (
-    "('reaction','comment','reply','follow','follow_request','tag','system','message','message_preview')"
+KINDS = (
+    "('reaction','comment','reply','follow','follow_request','tag','system','message','circle','gathering')"
 )
+PREF_KINDS = "('reaction','comment','reply','follow','follow_request','tag','system','message','message_preview','circle','gathering')"
 
 
 class Notification(Base):

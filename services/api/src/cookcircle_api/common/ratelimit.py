@@ -28,6 +28,8 @@ LIMITS = {
     "ai.calls": Limit("ai.calls", 24 * 3600, 100),
     "api.global": Limit("api.global", 60, 300),
     "social.write": Limit("social.write", 60, 30),
+    "social.invite": Limit("social.invite", 3600, 30),
+    "social.redeem": Limit("social.redeem", 3600, 20),
     "chat.message": Limit("chat.message", 60, 40),
     "media.upload": Limit("media.upload", 3600, 60),
     "report": Limit("report", 3600, 20),

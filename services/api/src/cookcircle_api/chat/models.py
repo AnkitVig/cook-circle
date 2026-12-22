@@ -13,7 +13,7 @@ from cookcircle_api.db import Base, timestamp_now, uuid_pk
 class Conversation(Base):
     __tablename__ = "conversations"
     __table_args__ = (
-        CheckConstraint("kind in ('direct','group')", name="kind"),
+        CheckConstraint("kind in ('direct','group','gathering')", name="kind"),
         CheckConstraint("title is null or char_length(title) between 1 and 60", name="title"),
         CheckConstraint("(kind = 'direct') = (direct_key is not null)", name="direct"),
     )
