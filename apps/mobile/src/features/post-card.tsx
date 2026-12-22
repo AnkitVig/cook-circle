@@ -125,6 +125,7 @@ export function PostCard({ post, detail = false }: { post: Post; detail?: boolea
             })}
           />
         ) : null}
+        {post.is_food_update ? <Pill tone="neutral" label={t('community.kindUpdate')} /> : null}
         {post.recipe ? (
           <Txt variant="heading">{`${post.recipe.emoji ?? '🍽️'} ${post.recipe.title}`}</Txt>
         ) : null}

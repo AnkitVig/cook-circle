@@ -18,6 +18,7 @@ export type Post = {
   author: Author;
   caption: string | null;
   visibility: 'followers' | 'public';
+  is_food_update?: boolean;
   recipe: { recipe_id: string; title: string; emoji: string | null; community: boolean } | null;
   media: { id: string; variants: Record<string, unknown> }[];
   tags: Author[];

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useCommunityAvailable } from '@/data/community';
+import { useSwitch } from '@/data/cycle2';
 import { useIntakeDay } from '@/data/hooks';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
 import { dayTotal, entryKcal, localDate, shiftDate } from '@/features/diary-format';
@@ -55,6 +57,8 @@ const LABEL: Record<string, string> = {
 function AccountDiary() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const community = useCommunityAvailable();
+  const posting = useSwitch('social.posting.enabled');
   const today = localDate();
   const [date, setDate] = useState(today);
   const { summary, entries } = useIntakeDay(date);
@@ -84,6 +88,7 @@ function AccountDiary() {
   const loading = summary.isPending || entries.isPending;
   const failed = summary.isError || entries.isError;
   const list = (entries.data ?? []).filter((e) => e.status === 'active');
+  const calories = dayTotal(summary.data?.nutrients ?? {}, 'energy_kcal').total;
 
   return (
     <Screen
@@ -131,6 +136,17 @@ function AccountDiary() {
       ) : (
         <>
           <Card style={{ gap: space.md }}>
+            <View
+              accessible
+              accessibilityLabel={t('diary.energySummary', { value: calories })}
+              style={styles.energy}>
+              <Txt variant="label" tone="muted">
+                {t('diary.loggedEnergy')}
+              </Txt>
+              <Txt variant="display" style={{ fontVariant: ['tabular-nums'] }}>
+                {calories === DASH ? DASH : `${calories} kcal`}
+              </Txt>
+            </View>
             <Txt variant="caption" tone="muted">
               {t('diary.basedOnLogged')}
             </Txt>
@@ -195,6 +211,17 @@ function AccountDiary() {
         onPress={() => router.push({ pathname: '/diary/add', params: { date } })}
         style={{ marginTop: space.xl }}
       />
+      {community && posting && date === today ? (
+        <Button
+          variant="secondary"
+          label={t('diary.shareFoodUpdate')}
+          accessibilityHint={t('community.foodUpdatePrivacy')}
+          onPress={() =>
+            router.push({ pathname: '/community/compose', params: { kind: 'update' } })
+          }
+          style={{ marginTop: space.sm }}
+        />
+      ) : null}
     </Screen>
   );
 }
@@ -241,6 +268,7 @@ function EntryRow({ entry, date }: { entry: IntakeOut; date: string }) {
 }
 
 const styles = StyleSheet.create({
+  energy: { gap: space.xs },
   dateRow: { flexDirection: 'row', alignItems: 'center', marginVertical: space.md },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },

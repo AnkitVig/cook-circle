@@ -67,19 +67,16 @@ export default function CommunityScreen() {
 
   const active = tab === 'for_you' ? forYou : following;
   const hasProfile = !!profile.data;
+  const findPeople = () => router.push('/community/search');
 
   const header = (
     <View style={{ gap: space.md, marginBottom: space.md }}>
       <Txt variant="display" accessibilityRole="header">
         {t('community.title')}
       </Txt>
+      <Txt tone="muted">{t('community.intro')}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Button
-          variant="secondary"
-          icon="🔎"
-          label={t('community.search')}
-          onPress={() => router.push('/community/search')}
-        />
+        <Button variant="secondary" icon="🔎" label={t('community.search')} onPress={findPeople} />
         <Button
           variant="secondary"
           icon="🔔"
@@ -123,9 +120,11 @@ export default function CommunityScreen() {
       {hasProfile && posting ? (
         <Button
           icon="📸"
-          label={t('community.shareCook')}
-          accessibilityHint={t('community.shareCookHint')}
-          onPress={() => router.push('/community/compose')}
+          label={t('community.newPostTitle')}
+          accessibilityHint={t('community.newPostHint')}
+          onPress={() =>
+            router.push({ pathname: '/community/compose', params: { kind: 'update' } })
+          }
         />
       ) : null}
 
@@ -181,7 +180,12 @@ export default function CommunityScreen() {
           ) : active.isError ? (
             <ErrorState onRetry={() => void active.refetch()} />
           ) : tab === 'following' ? (
-            <Banner icon="🫶">{t('community.emptyFollowing')}</Banner>
+            <EmptyState
+              emoji="🫶"
+              title={t('community.emptyFollowingTitle')}
+              body={t('community.emptyFollowing')}>
+              <Button label={t('community.search')} onPress={findPeople} />
+            </EmptyState>
           ) : (
             <Banner icon="✨">{t('community.emptyForYou')}</Banner>
           )

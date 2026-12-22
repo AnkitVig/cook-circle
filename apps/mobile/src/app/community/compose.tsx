@@ -5,7 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { useSwitch } from '@/data/cycle2';
-import { uploadPhoto, useCreatePost, useMyPublicProfile } from '@/data/community';
+import {
+  uploadPhoto,
+  useCommunityAvailable,
+  useCreatePost,
+  useMyPublicProfile,
+} from '@/data/community';
 import { useCookEvents, useHousehold } from '@/data/hooks';
 import { pickPhoto } from '@/features/photo-pick';
 import { isApiError } from '@/lib/api-error';
@@ -14,6 +19,7 @@ import { useActionKey } from '@/lib/use-action-key';
 import { Banner, SkeletonList, TextField, ToggleRow } from '@/ui/kit';
 import {
   Button,
+  Card,
   Chip,
   ChipRow,
   EmptyState,
@@ -32,7 +38,10 @@ import { radius, space } from '@/ui/theme';
  */
 export default function ComposeScreen() {
   const { t } = useTranslation();
-  const params = useLocalSearchParams<{ cookEventId?: string }>();
+  const params = useLocalSearchParams<{ cookEventId?: string; kind?: string }>();
+  const available = useCommunityAvailable();
+  const [kind, setKind] = useState<'cook' | 'update'>(params.kind === 'update' ? 'update' : 'cook');
+  const foodUpdate = kind === 'update';
   const posting = useSwitch('social.posting.enabled');
   const profile = useMyPublicProfile();
   const cooks = useCookEvents(30);
@@ -49,7 +58,7 @@ export default function ComposeScreen() {
   const [tags, setTags] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  if (!posting) {
+  if (!available || !posting) {
     return (
       <Screen edges={[]}>
         <EmptyState
@@ -81,6 +90,8 @@ export default function ComposeScreen() {
   }
 
   const recent = (cooks.data ?? []).filter((c) => c.status === 'confirmed');
+  const selectedCook = recent.find((cook) => cook.id === cookId);
+  const ready = foodUpdate ? caption.trim().length > 0 : !!selectedCook;
   // Only household members with a public profile can be tagged (D-163); ids come from the
   // household roster, which never includes anyone's diary or targets.
   const taggable = (household.data?.members ?? []).filter((m) => !m.is_me);
@@ -113,15 +124,15 @@ export default function ComposeScreen() {
   };
 
   const submit = async () => {
-    if (!cookId) return;
+    if (!ready || create.isPending || (photo !== null && photo.state !== 'ready')) return;
     setError(null);
     const body = {
-      cook_event_id: cookId,
+      cook_event_id: foodUpdate ? null : (selectedCook?.id ?? null),
       caption: caption.trim() || null,
-      visibility,
-      show_macros: showMacros,
+      visibility: foodUpdate ? ('followers' as const) : visibility,
+      show_macros: !foodUpdate && showMacros,
       media_ids: photo?.id ? [photo.id] : [],
-      tag_user_ids: tags,
+      tag_user_ids: foodUpdate ? [] : tags,
     };
     try {
       const post = (await create.mutateAsync({ body, key: key.for(signatureOf(body)) })) as {
@@ -147,28 +158,47 @@ export default function ComposeScreen() {
 
   return (
     <Screen edges={[]} contentStyle={{ gap: space.sm }}>
-      <SectionTitle>{t('community.whichCook')}</SectionTitle>
-      {cooks.isPending ? (
-        <SkeletonList count={2} height={60} />
-      ) : recent.length === 0 ? (
-        <Txt tone="muted">{t('community.noCooksToShare')}</Txt>
-      ) : (
-        <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
-          {recent.slice(0, 10).map((c) => (
-            <OptionCard
-              key={c.id}
-              emoji={c.emoji ?? '🍲'}
-              title={c.title}
-              description={new Date(c.cooked_at).toLocaleDateString(undefined, {
-                dateStyle: 'medium',
-              })}
-              selected={cookId === c.id}
-              onPress={() => setCookId(c.id)}
-            />
-          ))}
-        </View>
-      )}
-
+      <Card style={{ gap: space.sm }}>
+        <Txt variant="heading" accessibilityRole="header">
+          {t('community.newPostTitle')}
+        </Txt>
+        <Segmented<'cook' | 'update'>
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'cook', label: t('community.kindCook') },
+            { value: 'update', label: t('community.kindUpdate') },
+          ]}
+        />
+        <Txt tone="muted">
+          {t(foodUpdate ? 'community.foodUpdatePrivacy' : 'community.cookPostPrivacy')}
+        </Txt>
+      </Card>
+      {!foodUpdate ? (
+        <>
+          <SectionTitle>{t('community.whichCook')}</SectionTitle>
+          {cooks.isPending ? (
+            <SkeletonList count={2} height={60} />
+          ) : recent.length === 0 ? (
+            <Txt tone="muted">{t('community.noCooksToShare')}</Txt>
+          ) : (
+            <View accessibilityRole="radiogroup" style={{ gap: space.sm }}>
+              {recent.slice(0, 10).map((c) => (
+                <OptionCard
+                  key={c.id}
+                  emoji={c.emoji ?? '🍲'}
+                  title={c.title}
+                  description={new Date(c.cooked_at).toLocaleDateString(undefined, {
+                    dateStyle: 'medium',
+                  })}
+                  selected={cookId === c.id}
+                  onPress={() => setCookId(c.id)}
+                />
+              ))}
+            </View>
+          )}
+        </>
+      ) : null}
       <SectionTitle hint={t('community.photosChecked')}>{t('community.photo')}</SectionTitle>
       {photo ? (
         <View style={{ gap: space.sm }}>
@@ -207,7 +237,7 @@ export default function ComposeScreen() {
       )}
 
       <TextField
-        label={t('community.caption')}
+        label={t(foodUpdate ? 'community.foodUpdateCaption' : 'community.caption')}
         value={caption}
         onChangeText={setCaption}
         maxLength={500}
@@ -215,45 +245,55 @@ export default function ComposeScreen() {
         hint={t('community.captionHint', { count: 500 - caption.length })}
       />
 
-      <SectionTitle>{t('community.whoCanSee')}</SectionTitle>
-      <Segmented<'followers' | 'public'>
-        value={visibility}
-        onChange={setVisibility}
-        options={[
-          { value: 'followers', label: t('community.visFollowers') },
-          { value: 'public', label: t('community.visPublic') },
-        ]}
-      />
-
-      <ToggleRow
-        title={t('community.showMacros')}
-        description={t('community.showMacrosDesc')}
-        value={showMacros}
-        onChange={setShowMacros}
-      />
-
-      {taggable.length > 0 ? (
+      {foodUpdate ? (
+        <Card style={{ gap: space.xs }}>
+          <Txt variant="label">{t('community.visFollowers')}</Txt>
+          <Txt variant="caption" tone="muted">
+            {t('community.foodUpdateAudience')}
+          </Txt>
+        </Card>
+      ) : (
         <>
-          <SectionTitle hint={t('community.tagHint')}>{t('community.tagPeople')}</SectionTitle>
-          <ChipRow>
-            {taggable.map((m) => (
-              <Chip
-                key={m.user_id}
-                label={m.display_name ?? t('household.unnamed')}
-                selected={tags.includes(m.user_id)}
-                onPress={() =>
-                  setTags((cur) =>
-                    cur.includes(m.user_id)
-                      ? cur.filter((x) => x !== m.user_id)
-                      : [...cur, m.user_id],
-                  )
-                }
-              />
-            ))}
-          </ChipRow>
-        </>
-      ) : null}
+          <SectionTitle>{t('community.whoCanSee')}</SectionTitle>
+          <Segmented<'followers' | 'public'>
+            value={visibility}
+            onChange={setVisibility}
+            options={[
+              { value: 'followers', label: t('community.visFollowers') },
+              { value: 'public', label: t('community.visPublic') },
+            ]}
+          />
 
+          <ToggleRow
+            title={t('community.showMacros')}
+            description={t('community.showMacrosDesc')}
+            value={showMacros}
+            onChange={setShowMacros}
+          />
+
+          {taggable.length > 0 ? (
+            <>
+              <SectionTitle hint={t('community.tagHint')}>{t('community.tagPeople')}</SectionTitle>
+              <ChipRow>
+                {taggable.map((m) => (
+                  <Chip
+                    key={m.user_id}
+                    label={m.display_name ?? t('household.unnamed')}
+                    selected={tags.includes(m.user_id)}
+                    onPress={() =>
+                      setTags((cur) =>
+                        cur.includes(m.user_id)
+                          ? cur.filter((x) => x !== m.user_id)
+                          : [...cur, m.user_id],
+                      )
+                    }
+                  />
+                ))}
+              </ChipRow>
+            </>
+          ) : null}
+        </>
+      )}
       {error ? (
         <Banner tone="caution" icon="⚠️">
           {error}
@@ -261,7 +301,7 @@ export default function ComposeScreen() {
       ) : null}
       <Button
         label={t('community.post')}
-        disabled={!cookId || create.isPending || (photo !== null && photo.state !== 'ready')}
+        disabled={!ready || create.isPending || (photo !== null && photo.state !== 'ready')}
         onPress={submit}
         style={{ marginTop: space.md }}
       />
