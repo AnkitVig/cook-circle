@@ -134,6 +134,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           data: [
             { scheme: 'https', host: WEB_DOMAIN, pathPrefix: '/invite' },
             { scheme: 'https', host: WEB_DOMAIN, pathPrefix: '/r' },
+            { scheme: 'https', host: WEB_DOMAIN, pathPrefix: '/join' },
           ],
           category: ['BROWSABLE', 'DEFAULT'],
         },
