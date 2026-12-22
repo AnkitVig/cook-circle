@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import Depends
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cookcircle_api.attestation.routes import require_attested
@@ -24,6 +25,8 @@ from cookcircle_api.common.switches import is_enabled
 SOCIAL = "social.enabled"
 POSTING = "social.posting.enabled"
 FOR_YOU = "social.for_you.enabled"
+CIRCLES = "social.circles.enabled"
+GATHERINGS = "social.gatherings.enabled"
 UGC = "ugc.recipes.enabled"
 
 
@@ -49,6 +52,8 @@ def switch(*keys: str, any_of: bool = False) -> Callable[..., Awaitable[None]]:
 SocialOn = Depends(switch(SOCIAL))
 PostingOn = Depends(switch(SOCIAL, POSTING))
 ForYouOn = Depends(switch(SOCIAL, FOR_YOU))
+CirclesOn = Depends(switch(SOCIAL, CIRCLES))
+GatheringsOn = Depends(switch(SOCIAL, GATHERINGS))
 UgcOn = Depends(switch(UGC))
 Attested = Depends(require_attested)
 
@@ -168,3 +173,33 @@ def decode_cursor(cursor: str | None) -> tuple[datetime | None, uuid.UUID | None
         return datetime.fromisoformat(ts), uuid.UUID(rid)
     except (ValueError, UnicodeDecodeError) as exc:
         raise ApiError(422, "invalid_cursor", "This page link is no longer valid") from exc
+
+
+# ---- database rule errors (spec 020) -------------------------------------------------------
+
+# Codes raised by the social definer functions (migration 0017), mapped to API problems.
+DB_RULES: dict[str, tuple[int, str]] = {
+    "invite_invalid": (404, "This invite isn't valid. Ask for a new link."),
+    "circle_full": (409, "This circle is full"),
+    "not_found": (404, "Not found"),
+    "not_a_friend": (422, "You can invite people who follow you"),
+    "gathering_cancelled": (409, "This gathering was cancelled"),
+    "invalid_reply": (422, "Reply going, maybe or declined"),
+    "not_pending": (409, "This guest isn't waiting for approval"),
+    "already_claimed": (409, "You're already bringing a dish. Unclaim it first."),
+    "slot_taken": (409, "Someone already claimed that dish"),
+    "one_slot_per_guest": (409, "You're already bringing a dish. Unclaim it first."),
+}
+
+
+async def db_rule(session: AsyncSession, sql: str, params: dict[str, Any]) -> Any:
+    """Run a statement that may raise one of `DB_RULES`; the request rolls back on error."""
+    try:
+        return await session.execute(text(sql), params)
+    except DBAPIError as exc:
+        message = str(exc.orig)
+        for code, (status, title) in DB_RULES.items():
+            if code in message:
+                api_code = "already_claimed" if code == "one_slot_per_guest" else code
+                raise ApiError(status, api_code, title) from exc
+        raise
