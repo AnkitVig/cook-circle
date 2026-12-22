@@ -13,10 +13,12 @@ import {
   useRefetchOnFocusIfStale,
   useUndoFeedback,
 } from '@/data/hooks';
+import { useCommunityAvailable } from '@/data/community';
 import { useSwitch } from '@/data/cycle2';
 import { useIsAccount, useProfileSource } from '@/features/adapters';
 import { cardFromApi, cardFromGuest } from '@/features/card-model';
 import { MiniCard, RecipeCard, type CardModel } from '@/features/recipe-card';
+import { mealPick } from '@/features/today-meal-pick';
 import { rowTitle } from '@/features/recs-format';
 import { isApiError } from '@/lib/api-error';
 import { activeSkipped, useAppStore } from '@/store/app-store';
@@ -34,7 +36,7 @@ import {
   Segmented,
   Txt,
 } from '@/ui/primitives';
-import { CUISINE_FLAG, space } from '@/ui/theme';
+import { CUISINE_FLAG, space, useTheme } from '@/ui/theme';
 
 const CUISINES: Cuisine[] = ['indian', 'american', 'canadian'];
 const TIMES = [15, 30, 45, null] as const;
@@ -55,6 +57,8 @@ function greetingKey(hour: number) {
 export default function TodayScreen() {
   const { t } = useTranslation();
   const account = useIsAccount();
+  const community = useCommunityAvailable();
+  const [showFilters, setShowFilters] = useState(false);
   const { targets } = useProfileSource();
   const mode = useAppStore((s) => s.recMode);
   const setMode = useAppStore((s) => s.setRecMode);
@@ -75,10 +79,10 @@ export default function TodayScreen() {
         })}
       </Txt>
       <Txt variant="display" accessibilityRole="header">
-        {t(greetingKey(new Date().getHours()))}
+        {t('today.decisionTitle')}
       </Txt>
       <Txt tone="muted" style={{ marginBottom: space.lg }}>
-        {t('today.subtitle')}
+        {t(greetingKey(new Date().getHours()))} · {t('today.subtitle')}
       </Txt>
 
       {targets.mode === 'custom' && targets.kcal !== null ? (
@@ -103,57 +107,87 @@ export default function TodayScreen() {
           <Txt variant="caption">{t('today.targetsProtein')}</Txt>
         </Card>
       ) : null}
-
-      <Segmented<RecommendMode>
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: 'use_what_we_have', label: t('today.modeHave') },
-          { value: 'allow_missing', label: t('today.modeMissing') },
-        ]}
-      />
-      <View style={{ marginTop: space.md, gap: space.sm }}>
-        <ChipRow>
-          <Chip
-            mode="radio"
-            label={t('cuisine.all')}
-            selected={cuisine === null}
-            onPress={() => setCuisine(null)}
-          />
-          {CUISINES.map((c) => (
-            <Chip
-              key={c}
-              mode="radio"
-              emoji={CUISINE_FLAG[c]}
-              label={t(`cuisine.${c}`)}
-              selected={cuisine === c}
-              onPress={() => setCuisine(c)}
-            />
-          ))}
-        </ChipRow>
-        <ChipRow>
-          {TIMES.map((m) => (
-            <Chip
-              key={String(m)}
-              mode="radio"
-              emoji="⏱"
-              label={m === null ? t('today.timeAny') : t('common.minutes', { count: m })}
-              selected={time === m}
-              onPress={() => setTime(m)}
-            />
-          ))}
-        </ChipRow>
-      </View>
-      <View style={{ height: space.lg }} />
     </>
+  );
+
+  const controls = (
+    <View style={styles.controls}>
+      <Button
+        label={t(showFilters ? 'today.hideFilters' : 'today.showFilters')}
+        variant="secondary"
+        onPress={() => setShowFilters((value) => !value)}
+      />
+      {showFilters ? (
+        <>
+          <Segmented<RecommendMode>
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'use_what_we_have', label: t('today.modeHave') },
+              { value: 'allow_missing', label: t('today.modeMissing') },
+            ]}
+          />
+          <View style={{ marginTop: space.md, gap: space.sm }}>
+            <ChipRow>
+              <Chip
+                mode="radio"
+                label={t('cuisine.all')}
+                selected={cuisine === null}
+                onPress={() => setCuisine(null)}
+              />
+              {CUISINES.map((c) => (
+                <Chip
+                  key={c}
+                  mode="radio"
+                  emoji={CUISINE_FLAG[c]}
+                  label={t(`cuisine.${c}`)}
+                  selected={cuisine === c}
+                  onPress={() => setCuisine(c)}
+                />
+              ))}
+            </ChipRow>
+            <ChipRow>
+              {TIMES.map((m) => (
+                <Chip
+                  key={String(m)}
+                  mode="radio"
+                  emoji="⏱"
+                  label={m === null ? t('today.timeAny') : t('common.minutes', { count: m })}
+                  selected={time === m}
+                  onPress={() => setTime(m)}
+                />
+              ))}
+            </ChipRow>
+          </View>
+        </>
+      ) : null}
+      <View style={styles.quickLinks}>
+        <Button
+          label={t('today.openDiary')}
+          variant="ghost"
+          onPress={() => router.push('/(tabs)/diary')}
+        />
+        {community ? (
+          <Button
+            label={t('today.openCommunity')}
+            variant="ghost"
+            onPress={() => router.push('/(tabs)/community')}
+          />
+        ) : account ? (
+          <Txt variant="caption" tone="muted">
+            {t('today.communityPilot')}
+          </Txt>
+        ) : null}
+      </View>
+    </View>
   );
 
   return (
     <View style={{ flex: 1 }}>
       {account ? (
-        <AccountToday filters={filters} setSnack={setSnack} header={header} />
+        <AccountToday filters={filters} setSnack={setSnack} header={header} controls={controls} />
       ) : (
-        <GuestToday filters={filters} header={header} />
+        <GuestToday filters={filters} header={header} controls={controls} />
       )}
       <Snackbar state={snack} onDismiss={dismissSnack} />
     </View>
@@ -187,7 +221,15 @@ function Empty({ mode, setMode }: { mode: RecommendMode; setMode: (m: RecommendM
 
 // ---- Guest: device-only recommendations (D-093) ------------------------------------------------
 
-function GuestToday({ filters, header }: { filters: Filters; header: ReactNode }) {
+function GuestToday({
+  filters,
+  header,
+  controls,
+}: {
+  filters: Filters;
+  header: ReactNode;
+  controls: ReactNode;
+}) {
   const { t } = useTranslation();
   const prefs = useAppStore((s) => s.prefs);
   const pantry = useAppStore((s) => s.pantry);
@@ -196,6 +238,8 @@ function GuestToday({ filters, header }: { filters: Filters; header: ReactNode }
   const skipRecipe = useAppStore((s) => s.skipRecipe);
   const clearSkipped = useAppStore((s) => s.clearSkipped);
   const skipped = activeSkipped(skippedState);
+  const [selection, setSelection] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
 
   const cards = useMemo(() => {
     const recipes =
@@ -210,23 +254,44 @@ function GuestToday({ filters, header }: { filters: Filters; header: ReactNode }
     }).map((r) => cardFromGuest(r, t));
   }, [prefs, pantry, filters.mode, filters.cuisine, filters.time, skipped, t]);
 
+  const pick = mealPick(cards, (card) => card.recipeId, selection);
+  const open = (card: CardModel) =>
+    router.push({ pathname: '/recipe/[id]', params: { id: card.recipeId } });
   return (
     <Screen>
       {header}
-      {cards.length === 0 ? (
-        <Empty mode={filters.mode} setMode={setMode} />
-      ) : (
+      {pick.current ? (
         <View style={{ gap: space.md }}>
-          {cards.map((c) => (
+          <MealSpotlight next={pick.next && (() => setSelection(pick.next?.recipeId ?? null))}>
             <RecipeCard
-              key={c.key}
-              card={c}
-              onCook={() => router.push({ pathname: '/recipe/[id]', params: { id: c.recipeId } })}
-              onSkip={() => skipRecipe(c.recipeId)}
+              key={pick.current.key}
+              card={pick.current}
+              onCook={() => pick.current && open(pick.current)}
+              onSkip={() => pick.current && skipRecipe(pick.current.recipeId)}
             />
-          ))}
+          </MealSpotlight>
+          {pick.others.length > 0 ? (
+            <Button
+              label={t(expanded ? 'today.hideOptions' : 'today.moreOptions')}
+              variant="ghost"
+              onPress={() => setExpanded((value) => !value)}
+            />
+          ) : null}
+          {expanded
+            ? pick.others.map((card) => (
+                <RecipeCard
+                  key={card.key}
+                  card={card}
+                  onCook={() => open(card)}
+                  onSkip={() => skipRecipe(card.recipeId)}
+                />
+              ))
+            : null}
         </View>
+      ) : (
+        <Empty mode={filters.mode} setMode={setMode} />
       )}
+      {controls}
       {skipped.length > 0 ? (
         <View style={styles.skipped}>
           <Txt variant="caption" tone="muted">
@@ -244,10 +309,12 @@ function GuestToday({ filters, header }: { filters: Filters; header: ReactNode }
 function AccountToday({
   filters,
   header,
+  controls,
   setSnack,
 }: {
   filters: Filters;
   header: ReactNode;
+  controls: ReactNode;
   setSnack: (s: SnackbarState) => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -265,6 +332,8 @@ function AccountToday({
   // Skip/hide take effect immediately on screen; saved state is overridden until refetch.
   const [removed, setRemoved] = useState<Set<string>>(() => new Set());
   const [savedOverride, setSavedOverride] = useState<Record<string, boolean>>({});
+  const [selection, setSelection] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [hideFor, setHideFor] = useState<ApiCard | null>(null);
 
   const exists = useCallback((key: string) => i18n.exists(key), [i18n]);
@@ -366,6 +435,29 @@ function AccountToday({
     });
   };
 
+  const candidates = today.length
+    ? today
+    : [...new Map(rows.flatMap((row) => row.items).map((item) => [item.recipe_id, item])).values()];
+  const pick = mealPick(candidates, (card) => card.recipe_id, selection);
+  const renderMeal = (c: ApiCard) => (
+    <RecipeCard
+      key={c.impression_id}
+      card={model(c)}
+      onCook={() => open(c)}
+      onSkip={() => void removeWithUndo(c, 'skip')}
+      onSave={() => void toggleSave(c)}
+      onHide={() => setHideFor(c)}
+      onPlan={
+        planning
+          ? () =>
+              router.push({
+                pathname: '/plan/add',
+                params: { recipeId: c.recipe_id, title: c.title, servings: String(c.servings) },
+              })
+          : undefined
+      }
+    />
+  );
   const rateLimited = isApiError(recs.error, 429);
 
   return (
@@ -396,33 +488,19 @@ function AccountToday({
         <Empty mode={filters.mode} setMode={setMode} />
       ) : (
         <>
-          {today.length > 0 ? (
-            <View style={{ gap: space.md }}>
-              {today.map((c) => (
-                <RecipeCard
-                  key={c.impression_id}
-                  card={model(c)}
-                  onCook={() => open(c)}
-                  onSkip={() => void removeWithUndo(c, 'skip')}
-                  onSave={() => void toggleSave(c)}
-                  onHide={() => setHideFor(c)}
-                  onPlan={
-                    planning
-                      ? () =>
-                          router.push({
-                            pathname: '/plan/add',
-                            params: {
-                              recipeId: c.recipe_id,
-                              title: c.title,
-                              servings: String(c.servings),
-                            },
-                          })
-                      : undefined
-                  }
-                />
-              ))}
-            </View>
+          {pick.current ? (
+            <MealSpotlight next={pick.next && (() => setSelection(pick.next?.recipe_id ?? null))}>
+              {renderMeal(pick.current)}
+            </MealSpotlight>
           ) : null}
+          {pick.others.length > 0 ? (
+            <Button
+              label={t(expanded ? 'today.hideOptions' : 'today.moreOptions')}
+              variant="ghost"
+              onPress={() => setExpanded((value) => !value)}
+            />
+          ) : null}
+          {expanded ? <View style={{ gap: space.md }}>{pick.others.map(renderMeal)}</View> : null}
           {rows.map((row) => (
             <View key={row.key}>
               <SectionTitle>{rowTitle(row, t, exists)}</SectionTitle>
@@ -441,6 +519,7 @@ function AccountToday({
         </>
       )}
 
+      {controls}
       <Sheet
         visible={!!hideFor}
         onClose={() => setHideFor(null)}
@@ -465,7 +544,24 @@ function AccountToday({
   );
 }
 
+function MealSpotlight({ children, next }: { children: ReactNode; next?: () => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <View style={[styles.spotlight, { backgroundColor: theme.primarySoft }]}>
+      <Txt accessibilityRole="header" variant="heading">
+        {t('today.featuredPick')}
+      </Txt>
+      {children}
+      {next ? <Button variant="secondary" label={t('today.swapPick')} onPress={next} /> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  spotlight: { padding: space.md, borderRadius: 24, gap: space.sm },
+  controls: { marginTop: space.xl, gap: space.sm },
+  quickLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, alignItems: 'center' },
   targets: {
     flexDirection: 'row',
     alignItems: 'center',
