@@ -1268,3 +1268,43 @@ Accepted · 2026-12-13 · Product and architecture · D-090, D-200, D-205
 Today highlights the first eligible result. The Swap action rotates through the same ranked results and never writes skip feedback or records intake. Filters, other candidates and recipe actions remain available. The private diary surfaces logged energy and offers a separate share composer without sending any entry, identifier or nutrition total to it.
 
 An explicit food update stores the user’s caption and approved optional media only. It has its own persistent marker and is follower-only. The API and database reject a household, recipe or nutrition projection for this new post type. Existing cook posts retain their audience, optional recipe estimates and tagging rules. Community remains gated by the existing pilot and moderation controls. [Specification](../specs/019-daily-pick-food-updates/spec.md)
+
+## 24. Social circle (PRD Part 2, Cycle 3)
+
+### D-242 — One Share button; audience picker with Friends as default
+Accepted · 2026-12-21 · Product owner · Social · FR-14
+Context: the owner wants Instagram-style sharing that is easy enough for older and younger users alike, with app suggestions but full user control.
+Decision: a single Share entry offers Snap what I made, What I'm cooking, Plan a gathering and Import a reel. Every post has an audience picker: Circle, Friends (approved followers) or Public. Friends is pre-selected and Public never is. "What I'm cooking" may be suggested from the meal plan or today's pick, but nothing is visible until the author edits and confirms it. A plan post never implies cooking or eating (constitution I).
+Alternatives: auto-sharing the week plan (rejected: silent disclosure of household data); manual-only posting (rejected: loses the low-effort Strava-style habit).
+Consequences: `public_activities` gains a circle audience and a post kind; T53–T55.
+Revisit when: pilot data shows the Friends default suppresses sharing below target.
+
+### D-243 — Private, invite-only circles
+Accepted · 2026-12-21 · Product owner · Social · FR-15
+Decision: circles are invite-only groups (owner, admin, member; cap 150 as a proposal) with their own feed and gatherings. Invites come from Friends or a single-use, expiring link. There is no public circle directory in this cycle.
+Alternatives: public clubs (deferred: needs per-club moderation); one feed only (rejected: potluck and lunch groups need a shared space).
+Revisit when: moderation capacity allows public clubs.
+
+### D-244 — Gatherings protect the host's address
+Accepted · 2026-12-21 · Product owner · Social · FR-16, D-210
+Decision: gatherings have date, time, place, RSVP with waitlist, who-brings-what slots and an event thread reused from E18 chat. Guests can be invited from Friends, a circle or a private link, and must sign up to RSVP. The exact address goes only to accepted guests and is purged 7 days after the event. Guest dietary notes are opt-in per gathering, visible to the host only, and never read from private targets (constitution II).
+Revisit when: hosts ask for recurring gatherings.
+
+### D-245 — Home pop-ups: free first, public listing only for verified hosts
+Accepted · 2026-12-21 · Product owner · Social / Legal · FR-17
+Context: the owner wants home cooks to run small pop-up restaurants, nooks and speakeasy-style supper clubs from home, with a public "near me" list.
+Decision: no money moves in the app in this cycle; a suggested contribution can be shown as text. Public listing requires staff verification, an attestation that the host follows local food and home-business rules, and an allergen note. Location is neighbourhood-level only. Guests request seats, and the host approves them before the address is released. Reports can pause a listing.
+Consequences: **new data use (coarse location) and legal exposure: counsel must review home-food rules and liability before `social.popups.enabled` is turned on.** Flagged to the accountable owner per AGENTS.md.
+Alternatives: in-app paid tickets (deferred: needs a payments partner, refunds and permits); invite-only only (rejected by the owner: discovery is the growth loop).
+Revisit when: counsel sign-off is in hand and paid ticketing is requested.
+
+### D-246 — Reel-style discovery feed: photos and recipes first, no video upload
+Accepted · 2026-12-21 · Product owner · Social / Recommendations · FR-18, D-051, D-081
+Decision: a full-screen vertical swipe feed with Next and Previous buttons. Eligibility (exclusions, allergies, blocks) is computed in code first. The ranking then reuses the deterministic pipeline signals: taste, pantry match and social closeness. Affiliate signals and calorie sorting are excluded. User video upload waits for a video moderation pipeline.
+Revisit when: image moderation cost and load are known (gap 12).
+
+### D-247 — Instagram reel import: link plus the user's own text only
+Accepted · 2026-12-21 · Product owner · Content rights · FR-19, constitution X
+Decision: store only the reel URL and the text the user types or pastes. Never download, rehost or scrape the video. Ingredients go through the UGC parser. The result is a private recipe card credited to the original creator. Sharing posts the link and the user's own notes. Creator name, title and thumbnail come from Meta's oEmbed only with an approved app token, are shown under Meta's display terms, and the feature works without them.
+Consequences: Meta platform terms review before `social.reel_import.enabled` is turned on.
+Revisit when: Meta offers a content-licensing route or creators opt in to CookCircle directly.
