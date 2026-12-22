@@ -217,6 +217,7 @@ Goal: a reviewed, rights-cleared catalog with server-computed nutrition snapshot
 | E12-T04 | Reactions and comments | With report/block/mute on every surface | FR-13 | 2 | 🟡 API behind default-off switches (D-090, D-160); reactions, one-level comments, async counters; report/block/mute on every surface tested (D-164, D-179). Pending: mobile UI Mobile: reactions (optimistic), one-level comments, delete own/on own post; the same Report/Mute/Block/Contact menu on posts, comments, profiles and recipes (D-202). Pending: not yet run on a device against a live API. |
 | E12-T05 | Age gate and store rating | Year-of-birth screen, under-18 blocked (T38); updated store questionnaires | gap 14 | 1 | 🟡 Year-of-birth gate + 24 h install lockout done (T38, `identity/`). Pending: updated store questionnaires (manual) |
 | E12-T06 | Social deletion semantics | Tombstones, counter recalculation, remix attribution; T39 | gap 15 | 1.5 | 🟡 API behind default-off switches (D-090, D-160); tombstones, counter recount, remix attribution, handle hold, 30-day purge; T39 passes (D-178) |
+| E12-T07 | Daily pick and follower-only food updates | Eligible meal swap, private calorie summary, and sharing with no diary projection (CC-UX-1–2, CC-COM-1–3) | D-241, specs/019 | 2 | 🟡 Implemented and mobile-verified. Native device and database integration evidence required before release. |
 
 ### E13 · User-generated recipes and rights — 7 ew
 

@@ -1260,3 +1260,11 @@ Gap: the API has no "my mutual follows" list, so the people picker can't browse.
 ### D-240 — Server switch for chat photos
 Accepted · 2026-10-16 · Architect · Chat · D-210, D-230
 Decision: `chat.attachments.enabled` is a server kill switch, off by default and published in `/v1/config`. While it is off, a send carrying `media_id` returns 404 `feature_disabled`. Text messages are not affected. Turning it on is not enough by itself: D-210 still refuses any photo without a real CSAM scan verdict. The mobile app already reads this switch (D-230).
+
+### D-241 — A daily meal pick and follower-only food updates
+
+Accepted · 2026-12-13 · Product and architecture · D-090, D-200, D-205
+
+Today highlights the first eligible result. The Swap action rotates through the same ranked results and never writes skip feedback or records intake. Filters, other candidates and recipe actions remain available. The private diary surfaces logged energy and offers a separate share composer without sending any entry, identifier or nutrition total to it.
+
+An explicit food update stores the user’s caption and approved optional media only. It has its own persistent marker and is follower-only. The API and database reject a household, recipe or nutrition projection for this new post type. Existing cook posts retain their audience, optional recipe estimates and tagging rules. Community remains gated by the existing pilot and moderation controls. [Specification](../specs/019-daily-pick-food-updates/spec.md)
