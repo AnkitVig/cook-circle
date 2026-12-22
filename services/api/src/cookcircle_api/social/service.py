@@ -42,7 +42,7 @@ def author_out(row: Any) -> s.AuthorOut:
 
 POSTS_SQL = """
 select a.id, a.author_id, a.caption, a.visibility, a.show_macros, a.macro_snapshot, a.status,
-       a.created_at, a.edited_at, a.recipe_version_id, a.is_food_update,
+       a.created_at, a.edited_at, a.recipe_version_id, a.is_food_update, a.kind, a.circle_id, a.expires_at,
        p.handle::text as handle, p.display_name, p.avatar_media_id, p.verified_kind,
        coalesce(c.reactions, 0) as reactions, coalesce(c.comments, 0) as comments,
        app.is_content_held('post', a.id) as held,
@@ -91,6 +91,35 @@ async def load_posts(session: AsyncSession, viewer: uuid.UUID, ids: list[uuid.UU
         )
     ).all():
         media[m.activity_id].append(s.MediaRef(id=m.id, variants=dict(m.variants or {})))
+    circle_ids = list({r.circle_id for r in rows.values() if r.circle_id})
+    circles: dict[uuid.UUID, s.CircleRef] = {}
+    if circle_ids:
+        for c in (
+            await session.execute(
+                text("select id, name from app.circles where id = any(:c)"), {"c": circle_ids}
+            )
+        ).all():
+            circles[c.id] = s.CircleRef(id=c.id, name=c.name)
+    dishes: dict[uuid.UUID, list[s.DishOut]] = defaultdict(list)
+    for d in (
+        await session.execute(
+            text(
+                "select d.activity_id, d.label, r.id as recipe_id, v.title, v.emoji, r.owner_type"
+                " from app.activity_dishes d"
+                " left join app.recipes r on r.id = d.recipe_id and r.status <> 'withdrawn'"
+                "   and app.can_view_recipe(r.id)"
+                " left join app.recipe_versions v on v.id = r.current_version_id"
+                " where d.activity_id = any(:ids) order by d.activity_id, d.position"
+            ),
+            {"ids": visible_ids},
+        )
+    ).all():
+        ref = (
+            s.RecipeRef(recipe_id=d.recipe_id, title=d.title, emoji=d.emoji, community=d.owner_type == "user")
+            if d.recipe_id and d.title
+            else None
+        )
+        dishes[d.activity_id].append(s.DishOut(label=d.label, recipe=ref))
     tags: dict[uuid.UUID, list[s.AuthorOut]] = defaultdict(list)
     for t in (
         await session.execute(
@@ -129,6 +158,10 @@ async def load_posts(session: AsyncSession, viewer: uuid.UUID, ids: list[uuid.UU
                 caption=r.caption,
                 visibility=r.visibility,
                 is_food_update=r.is_food_update,
+                kind=r.kind,
+                circle=circles.get(r.circle_id) if r.circle_id else None,
+                dishes=dishes.get(r.id, []),
+                expires_at=r.expires_at,
                 recipe=recipes.get(r.recipe_version_id) if r.recipe_version_id else None,
                 media=media.get(r.id, []),
                 tags=tags.get(r.id, []),

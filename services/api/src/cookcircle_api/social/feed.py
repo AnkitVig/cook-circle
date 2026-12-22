@@ -34,7 +34,8 @@ router = APIRouter(prefix="/v1", tags=["feed"], dependencies=[SocialOn])
 FOLLOWING_SQL = """
 select a.id, a.created_at from app.public_activities a
 join app.public_profiles p on p.user_id = a.author_id
-where a.status = 'active'
+where a.status = 'active' and a.visibility <> 'circle'
+  and (a.expires_at is null or a.expires_at > now())
   and (a.author_id = :me or exists (select 1 from app.follows f where f.follower_id = :me and f.followee_id = a.author_id))
   and not exists (select 1 from app.mutes m where m.muter_id = :me and m.muted_id = a.author_id)
   and not app.is_blocked_between(a.author_id, :me)

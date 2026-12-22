@@ -102,21 +102,36 @@ class FollowRequestOut(BaseModel):
 # ---- posts --------------------------------------------------------------------------------
 
 Visibility = Literal["followers", "public"]
+Audience = Literal["followers", "public", "circle"]
+PostKind = Literal["cook", "food_update", "photo", "cooking_tonight", "cooking_week"]
 ReactionKind = Literal["like", "yum", "want_to_cook"]
 
 
+class DishIn(Strict):
+    label: str = Field(min_length=1, max_length=80)
+    recipe_id: uuid.UUID | None = None
+
+
 class PostIn(Strict):
+    """A cook post (`cook_event_id` set), or one of the share kinds (spec 019, spec 020 FR-001..FR-007).
+
+    `kind` defaults from `cook_event_id`: a cook when set, a food update when null."""
+
     cook_event_id: uuid.UUID | None
+    kind: PostKind | None = None
     caption: str | None = Field(default=None, max_length=500)
-    visibility: Visibility = "followers"
+    visibility: Audience = "followers"
+    circle_id: uuid.UUID | None = None
     show_macros: bool = False
     media_ids: list[uuid.UUID] = Field(default_factory=list, max_length=4)
     tag_user_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10)
+    dishes: list[DishIn] = Field(default_factory=list, max_length=12)
+    keep_on_profile: bool = False
 
 
 class PostPatch(Strict):
     caption: str | None = Field(default=None, max_length=500)
-    visibility: Visibility | None = None
+    visibility: Audience | None = None
     show_macros: bool | None = None
 
 
@@ -143,6 +158,16 @@ class MacrosOut(BaseModel):
     fat_g: str | None
 
 
+class DishOut(BaseModel):
+    label: str
+    recipe: RecipeRef | None
+
+
+class CircleRef(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
 class Counts(BaseModel):
     reactions: int
     comments: int
@@ -152,8 +177,12 @@ class PostOut(BaseModel):
     id: uuid.UUID
     author: AuthorOut
     caption: str | None
-    visibility: Visibility
+    visibility: Audience
     is_food_update: bool = False
+    kind: PostKind = "cook"
+    circle: CircleRef | None = None
+    dishes: list[DishOut] = Field(default_factory=list)
+    expires_at: datetime | None = None
     recipe: RecipeRef | None
     media: list[MediaRef]
     tags: list[AuthorOut]

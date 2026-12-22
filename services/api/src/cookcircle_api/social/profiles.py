@@ -317,6 +317,7 @@ async def get_profile_posts(
             text(
                 "select a.id, a.created_at from app.public_activities a where a.author_id = :u"
                 " and a.status = 'active' and (a.author_id = :me or not app.is_content_held('post', a.id))"
+                " and a.visibility <> 'circle' and (a.expires_at is null or a.expires_at > now())"
                 " and (cast(:c_at as timestamptz) is null or (a.created_at, a.id) < (:c_at, :c_id))"
                 " order by a.created_at desc, a.id desc limit :n"
             ),

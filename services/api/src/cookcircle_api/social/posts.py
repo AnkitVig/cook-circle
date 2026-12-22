@@ -7,10 +7,14 @@
 - Tagged household members appear only after accepting; declining or leaving the household
   removes the tag for every viewer (T29).
 - Counters are updated by the worker from outbox events, never in this transaction (D-062).
+- Share kinds (spec 020): `photo` (needs a photo), `cooking_tonight` / `cooking_week` (1-12
+  author-confirmed dishes; leave feeds after 24 h / 7 d unless kept). None carries a household,
+  cook, recipe projection or macros. Any kind may go to a circle the author belongs to (T53-T55).
 """
 
 import json
 import uuid
+from datetime import timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Header, Response
@@ -25,10 +29,12 @@ from cookcircle_api.moderation.service import flag_watchlist
 from cookcircle_api.pantry.service import require_active_membership
 from cookcircle_api.social import schemas as s
 from cookcircle_api.social.common import (
+    CIRCLES,
     Attested,
     PostingOn,
     SocialOn,
     SocialWrite,
+    check_switches,
     ensure_can_post,
     my_profile,
 )
@@ -107,26 +113,84 @@ def _food_update_caption(caption: str | None) -> str:
     return result
 
 
-def _food_update_scope(visibility: s.Visibility | None, show_macros: bool | None) -> None:
-    if visibility == "public" or show_macros:
+def _food_update_scope(visibility: s.Audience | None, show_macros: bool | None) -> None:
+    if visibility in ("public", "circle") or show_macros:
         raise ApiError(
             422, "invalid_food_update_scope", "Food updates are for followers and include no diary data"
         )
 
 
+SHARE_KINDS = {"photo", "cooking_tonight", "cooking_week"}
+EXPIRY = {"cooking_tonight": timedelta(hours=24), "cooking_week": timedelta(days=7)}
+
+
+def _kind_fields_error(detail: str) -> ApiError:
+    return ApiError(422, "invalid_kind_fields", detail)
+
+
+def post_kind(body: s.PostIn) -> str:
+    kind = body.kind or ("cook" if body.cook_event_id is not None else "food_update")
+    if (kind == "cook") != (body.cook_event_id is not None):
+        raise _kind_fields_error("Only a cook post refers to a cook")
+    if kind != "cook" and (body.show_macros or body.tag_user_ids):
+        raise _kind_fields_error("Only cook posts can show recipe estimates or tag household members")
+    if kind in EXPIRY:
+        if not body.dishes:
+            raise ApiError(422, "dishes_required", "Add at least one dish")
+    elif body.dishes or body.keep_on_profile:
+        raise _kind_fields_error("Only cooking cards list dishes")
+    if kind == "photo" and not body.media_ids:
+        raise ApiError(422, "photo_required", "Add a photo of what you made")
+    if (body.visibility == "circle") != (body.circle_id is not None):
+        raise _kind_fields_error("Choose a circle to share with")
+    return kind
+
+
+async def _check_circle(ctx: CtxDep, circle_id: uuid.UUID | None) -> None:
+    if circle_id is None:
+        return
+    await check_switches(ctx.session, CIRCLES)
+    member = (
+        await ctx.session.execute(text("select app.is_circle_member(:c)"), {"c": circle_id})
+    ).scalar_one()
+    if not member:
+        raise ApiError(403, "not_circle_member", "You can share only to circles you belong to")
+
+
+async def _check_dishes(ctx: CtxDep, dishes: list[s.DishIn]) -> list[tuple[str, uuid.UUID | None]]:
+    out: list[tuple[str, uuid.UUID | None]] = []
+    for dish in dishes:
+        label = dish.label.strip()
+        if not label:
+            raise ApiError(422, "invalid_dish", "Each dish needs a name")
+        if dish.recipe_id is not None:
+            ok = (
+                await ctx.session.execute(text("select app.can_view_recipe(:r)"), {"r": dish.recipe_id})
+            ).scalar_one()
+            if not ok:
+                raise ApiError(422, "invalid_dish", "That recipe isn't available")
+        out.append((label, dish.recipe_id))
+    return out
+
+
 async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
     await my_profile(ctx.session, ctx.user_id)
     await ensure_can_post(ctx.session, ctx.user_id)
+    kind = post_kind(body)
+    await _check_circle(ctx, body.circle_id)
+    dishes = await _check_dishes(ctx, body.dishes)
     caption = body.caption
     household = None
     recipe_version = None
     tag_ids = list(dict.fromkeys(body.tag_user_ids))
-    if body.cook_event_id is None:
+    expires = None if body.keep_on_profile else EXPIRY.get(kind)
+    if kind == "food_update":
         _food_update_scope(body.visibility, body.show_macros)
         caption = _food_update_caption(caption)
-        if tag_ids:
-            raise ApiError(422, "invalid_tag", "Food updates cannot tag household members")
+    elif kind in SHARE_KINDS:
+        caption = (caption or "").strip() or None
     else:
+        assert body.cook_event_id is not None  # post_kind: a cook post always has its cook
         cook = await _cook_projection(ctx, body.cook_event_id)
         household = ctx.household_id
         recipe_version = cook.recipe_version_id
@@ -150,8 +214,10 @@ async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
     await ctx.session.execute(
         text(
             "insert into app.public_activities (id, author_id, household_id, cook_event_id, recipe_version_id,"
-            " caption, visibility, show_macros, macro_snapshot, is_food_update)"
-            " values (:id, :me, :h, :c, :v, :cap, :vis, :sm, cast(:ms as jsonb), :food_update)"
+            " caption, visibility, show_macros, macro_snapshot, is_food_update, kind, circle_id, expires_at)"
+            " values (:id, :me, :h, :c, :v, :cap, :vis, :sm, cast(:ms as jsonb), :food_update, :kind, :circle,"
+            " case when cast(:exp as integer) is null then null"
+            "      else now() + make_interval(secs => cast(:exp as integer)) end)"
         ),
         {
             "id": post_id,
@@ -163,9 +229,19 @@ async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
             "vis": body.visibility,
             "sm": body.show_macros,
             "ms": None if macro is None else _json(macro),
-            "food_update": body.cook_event_id is None,
+            "food_update": kind == "food_update",
+            "kind": kind,
+            "circle": body.circle_id,
+            "exp": None if expires is None else int(expires.total_seconds()),
         },
     )
+    for position, (label, recipe_id) in enumerate(dishes):
+        await ctx.session.execute(
+            text(
+                "insert into app.activity_dishes (activity_id, position, label, recipe_id) values (:a, :p, :l, :r)"
+            ),
+            {"a": post_id, "p": position, "l": label, "r": recipe_id},
+        )
     for position, media_id in enumerate(body.media_ids):
         await ctx.session.execute(
             text(
@@ -183,7 +259,9 @@ async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
             "social.tagged",
             {"activity_id": str(post_id), "actor_id": str(ctx.user_id), "target_id": str(uid)},
         )
-    await flag_watchlist(ctx.session, "post", post_id, ctx.user_id, caption)
+    await flag_watchlist(
+        ctx.session, "post", post_id, ctx.user_id, " ".join([caption or "", *(d[0] for d in dishes)])
+    )
     await emit(
         ctx.session, "social.post_created", {"activity_id": str(post_id), "actor_id": str(ctx.user_id)}
     )
@@ -228,7 +306,8 @@ async def _own_post(ctx: CtxDep, post_id: uuid.UUID) -> Any:
     row = (
         await ctx.session.execute(
             text(
-                "select id, status, recipe_version_id, is_food_update from app.public_activities where id = :p and author_id = :me"
+                "select id, status, recipe_version_id, is_food_update, kind, visibility from app.public_activities"
+                " where id = :p and author_id = :me"
                 " for update"
             ),
             {"p": post_id, "me": ctx.user_id},
@@ -246,6 +325,14 @@ async def update_post(ctx: CtxDep, post_id: uuid.UUID, body: s.PostPatch) -> s.P
     sets: dict[str, Any] = {}
     if row.is_food_update:
         _food_update_scope(body.visibility, body.show_macros)
+    if body.show_macros and row.kind != "cook":
+        raise _kind_fields_error("Only cook posts can show recipe estimates")
+    if (
+        body.visibility is not None
+        and "circle" in (body.visibility, row.visibility)
+        and body.visibility != row.visibility
+    ):
+        raise _kind_fields_error("A post can't move into or out of a circle; share it again instead")
     if "caption" in body.model_fields_set:
         sets["caption"] = _food_update_caption(body.caption) if row.is_food_update else body.caption
     if body.visibility is not None:
