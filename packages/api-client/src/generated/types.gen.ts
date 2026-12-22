@@ -898,6 +898,129 @@ export type ChecksOut = {
 };
 
 /**
+ * CircleIn
+ */
+export type CircleIn = {
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CircleList
+ */
+export type CircleList = {
+    /**
+     * Circles
+     */
+    circles: Array<CircleOut>;
+    /**
+     * Invitations
+     */
+    invitations: Array<CircleOut>;
+};
+
+/**
+ * CircleMemberOut
+ */
+export type CircleMemberOut = {
+    author: AuthorOut;
+    /**
+     * Joined At
+     */
+    joined_at: string | null;
+    /**
+     * Role
+     */
+    role: 'owner' | 'admin' | 'member';
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * CircleOut
+ */
+export type CircleOut = {
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Description
+     */
+    description: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Member Cap
+     */
+    member_cap: number;
+    /**
+     * Member Count
+     */
+    member_count: number;
+    /**
+     * My Role
+     */
+    my_role: 'owner' | 'admin' | 'member' | null;
+    /**
+     * My State
+     */
+    my_state: 'invited' | 'active' | null;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * CirclePatch
+ */
+export type CirclePatch = {
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Name
+     */
+    name?: string | null;
+};
+
+/**
+ * CircleRef
+ */
+export type CircleRef = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
+ * ClaimIn
+ */
+export type ClaimIn = {
+    /**
+     * Recipe Id
+     */
+    recipe_id?: string | null;
+};
+
+/**
  * CommentIn
  */
 export type CommentIn = {
@@ -1514,6 +1637,56 @@ export type DeviceTokenIn = {
 };
 
 /**
+ * DietaryNoteIn
+ */
+export type DietaryNoteIn = {
+    /**
+     * Note
+     */
+    note: string;
+};
+
+/**
+ * DietaryNoteOut
+ */
+export type DietaryNoteOut = {
+    author: AuthorOut;
+    /**
+     * Note
+     */
+    note: string;
+    /**
+     * User Id
+     */
+    user_id: string;
+};
+
+/**
+ * DishIn
+ */
+export type DishIn = {
+    /**
+     * Label
+     */
+    label: string;
+    /**
+     * Recipe Id
+     */
+    recipe_id?: string | null;
+};
+
+/**
+ * DishOut
+ */
+export type DishOut = {
+    /**
+     * Label
+     */
+    label: string;
+    recipe: RecipeRef | null;
+};
+
+/**
  * EntitlementOut
  */
 export type EntitlementOut = {
@@ -1718,6 +1891,245 @@ export type FoodOut = {
      * Source Label
      */
     source_label: string;
+};
+
+/**
+ * GatheringCard
+ */
+export type GatheringCard = {
+    host: AuthorOut;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Host
+     */
+    is_host: boolean;
+    /**
+     * Kind
+     */
+    kind: 'potluck' | 'lunch' | 'dinner';
+    /**
+     * My Rsvp
+     */
+    my_rsvp: 'invited' | 'going' | 'maybe' | 'declined' | null;
+    /**
+     * My Status
+     */
+    my_status: 'none' | 'pending' | 'accepted' | 'waitlisted' | null;
+    /**
+     * Neighbourhood
+     */
+    neighbourhood: string;
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Status
+     */
+    status: 'scheduled' | 'cancelled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * GatheringCounts
+ */
+export type GatheringCounts = {
+    /**
+     * Accepted
+     */
+    accepted: number;
+    /**
+     * Pending
+     */
+    pending?: number | null;
+    /**
+     * Waitlisted
+     */
+    waitlisted: number;
+};
+
+/**
+ * GatheringIn
+ */
+export type GatheringIn = {
+    /**
+     * Address
+     */
+    address: string;
+    /**
+     * Circle Id
+     */
+    circle_id?: string | null;
+    /**
+     * Details
+     */
+    details?: string | null;
+    /**
+     * Ends At
+     */
+    ends_at?: string | null;
+    /**
+     * Guest Limit
+     */
+    guest_limit?: number | null;
+    /**
+     * Invite User Ids
+     */
+    invite_user_ids?: Array<string>;
+    /**
+     * Kind
+     */
+    kind: 'potluck' | 'lunch' | 'dinner';
+    /**
+     * Neighbourhood
+     */
+    neighbourhood: string;
+    /**
+     * Slots
+     */
+    slots?: Array<SlotIn>;
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * GatheringOut
+ */
+export type GatheringOut = {
+    /**
+     * Address
+     */
+    address: string | null;
+    /**
+     * Circle
+     */
+    circle: {
+        [key: string]: string;
+    } | null;
+    /**
+     * Conversation Id
+     */
+    conversation_id: string | null;
+    counts: GatheringCounts;
+    /**
+     * Details
+     */
+    details: string | null;
+    /**
+     * Ends At
+     */
+    ends_at: string | null;
+    /**
+     * Guest Limit
+     */
+    guest_limit: number;
+    /**
+     * Guests
+     */
+    guests: Array<GuestOut>;
+    host: AuthorOut;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Is Host
+     */
+    is_host: boolean;
+    /**
+     * Kind
+     */
+    kind: 'potluck' | 'lunch' | 'dinner';
+    my_guest: MyGuest | null;
+    /**
+     * Neighbourhood
+     */
+    neighbourhood: string;
+    /**
+     * Slots
+     */
+    slots: Array<SlotOut>;
+    /**
+     * Starts At
+     */
+    starts_at: string;
+    /**
+     * Status
+     */
+    status: 'scheduled' | 'cancelled';
+    /**
+     * Title
+     */
+    title: string;
+};
+
+/**
+ * GatheringPatch
+ */
+export type GatheringPatch = {
+    /**
+     * Address
+     */
+    address?: string | null;
+    /**
+     * Details
+     */
+    details?: string | null;
+    /**
+     * Ends At
+     */
+    ends_at?: string | null;
+    /**
+     * Guest Limit
+     */
+    guest_limit?: number | null;
+    /**
+     * Neighbourhood
+     */
+    neighbourhood?: string | null;
+    /**
+     * Starts At
+     */
+    starts_at?: string | null;
+    /**
+     * Title
+     */
+    title?: string | null;
+};
+
+/**
+ * GuestOut
+ */
+export type GuestOut = {
+    author: AuthorOut;
+    /**
+     * Rsvp
+     */
+    rsvp: 'invited' | 'going' | 'maybe' | 'declined';
+    /**
+     * Source
+     */
+    source?: 'direct' | 'circle' | 'link' | null;
+    /**
+     * Status
+     */
+    status: 'none' | 'pending' | 'accepted' | 'waitlisted';
+    /**
+     * User Id
+     */
+    user_id: string;
 };
 
 /**
@@ -2257,6 +2669,30 @@ export type InviteIn = {
      * Email
      */
     email: string;
+};
+
+/**
+ * InviteLinkOut
+ *
+ * The token is shown once; only its hash is stored.
+ */
+export type InviteLinkOut = {
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Token
+     */
+    token: string;
 };
 
 /**
@@ -3189,6 +3625,28 @@ export type MyCaseOut = {
 };
 
 /**
+ * MyGuest
+ */
+export type MyGuest = {
+    /**
+     * Dietary Note
+     */
+    dietary_note: string | null;
+    /**
+     * Rsvp
+     */
+    rsvp: 'invited' | 'going' | 'maybe' | 'declined';
+    /**
+     * Source
+     */
+    source: 'direct' | 'circle' | 'link';
+    /**
+     * Status
+     */
+    status: 'none' | 'pending' | 'accepted' | 'waitlisted';
+};
+
+/**
  * MyPublicProfileOut
  */
 export type MyPublicProfileOut = {
@@ -3339,7 +3797,7 @@ export type NotificationOut = {
     /**
      * Kind
      */
-    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message';
+    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message' | 'circle' | 'gathering';
     /**
      * Object Ref
      */
@@ -3775,6 +4233,10 @@ export type PlanLine = {
 
 /**
  * PostIn
+ *
+ * A cook post (`cook_event_id` set), or one of the share kinds (spec 019, spec 020 FR-001..FR-007).
+ *
+ * `kind` defaults from `cook_event_id`: a cook when set, a food update when null.
  */
 export type PostIn = {
     /**
@@ -3782,9 +4244,25 @@ export type PostIn = {
      */
     caption?: string | null;
     /**
+     * Circle Id
+     */
+    circle_id?: string | null;
+    /**
      * Cook Event Id
      */
     cook_event_id: string | null;
+    /**
+     * Dishes
+     */
+    dishes?: Array<DishIn>;
+    /**
+     * Keep On Profile
+     */
+    keep_on_profile?: boolean;
+    /**
+     * Kind
+     */
+    kind?: 'cook' | 'food_update' | 'photo' | 'cooking_tonight' | 'cooking_week' | null;
     /**
      * Media Ids
      */
@@ -3800,7 +4278,7 @@ export type PostIn = {
     /**
      * Visibility
      */
-    visibility?: 'followers' | 'public';
+    visibility?: 'followers' | 'public' | 'circle';
 };
 
 /**
@@ -3812,15 +4290,24 @@ export type PostOut = {
      * Caption
      */
     caption: string | null;
+    circle?: CircleRef | null;
     counts: Counts;
     /**
      * Created At
      */
     created_at: string;
     /**
+     * Dishes
+     */
+    dishes?: Array<DishOut>;
+    /**
      * Edited At
      */
     edited_at: string | null;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
     /**
      * Id
      */
@@ -3833,6 +4320,10 @@ export type PostOut = {
      * Is Mine
      */
     is_mine: boolean;
+    /**
+     * Kind
+     */
+    kind?: 'cook' | 'food_update' | 'photo' | 'cooking_tonight' | 'cooking_week';
     macros?: MacrosOut | null;
     /**
      * Media
@@ -3854,7 +4345,7 @@ export type PostOut = {
     /**
      * Visibility
      */
-    visibility: 'followers' | 'public';
+    visibility: 'followers' | 'public' | 'circle';
 };
 
 /**
@@ -3872,7 +4363,7 @@ export type PostPatch = {
     /**
      * Visibility
      */
-    visibility?: 'followers' | 'public' | null;
+    visibility?: 'followers' | 'public' | 'circle' | null;
 };
 
 /**
@@ -4790,6 +5281,30 @@ export type RecommendationsOut = {
 };
 
 /**
+ * RedeemIn
+ */
+export type RedeemIn = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * RedeemOut
+ */
+export type RedeemOut = {
+    /**
+     * Target Id
+     */
+    target_id: string;
+    /**
+     * Target Kind
+     */
+    target_kind: 'circle' | 'gathering';
+};
+
+/**
  * Relationship
  */
 export type Relationship = {
@@ -5064,6 +5579,16 @@ export type RightsOut = {
 };
 
 /**
+ * RoleIn
+ */
+export type RoleIn = {
+    /**
+     * Role
+     */
+    role: 'admin' | 'member';
+};
+
+/**
  * RowOut
  */
 export type RowOut = {
@@ -5085,6 +5610,16 @@ export type RowOut = {
      * Title Key
      */
     title_key: string;
+};
+
+/**
+ * RsvpIn
+ */
+export type RsvpIn = {
+    /**
+     * Rsvp
+     */
+    rsvp: 'going' | 'maybe' | 'declined';
 };
 
 /**
@@ -5412,6 +5947,44 @@ export type ShoppingListSummary = {
 };
 
 /**
+ * SlotIn
+ */
+export type SlotIn = {
+    /**
+     * Course
+     */
+    course: 'main' | 'side' | 'dessert' | 'drinks' | 'other';
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
+ * SlotOut
+ */
+export type SlotOut = {
+    claimed_by: AuthorOut | null;
+    /**
+     * Claimed By Me
+     */
+    claimed_by_me: boolean;
+    /**
+     * Course
+     */
+    course: 'main' | 'side' | 'dessert' | 'drinks' | 'other';
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Label
+     */
+    label: string;
+    recipe: RecipeRef | null;
+};
+
+/**
  * SocialPref
  */
 export type SocialPref = {
@@ -5426,7 +5999,7 @@ export type SocialPref = {
     /**
      * Kind
      */
-    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message' | 'message_preview';
+    kind: 'reaction' | 'comment' | 'reply' | 'follow' | 'follow_request' | 'tag' | 'system' | 'message' | 'message_preview' | 'circle' | 'gathering';
 };
 
 /**
@@ -5717,6 +6290,16 @@ export type UploadTarget = {
      * Url
      */
     url: string;
+};
+
+/**
+ * UserIdsIn
+ */
+export type UserIdsIn = {
+    /**
+     * User Ids
+     */
+    user_ids: Array<string>;
 };
 
 /**
@@ -8373,6 +8956,449 @@ export type ReportMessageResponses = {
 
 export type ReportMessageResponse = ReportMessageResponses[keyof ReportMessageResponses];
 
+export type ListCirclesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/circles';
+};
+
+export type ListCirclesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCirclesError = ListCirclesErrors[keyof ListCirclesErrors];
+
+export type ListCirclesResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircleList;
+};
+
+export type ListCirclesResponse = ListCirclesResponses[keyof ListCirclesResponses];
+
+export type CreateCircleData = {
+    body: CircleIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/circles';
+};
+
+export type CreateCircleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCircleError = CreateCircleErrors[keyof CreateCircleErrors];
+
+export type CreateCircleResponses = {
+    /**
+     * Successful Response
+     */
+    201: CircleOut;
+};
+
+export type CreateCircleResponse = CreateCircleResponses[keyof CreateCircleResponses];
+
+export type DeleteCircleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}';
+};
+
+export type DeleteCircleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteCircleError = DeleteCircleErrors[keyof DeleteCircleErrors];
+
+export type DeleteCircleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteCircleResponse = DeleteCircleResponses[keyof DeleteCircleResponses];
+
+export type GetCircleData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}';
+};
+
+export type GetCircleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetCircleError = GetCircleErrors[keyof GetCircleErrors];
+
+export type GetCircleResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircleOut;
+};
+
+export type GetCircleResponse = GetCircleResponses[keyof GetCircleResponses];
+
+export type UpdateCircleData = {
+    body: CirclePatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}';
+};
+
+export type UpdateCircleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateCircleError = UpdateCircleErrors[keyof UpdateCircleErrors];
+
+export type UpdateCircleResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircleOut;
+};
+
+export type UpdateCircleResponse = UpdateCircleResponses[keyof UpdateCircleResponses];
+
+export type GetCircleFeedData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: {
+        /**
+         * Cursor
+         */
+        cursor?: string | null;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/v1/circles/{circle_id}/feed';
+};
+
+export type GetCircleFeedErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetCircleFeedError = GetCircleFeedErrors[keyof GetCircleFeedErrors];
+
+export type GetCircleFeedResponses = {
+    /**
+     * Successful Response
+     */
+    200: FeedOut;
+};
+
+export type GetCircleFeedResponse = GetCircleFeedResponses[keyof GetCircleFeedResponses];
+
+export type AcceptCircleInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/join';
+};
+
+export type AcceptCircleInviteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AcceptCircleInviteError = AcceptCircleInviteErrors[keyof AcceptCircleInviteErrors];
+
+export type AcceptCircleInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircleOut;
+};
+
+export type AcceptCircleInviteResponse = AcceptCircleInviteResponses[keyof AcceptCircleInviteResponses];
+
+export type CreateCircleLinkData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/links';
+};
+
+export type CreateCircleLinkErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateCircleLinkError = CreateCircleLinkErrors[keyof CreateCircleLinkErrors];
+
+export type CreateCircleLinkResponses = {
+    /**
+     * Successful Response
+     */
+    201: InviteLinkOut;
+};
+
+export type CreateCircleLinkResponse = CreateCircleLinkResponses[keyof CreateCircleLinkResponses];
+
+export type ListCircleMembersData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/members';
+};
+
+export type ListCircleMembersErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListCircleMembersError = ListCircleMembersErrors[keyof ListCircleMembersErrors];
+
+export type ListCircleMembersResponses = {
+    /**
+     * Response Listcirclemembers
+     *
+     * Successful Response
+     */
+    200: Array<CircleMemberOut>;
+};
+
+export type ListCircleMembersResponse = ListCircleMembersResponses[keyof ListCircleMembersResponses];
+
+export type InviteToCircleData = {
+    body: UserIdsIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/members';
+};
+
+export type InviteToCircleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InviteToCircleError = InviteToCircleErrors[keyof InviteToCircleErrors];
+
+export type InviteToCircleResponses = {
+    /**
+     * Successful Response
+     */
+    200: CircleOut;
+};
+
+export type InviteToCircleResponse = InviteToCircleResponses[keyof InviteToCircleResponses];
+
+export type RemoveCircleMemberData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/members/{user_id}';
+};
+
+export type RemoveCircleMemberErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveCircleMemberError = RemoveCircleMemberErrors[keyof RemoveCircleMemberErrors];
+
+export type RemoveCircleMemberResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveCircleMemberResponse = RemoveCircleMemberResponses[keyof RemoveCircleMemberResponses];
+
+export type SetCircleRoleData = {
+    body: RoleIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Circle Id
+         */
+        circle_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/circles/{circle_id}/members/{user_id}';
+};
+
+export type SetCircleRoleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetCircleRoleError = SetCircleRoleErrors[keyof SetCircleRoleErrors];
+
+export type SetCircleRoleResponses = {
+    /**
+     * Response Setcirclerole
+     *
+     * Successful Response
+     */
+    200: Array<CircleMemberOut>;
+};
+
+export type SetCircleRoleResponse = SetCircleRoleResponses[keyof SetCircleRoleResponses];
+
 export type DeleteCommentData = {
     body?: never;
     headers?: {
@@ -8923,6 +9949,596 @@ export type GetFoodResponses = {
 
 export type GetFoodResponse = GetFoodResponses[keyof GetFoodResponses];
 
+export type ListGatheringsData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/gatherings';
+};
+
+export type ListGatheringsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListGatheringsError = ListGatheringsErrors[keyof ListGatheringsErrors];
+
+export type ListGatheringsResponses = {
+    /**
+     * Response Listgatherings
+     *
+     * Successful Response
+     */
+    200: Array<GatheringCard>;
+};
+
+export type ListGatheringsResponse = ListGatheringsResponses[keyof ListGatheringsResponses];
+
+export type CreateGatheringData = {
+    body: GatheringIn;
+    headers?: {
+        /**
+         * Idempotency-Key
+         *
+         * Retries with the same key replay
+         */
+        'idempotency-key'?: string | null;
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/gatherings';
+};
+
+export type CreateGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateGatheringError = CreateGatheringErrors[keyof CreateGatheringErrors];
+
+export type CreateGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    201: unknown;
+};
+
+export type GetGatheringData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}';
+};
+
+export type GetGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetGatheringError = GetGatheringErrors[keyof GetGatheringErrors];
+
+export type GetGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type GetGatheringResponse = GetGatheringResponses[keyof GetGatheringResponses];
+
+export type UpdateGatheringData = {
+    body: GatheringPatch;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}';
+};
+
+export type UpdateGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UpdateGatheringError = UpdateGatheringErrors[keyof UpdateGatheringErrors];
+
+export type UpdateGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type UpdateGatheringResponse = UpdateGatheringResponses[keyof UpdateGatheringResponses];
+
+export type CancelGatheringData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/cancel';
+};
+
+export type CancelGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CancelGatheringError = CancelGatheringErrors[keyof CancelGatheringErrors];
+
+export type CancelGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type CancelGatheringResponse = CancelGatheringResponses[keyof CancelGatheringResponses];
+
+export type DeleteDietaryNoteData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/dietary-note';
+};
+
+export type DeleteDietaryNoteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteDietaryNoteError = DeleteDietaryNoteErrors[keyof DeleteDietaryNoteErrors];
+
+export type DeleteDietaryNoteResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteDietaryNoteResponse = DeleteDietaryNoteResponses[keyof DeleteDietaryNoteResponses];
+
+export type SetDietaryNoteData = {
+    body: DietaryNoteIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/dietary-note';
+};
+
+export type SetDietaryNoteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SetDietaryNoteError = SetDietaryNoteErrors[keyof SetDietaryNoteErrors];
+
+export type SetDietaryNoteResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type SetDietaryNoteResponse = SetDietaryNoteResponses[keyof SetDietaryNoteResponses];
+
+export type ListDietaryNotesData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/dietary-notes';
+};
+
+export type ListDietaryNotesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListDietaryNotesError = ListDietaryNotesErrors[keyof ListDietaryNotesErrors];
+
+export type ListDietaryNotesResponses = {
+    /**
+     * Response Listdietarynotes
+     *
+     * Successful Response
+     */
+    200: Array<DietaryNoteOut>;
+};
+
+export type ListDietaryNotesResponse = ListDietaryNotesResponses[keyof ListDietaryNotesResponses];
+
+export type RemoveGuestData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/guests/{user_id}';
+};
+
+export type RemoveGuestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RemoveGuestError = RemoveGuestErrors[keyof RemoveGuestErrors];
+
+export type RemoveGuestResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RemoveGuestResponse = RemoveGuestResponses[keyof RemoveGuestResponses];
+
+export type ApproveGuestData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+        /**
+         * User Id
+         */
+        user_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/guests/{user_id}/approve';
+};
+
+export type ApproveGuestErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApproveGuestError = ApproveGuestErrors[keyof ApproveGuestErrors];
+
+export type ApproveGuestResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type ApproveGuestResponse = ApproveGuestResponses[keyof ApproveGuestResponses];
+
+export type InviteToGatheringData = {
+    body: UserIdsIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/invites';
+};
+
+export type InviteToGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type InviteToGatheringError = InviteToGatheringErrors[keyof InviteToGatheringErrors];
+
+export type InviteToGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type InviteToGatheringResponse = InviteToGatheringResponses[keyof InviteToGatheringResponses];
+
+export type CreateGatheringLinkData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/links';
+};
+
+export type CreateGatheringLinkErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateGatheringLinkError = CreateGatheringLinkErrors[keyof CreateGatheringLinkErrors];
+
+export type CreateGatheringLinkResponses = {
+    /**
+     * Successful Response
+     */
+    201: InviteLinkOut;
+};
+
+export type CreateGatheringLinkResponse = CreateGatheringLinkResponses[keyof CreateGatheringLinkResponses];
+
+export type RsvpGatheringData = {
+    body: RsvpIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/rsvp';
+};
+
+export type RsvpGatheringErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RsvpGatheringError = RsvpGatheringErrors[keyof RsvpGatheringErrors];
+
+export type RsvpGatheringResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type RsvpGatheringResponse = RsvpGatheringResponses[keyof RsvpGatheringResponses];
+
+export type AddDishSlotData = {
+    body: SlotIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/slots';
+};
+
+export type AddDishSlotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type AddDishSlotError = AddDishSlotErrors[keyof AddDishSlotErrors];
+
+export type AddDishSlotResponses = {
+    /**
+     * Successful Response
+     */
+    201: GatheringOut;
+};
+
+export type AddDishSlotResponse = AddDishSlotResponses[keyof AddDishSlotResponses];
+
+export type UnclaimDishSlotData = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+        /**
+         * Slot Id
+         */
+        slot_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/slots/{slot_id}/claim';
+};
+
+export type UnclaimDishSlotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type UnclaimDishSlotError = UnclaimDishSlotErrors[keyof UnclaimDishSlotErrors];
+
+export type UnclaimDishSlotResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type UnclaimDishSlotResponse = UnclaimDishSlotResponses[keyof UnclaimDishSlotResponses];
+
+export type ClaimDishSlotData = {
+    body: ClaimIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Gathering Id
+         */
+        gathering_id: string;
+        /**
+         * Slot Id
+         */
+        slot_id: string;
+    };
+    query?: never;
+    url: '/v1/gatherings/{gathering_id}/slots/{slot_id}/claim';
+};
+
+export type ClaimDishSlotErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ClaimDishSlotError = ClaimDishSlotErrors[keyof ClaimDishSlotErrors];
+
+export type ClaimDishSlotResponses = {
+    /**
+     * Successful Response
+     */
+    200: GatheringOut;
+};
+
+export type ClaimDishSlotResponse = ClaimDishSlotResponses[keyof ClaimDishSlotResponses];
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -9429,6 +11045,73 @@ export type AcceptInviteResponses = {
 };
 
 export type AcceptInviteResponse = AcceptInviteResponses[keyof AcceptInviteResponses];
+
+export type RedeemInviteData = {
+    body: RedeemIn;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/invites/redeem';
+};
+
+export type RedeemInviteErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RedeemInviteError = RedeemInviteErrors[keyof RedeemInviteErrors];
+
+export type RedeemInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: RedeemOut;
+};
+
+export type RedeemInviteResponse = RedeemInviteResponses[keyof RedeemInviteResponses];
+
+export type RevokeInvite2Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Authorization
+         */
+        authorization?: string | null;
+    };
+    path: {
+        /**
+         * Invite Id
+         */
+        invite_id: string;
+    };
+    query?: never;
+    url: '/v1/invites/{invite_id}';
+};
+
+export type RevokeInvite2Errors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RevokeInvite2Error = RevokeInvite2Errors[keyof RevokeInvite2Errors];
+
+export type RevokeInvite2Responses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type RevokeInvite2Response = RevokeInvite2Responses[keyof RevokeInvite2Responses];
 
 export type ListLeftoversData = {
     body?: never;

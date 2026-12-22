@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptReceiptData, AcceptReceiptErrors, AcceptReceiptResponses, AcceptTagData, AcceptTagErrors, AcceptTagResponses, AddMealPlanItemData, AddMealPlanItemErrors, AddMealPlanItemResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AddReceiptLineData, AddReceiptLineErrors, AddReceiptLineResponses, AddShoppingItemData, AddShoppingItemErrors, AddShoppingItemResponses, AddShoppingItemsToPantryData, AddShoppingItemsToPantryErrors, AddShoppingItemsToPantryResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminChatScaleData, AdminChatScaleErrors, AdminChatScaleResponses, AdminCreateContentRightsData, AdminCreateContentRightsErrors, AdminCreateContentRightsResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDecideAppealData, AdminDecideAppealErrors, AdminDecideAppealResponses, AdminDecideRightsNoticeData, AdminDecideRightsNoticeErrors, AdminDecideRightsNoticeResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminFeatureRecipeData, AdminFeatureRecipeErrors, AdminFeatureRecipeResponses, AdminGetModerationCaseAuditData, AdminGetModerationCaseAuditErrors, AdminGetModerationCaseAuditResponses, AdminGetModerationCaseData, AdminGetModerationCaseErrors, AdminGetModerationCaseResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGetRecipeVersionData, AdminGetRecipeVersionErrors, AdminGetRecipeVersionResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminLiftRestrictionData, AdminLiftRestrictionErrors, AdminLiftRestrictionResponses, AdminListAppealsData, AdminListAppealsErrors, AdminListAppealsResponses, AdminListContentRightsData, AdminListContentRightsErrors, AdminListContentRightsResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListModerationCasesData, AdminListModerationCasesErrors, AdminListModerationCasesResponses, AdminListRecipesData, AdminListRecipesErrors, AdminListRecipesResponses, AdminListRightsNoticesData, AdminListRightsNoticesErrors, AdminListRightsNoticesResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminModerationActionData, AdminModerationActionErrors, AdminModerationActionResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSearchFoodsData, AdminSearchFoodsErrors, AdminSearchFoodsResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminSetVerificationData, AdminSetVerificationErrors, AdminSetVerificationResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AppealModerationData, AppealModerationErrors, AppealModerationResponses, ApproveFollowRequestData, ApproveFollowRequestErrors, ApproveFollowRequestResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, BlockData, BlockErrors, BlockResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, CheckHandleData, CheckHandleErrors, CheckHandleResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, ConfirmIngredientLineData, ConfirmIngredientLineErrors, ConfirmIngredientLineResponses, CreateCommentData, CreateCommentErrors, CreateCommentResponses, CreateConversationData, CreateConversationErrors, CreateConversationResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateLeftoversData, CreateLeftoversErrors, CreateLeftoversResponses, CreateMealPlanData, CreateMealPlanErrors, CreateMealPlanResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, CreatePostData, CreatePostErrors, CreatePostResponses, CreatePublicProfileData, CreatePublicProfileErrors, CreatePublicProfileResponses, CreateReportData, CreateReportErrors, CreateReportResponses, CreateShoppingListData, CreateShoppingListErrors, CreateShoppingListResponses, CreateUserRecipeData, CreateUserRecipeErrors, CreateUserRecipeResponses, DeclineFollowRequestData, DeclineFollowRequestErrors, DeclineFollowRequestResponses, DeclineTagData, DeclineTagErrors, DeclineTagResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMealPlanItemData, DeleteMealPlanItemErrors, DeleteMealPlanItemResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeleteMessageData, DeleteMessageErrors, DeleteMessageResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DeletePostData, DeletePostErrors, DeletePostResponses, DeletePublicProfileData, DeletePublicProfileErrors, DeletePublicProfileResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, DeleteShoppingItemData, DeleteShoppingItemErrors, DeleteShoppingItemResponses, DeleteUserRecipeData, DeleteUserRecipeErrors, DeleteUserRecipeResponses, DiscardLeftoversData, DiscardLeftoversErrors, DiscardLeftoversResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, EditMessageData, EditMessageErrors, EditMessageResponses, ExportShoppingListPdfData, ExportShoppingListPdfErrors, ExportShoppingListPdfResponses, ExportShoppingListTextData, ExportShoppingListTextErrors, ExportShoppingListTextResponses, FollowData, FollowErrors, FollowResponses, GenerateShoppingListData, GenerateShoppingListErrors, GenerateShoppingListResponses, GetConfigData, GetConfigResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFeedData, GetFeedErrors, GetFeedResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetForYouFeedData, GetForYouFeedErrors, GetForYouFeedResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMealPlanData, GetMealPlanErrors, GetMealPlanResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetMyPublicProfileData, GetMyPublicProfileErrors, GetMyPublicProfileResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryAvailabilityData, GetPantryAvailabilityErrors, GetPantryAvailabilityResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPostData, GetPostErrors, GetPostResponses, GetProfileData, GetProfileErrors, GetProfilePostsData, GetProfilePostsErrors, GetProfilePostsResponses, GetProfileResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetReceiptData, GetReceiptErrors, GetReceiptImageData, GetReceiptImageErrors, GetReceiptImageResponses, GetReceiptResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, GetShoppingListData, GetShoppingListErrors, GetShoppingListResponses, GetSocialNotificationPreferencesData, GetSocialNotificationPreferencesErrors, GetSocialNotificationPreferencesResponses, GetUserRecipeData, GetUserRecipeErrors, GetUserRecipeResponses, LeaveConversationData, LeaveConversationErrors, LeaveConversationResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListBlocksData, ListBlocksErrors, ListBlocksResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListFollowRequestsData, ListFollowRequestsErrors, ListFollowRequestsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLeftoversData, ListLeftoversErrors, ListLeftoversResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListMutesData, ListMutesErrors, ListMutesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListMyModerationCasesData, ListMyModerationCasesErrors, ListMyModerationCasesResponses, ListMyUserRecipesData, ListMyUserRecipesErrors, ListMyUserRecipesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, ListShoppingListsData, ListShoppingListsErrors, ListShoppingListsResponses, ListTagRequestsData, ListTagRequestsErrors, ListTagRequestsResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, LookupBarcodeData, LookupBarcodeErrors, LookupBarcodeResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationsReadData, MarkNotificationsReadErrors, MarkNotificationsReadResponses, MuteConversationData, MuteConversationErrors, MuteConversationResponses, MuteData, MuteErrors, MuteResponses, ParseIngredientLinesData, ParseIngredientLinesErrors, ParseIngredientLinesResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, ReactData, ReactErrors, ReactResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemixUserRecipeData, RemixUserRecipeErrors, RemixUserRecipeResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveFollowerData, RemoveFollowerErrors, RemoveFollowerResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReportMessageData, ReportMessageErrors, ReportMessageResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, SearchCommunityData, SearchCommunityErrors, SearchCommunityResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendMessageData, SendMessageErrors, SendMessageResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, SetUserRecipeTierData, SetUserRecipeTierErrors, SetUserRecipeTierResponses, SubmitCopyrightNoticeData, SubmitCopyrightNoticeErrors, SubmitCopyrightNoticeResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UnblockData, UnblockErrors, UnblockResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UnfollowData, UnfollowErrors, UnfollowResponses, UnmuteData, UnmuteErrors, UnmuteResponses, UnreactData, UnreactErrors, UnreactResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateLeftoversData, UpdateLeftoversErrors, UpdateLeftoversResponses, UpdateMealPlanItemData, UpdateMealPlanItemErrors, UpdateMealPlanItemResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePostData, UpdatePostErrors, UpdatePostResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdatePublicProfileData, UpdatePublicProfileErrors, UpdatePublicProfileResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptLineData, UpdateReceiptLineErrors, UpdateReceiptLineResponses, UpdateReceiptResponses, UpdateShoppingItemData, UpdateShoppingItemErrors, UpdateShoppingItemResponses, UpdateSocialNotificationPreferencesData, UpdateSocialNotificationPreferencesErrors, UpdateSocialNotificationPreferencesResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses, UpdateUserRecipeData, UpdateUserRecipeErrors, UpdateUserRecipeResponses, UploadReceiptData, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
+import type { AcceptCircleInviteData, AcceptCircleInviteErrors, AcceptCircleInviteResponses, AcceptInviteData, AcceptInviteErrors, AcceptInviteResponses, AcceptReceiptData, AcceptReceiptErrors, AcceptReceiptResponses, AcceptTagData, AcceptTagErrors, AcceptTagResponses, AddDishSlotData, AddDishSlotErrors, AddDishSlotResponses, AddMealPlanItemData, AddMealPlanItemErrors, AddMealPlanItemResponses, AddPantryItemsData, AddPantryItemsErrors, AddPantryItemsResponses, AddReceiptLineData, AddReceiptLineErrors, AddReceiptLineResponses, AddShoppingItemData, AddShoppingItemErrors, AddShoppingItemResponses, AddShoppingItemsToPantryData, AddShoppingItemsToPantryErrors, AddShoppingItemsToPantryResponses, AdminAddAliasData, AdminAddAliasErrors, AdminAddAliasResponses, AdminApproveMappingData, AdminApproveMappingErrors, AdminApproveMappingResponses, AdminChatScaleData, AdminChatScaleErrors, AdminChatScaleResponses, AdminCreateContentRightsData, AdminCreateContentRightsErrors, AdminCreateContentRightsResponses, AdminCreateIngredientData, AdminCreateIngredientErrors, AdminCreateIngredientResponses, AdminCreateRecipeData, AdminCreateRecipeErrors, AdminCreateRecipeResponses, AdminCreateRecipeVersionData, AdminCreateRecipeVersionErrors, AdminCreateRecipeVersionResponses, AdminDecideAppealData, AdminDecideAppealErrors, AdminDecideAppealResponses, AdminDecideRightsNoticeData, AdminDecideRightsNoticeErrors, AdminDecideRightsNoticeResponses, AdminDeleteAliasData, AdminDeleteAliasErrors, AdminDeleteAliasResponses, AdminDeleteAllergenData, AdminDeleteAllergenErrors, AdminDeleteAllergenResponses, AdminFeatureRecipeData, AdminFeatureRecipeErrors, AdminFeatureRecipeResponses, AdminGetModerationCaseAuditData, AdminGetModerationCaseAuditErrors, AdminGetModerationCaseAuditResponses, AdminGetModerationCaseData, AdminGetModerationCaseErrors, AdminGetModerationCaseResponses, AdminGetRecipeData, AdminGetRecipeErrors, AdminGetRecipeResponses, AdminGetRecipeVersionData, AdminGetRecipeVersionErrors, AdminGetRecipeVersionResponses, AdminGrantStaffRoleData, AdminGrantStaffRoleErrors, AdminGrantStaffRoleResponses, AdminHealthData, AdminHealthErrors, AdminHealthResponses, AdminLiftRestrictionData, AdminLiftRestrictionErrors, AdminLiftRestrictionResponses, AdminListAppealsData, AdminListAppealsErrors, AdminListAppealsResponses, AdminListContentRightsData, AdminListContentRightsErrors, AdminListContentRightsResponses, AdminListMappingsData, AdminListMappingsErrors, AdminListMappingsResponses, AdminListModerationCasesData, AdminListModerationCasesErrors, AdminListModerationCasesResponses, AdminListRecipesData, AdminListRecipesErrors, AdminListRecipesResponses, AdminListRightsNoticesData, AdminListRightsNoticesErrors, AdminListRightsNoticesResponses, AdminListStaffRolesData, AdminListStaffRolesErrors, AdminListStaffRolesResponses, AdminListSwitchesData, AdminListSwitchesErrors, AdminListSwitchesResponses, AdminModerationActionData, AdminModerationActionErrors, AdminModerationActionResponses, AdminProposeMappingData, AdminProposeMappingErrors, AdminProposeMappingResponses, AdminPublishCheckData, AdminPublishCheckErrors, AdminPublishCheckResponses, AdminPublishRecipeData, AdminPublishRecipeErrors, AdminPublishRecipeResponses, AdminRejectMappingData, AdminRejectMappingErrors, AdminRejectMappingResponses, AdminRepointMappingData, AdminRepointMappingErrors, AdminRepointMappingResponses, AdminReviewVersionData, AdminReviewVersionErrors, AdminReviewVersionResponses, AdminRevokeStaffRoleData, AdminRevokeStaffRoleErrors, AdminRevokeStaffRoleResponses, AdminSearchFoodsData, AdminSearchFoodsErrors, AdminSearchFoodsResponses, AdminSetAllergenData, AdminSetAllergenErrors, AdminSetAllergenResponses, AdminSetConversionData, AdminSetConversionErrors, AdminSetConversionResponses, AdminSetSwitchData, AdminSetSwitchErrors, AdminSetSwitchResponses, AdminSetVerificationData, AdminSetVerificationErrors, AdminSetVerificationResponses, AdminUpdateIngredientData, AdminUpdateIngredientErrors, AdminUpdateIngredientResponses, AdminWithdrawRecipeData, AdminWithdrawRecipeErrors, AdminWithdrawRecipeResponses, AppealModerationData, AppealModerationErrors, AppealModerationResponses, ApproveFollowRequestData, ApproveFollowRequestErrors, ApproveFollowRequestResponses, ApproveGuestData, ApproveGuestErrors, ApproveGuestResponses, AttestAgeData, AttestAgeErrors, AttestAgeResponses, AttestationChallengeData, AttestationChallengeErrors, AttestationChallengeResponses, AttestationVerifyData, AttestationVerifyErrors, AttestationVerifyResponses, BlockData, BlockErrors, BlockResponses, CancelAccountDeletionData, CancelAccountDeletionErrors, CancelAccountDeletionResponses, CancelGatheringData, CancelGatheringErrors, CancelGatheringResponses, CheckHandleData, CheckHandleErrors, CheckHandleResponses, ClaimDishSlotData, ClaimDishSlotErrors, ClaimDishSlotResponses, ConfirmCookData, ConfirmCookErrors, ConfirmCookResponses, ConfirmIngredientLineData, ConfirmIngredientLineErrors, ConfirmIngredientLineResponses, CreateCircleData, CreateCircleErrors, CreateCircleLinkData, CreateCircleLinkErrors, CreateCircleLinkResponses, CreateCircleResponses, CreateCommentData, CreateCommentErrors, CreateCommentResponses, CreateConversationData, CreateConversationErrors, CreateConversationResponses, CreateGatheringData, CreateGatheringErrors, CreateGatheringLinkData, CreateGatheringLinkErrors, CreateGatheringLinkResponses, CreateGatheringResponses, CreateInviteData, CreateInviteErrors, CreateInviteResponses, CreateLeftoversData, CreateLeftoversErrors, CreateLeftoversResponses, CreateMealPlanData, CreateMealPlanErrors, CreateMealPlanResponses, CreateMediaUploadData, CreateMediaUploadErrors, CreateMediaUploadResponses, CreatePostData, CreatePostErrors, CreatePostResponses, CreatePublicProfileData, CreatePublicProfileErrors, CreatePublicProfileResponses, CreateReportData, CreateReportErrors, CreateReportResponses, CreateShoppingListData, CreateShoppingListErrors, CreateShoppingListResponses, CreateUserRecipeData, CreateUserRecipeErrors, CreateUserRecipeResponses, DeclineFollowRequestData, DeclineFollowRequestErrors, DeclineFollowRequestResponses, DeclineTagData, DeclineTagErrors, DeclineTagResponses, DeleteCircleData, DeleteCircleErrors, DeleteCircleResponses, DeleteCommentData, DeleteCommentErrors, DeleteCommentResponses, DeleteDietaryNoteData, DeleteDietaryNoteErrors, DeleteDietaryNoteResponses, DeleteIntakeData, DeleteIntakeErrors, DeleteIntakeResponses, DeleteMealPlanItemData, DeleteMealPlanItemErrors, DeleteMealPlanItemResponses, DeleteMediaData, DeleteMediaErrors, DeleteMediaResponses, DeleteMessageData, DeleteMessageErrors, DeleteMessageResponses, DeletePantryLotData, DeletePantryLotErrors, DeletePantryLotResponses, DeletePostData, DeletePostErrors, DeletePostResponses, DeletePublicProfileData, DeletePublicProfileErrors, DeletePublicProfileResponses, DeleteReceiptData, DeleteReceiptErrors, DeleteReceiptResponses, DeleteShoppingItemData, DeleteShoppingItemErrors, DeleteShoppingItemResponses, DeleteUserRecipeData, DeleteUserRecipeErrors, DeleteUserRecipeResponses, DiscardLeftoversData, DiscardLeftoversErrors, DiscardLeftoversResponses, DownloadExportData, DownloadExportErrors, DownloadExportResponses, EditMessageData, EditMessageErrors, EditMessageResponses, ExportShoppingListPdfData, ExportShoppingListPdfErrors, ExportShoppingListPdfResponses, ExportShoppingListTextData, ExportShoppingListTextErrors, ExportShoppingListTextResponses, FollowData, FollowErrors, FollowResponses, GenerateShoppingListData, GenerateShoppingListErrors, GenerateShoppingListResponses, GetCircleData, GetCircleErrors, GetCircleFeedData, GetCircleFeedErrors, GetCircleFeedResponses, GetCircleResponses, GetConfigData, GetConfigResponses, GetConversationData, GetConversationErrors, GetConversationResponses, GetEntitlementData, GetEntitlementErrors, GetEntitlementResponses, GetFeedData, GetFeedErrors, GetFeedResponses, GetFoodData, GetFoodErrors, GetFoodResponses, GetForYouFeedData, GetForYouFeedErrors, GetForYouFeedResponses, GetGatheringData, GetGatheringErrors, GetGatheringResponses, GetHealthData, GetHealthResponses, GetHouseholdData, GetHouseholdErrors, GetHouseholdResponses, GetIngredientData, GetIngredientErrors, GetIngredientResponses, GetMealPlanData, GetMealPlanErrors, GetMealPlanResponses, GetMeData, GetMediaData, GetMediaErrors, GetMediaResponses, GetMediaVariantData, GetMediaVariantErrors, GetMediaVariantResponses, GetMeErrors, GetMeResponses, GetMessageAttachmentData, GetMessageAttachmentErrors, GetMessageAttachmentResponses, GetMyIntakeSummaryData, GetMyIntakeSummaryErrors, GetMyIntakeSummaryResponses, GetMyPublicProfileData, GetMyPublicProfileErrors, GetMyPublicProfileResponses, GetNotificationPreferencesData, GetNotificationPreferencesErrors, GetNotificationPreferencesResponses, GetPantryAvailabilityData, GetPantryAvailabilityErrors, GetPantryAvailabilityResponses, GetPantryData, GetPantryErrors, GetPantryResponses, GetPostData, GetPostErrors, GetPostResponses, GetProfileData, GetProfileErrors, GetProfilePostsData, GetProfilePostsErrors, GetProfilePostsResponses, GetProfileResponses, GetPublicMediaVariantData, GetPublicMediaVariantErrors, GetPublicMediaVariantResponses, GetReceiptData, GetReceiptErrors, GetReceiptImageData, GetReceiptImageErrors, GetReceiptImageResponses, GetReceiptResponses, GetRecipeData, GetRecipeErrors, GetRecipeResponses, GetRecommendationsData, GetRecommendationsErrors, GetRecommendationsResponses, GetShoppingListData, GetShoppingListErrors, GetShoppingListResponses, GetSocialNotificationPreferencesData, GetSocialNotificationPreferencesErrors, GetSocialNotificationPreferencesResponses, GetUserRecipeData, GetUserRecipeErrors, GetUserRecipeResponses, InviteToCircleData, InviteToCircleErrors, InviteToCircleResponses, InviteToGatheringData, InviteToGatheringErrors, InviteToGatheringResponses, LeaveConversationData, LeaveConversationErrors, LeaveConversationResponses, LeaveHouseholdData, LeaveHouseholdErrors, LeaveHouseholdResponses, ListBlocksData, ListBlocksErrors, ListBlocksResponses, ListCircleMembersData, ListCircleMembersErrors, ListCircleMembersResponses, ListCirclesData, ListCirclesErrors, ListCirclesResponses, ListCommentsData, ListCommentsErrors, ListCommentsResponses, ListConversationsData, ListConversationsErrors, ListConversationsResponses, ListCookEventsData, ListCookEventsErrors, ListCookEventsResponses, ListDietaryNotesData, ListDietaryNotesErrors, ListDietaryNotesResponses, ListFollowRequestsData, ListFollowRequestsErrors, ListFollowRequestsResponses, ListGatheringsData, ListGatheringsErrors, ListGatheringsResponses, ListInvitesData, ListInvitesErrors, ListInvitesResponses, ListLeftoversData, ListLeftoversErrors, ListLeftoversResponses, ListMessagesData, ListMessagesErrors, ListMessagesResponses, ListMutesData, ListMutesErrors, ListMutesResponses, ListMyIntakeData, ListMyIntakeErrors, ListMyIntakeResponses, ListMyModerationCasesData, ListMyModerationCasesErrors, ListMyModerationCasesResponses, ListMyUserRecipesData, ListMyUserRecipesErrors, ListMyUserRecipesResponses, ListNotificationsData, ListNotificationsErrors, ListNotificationsResponses, ListPrivacyRequestsData, ListPrivacyRequestsErrors, ListPrivacyRequestsResponses, ListReceiptsData, ListReceiptsErrors, ListReceiptsResponses, ListRecipesData, ListRecipesErrors, ListRecipesResponses, ListSavedRecipesData, ListSavedRecipesErrors, ListSavedRecipesResponses, ListShoppingListsData, ListShoppingListsErrors, ListShoppingListsResponses, ListTagRequestsData, ListTagRequestsErrors, ListTagRequestsResponses, LogIntakeData, LogIntakeErrors, LogIntakeResponses, LookupBarcodeData, LookupBarcodeErrors, LookupBarcodeResponses, MarkConversationReadData, MarkConversationReadErrors, MarkConversationReadResponses, MarkNotificationsReadData, MarkNotificationsReadErrors, MarkNotificationsReadResponses, MuteConversationData, MuteConversationErrors, MuteConversationResponses, MuteData, MuteErrors, MuteResponses, ParseIngredientLinesData, ParseIngredientLinesErrors, ParseIngredientLinesResponses, PreviewCookData, PreviewCookErrors, PreviewCookResponses, PutMediaUploadData, PutMediaUploadErrors, PutMediaUploadResponses, ReactData, ReactErrors, ReactResponses, RedeemInviteData, RedeemInviteErrors, RedeemInviteResponses, RegisterDeviceTokenData, RegisterDeviceTokenErrors, RegisterDeviceTokenResponses, RemixUserRecipeData, RemixUserRecipeErrors, RemixUserRecipeResponses, RemoveCircleMemberData, RemoveCircleMemberErrors, RemoveCircleMemberResponses, RemoveDeviceTokenData, RemoveDeviceTokenErrors, RemoveDeviceTokenResponses, RemoveFollowerData, RemoveFollowerErrors, RemoveFollowerResponses, RemoveGuestData, RemoveGuestErrors, RemoveGuestResponses, RemoveMemberData, RemoveMemberErrors, RemoveMemberResponses, ReportMessageData, ReportMessageErrors, ReportMessageResponses, RequestAccountDeletionData, RequestAccountDeletionErrors, RequestAccountDeletionResponses, RequestExportData, RequestExportErrors, RequestExportResponses, RevokeInvite2Data, RevokeInvite2Errors, RevokeInvite2Responses, RevokeInviteData, RevokeInviteErrors, RevokeInviteResponses, RsvpGatheringData, RsvpGatheringErrors, RsvpGatheringResponses, SearchCommunityData, SearchCommunityErrors, SearchCommunityResponses, SearchFoodsData, SearchFoodsErrors, SearchFoodsResponses, SearchIngredientsData, SearchIngredientsErrors, SearchIngredientsResponses, SendMessageData, SendMessageErrors, SendMessageResponses, SendRecommendationFeedbackData, SendRecommendationFeedbackErrors, SendRecommendationFeedbackResponses, SetCircleRoleData, SetCircleRoleErrors, SetCircleRoleResponses, SetDietaryNoteData, SetDietaryNoteErrors, SetDietaryNoteResponses, SetUserRecipeTierData, SetUserRecipeTierErrors, SetUserRecipeTierResponses, SubmitCopyrightNoticeData, SubmitCopyrightNoticeErrors, SubmitCopyrightNoticeResponses, TransferOwnershipData, TransferOwnershipErrors, TransferOwnershipResponses, UnblockData, UnblockErrors, UnblockResponses, UnclaimDishSlotData, UnclaimDishSlotErrors, UnclaimDishSlotResponses, UndoCookData, UndoCookErrors, UndoCookResponses, UndoRecommendationFeedbackData, UndoRecommendationFeedbackErrors, UndoRecommendationFeedbackResponses, UnfollowData, UnfollowErrors, UnfollowResponses, UnmuteData, UnmuteErrors, UnmuteResponses, UnreactData, UnreactErrors, UnreactResponses, UpdateCircleData, UpdateCircleErrors, UpdateCircleResponses, UpdateConsentsData, UpdateConsentsErrors, UpdateConsentsResponses, UpdateGatheringData, UpdateGatheringErrors, UpdateGatheringResponses, UpdateHouseholdData, UpdateHouseholdErrors, UpdateHouseholdResponses, UpdateIntakeData, UpdateIntakeErrors, UpdateIntakeResponses, UpdateLeftoversData, UpdateLeftoversErrors, UpdateLeftoversResponses, UpdateMealPlanItemData, UpdateMealPlanItemErrors, UpdateMealPlanItemResponses, UpdateNotificationPreferencesData, UpdateNotificationPreferencesErrors, UpdateNotificationPreferencesResponses, UpdatePantryLotData, UpdatePantryLotErrors, UpdatePantryLotResponses, UpdatePostData, UpdatePostErrors, UpdatePostResponses, UpdatePreferencesData, UpdatePreferencesErrors, UpdatePreferencesResponses, UpdateProfileData, UpdateProfileErrors, UpdateProfileResponses, UpdatePublicProfileData, UpdatePublicProfileErrors, UpdatePublicProfileResponses, UpdateReceiptData, UpdateReceiptErrors, UpdateReceiptLineData, UpdateReceiptLineErrors, UpdateReceiptLineResponses, UpdateReceiptResponses, UpdateShoppingItemData, UpdateShoppingItemErrors, UpdateShoppingItemResponses, UpdateSocialNotificationPreferencesData, UpdateSocialNotificationPreferencesErrors, UpdateSocialNotificationPreferencesResponses, UpdateTargetsData, UpdateTargetsErrors, UpdateTargetsResponses, UpdateUserRecipeData, UpdateUserRecipeErrors, UpdateUserRecipeResponses, UploadReceiptData, UploadReceiptErrors, UploadReceiptResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -554,6 +554,102 @@ export const reportMessage = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
+ * List Circles
+ */
+export const listCircles = <ThrowOnError extends boolean = false>(options?: Options<ListCirclesData, ThrowOnError>): RequestResult<ListCirclesResponses, ListCirclesErrors, ThrowOnError> => (options?.client ?? client).get<ListCirclesResponses, ListCirclesErrors, ThrowOnError>({ url: '/v1/circles', ...options });
+
+/**
+ * Create Circle
+ */
+export const createCircle = <ThrowOnError extends boolean = false>(options: Options<CreateCircleData, ThrowOnError>): RequestResult<CreateCircleResponses, CreateCircleErrors, ThrowOnError> => (options.client ?? client).post<CreateCircleResponses, CreateCircleErrors, ThrowOnError>({
+    url: '/v1/circles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete Circle
+ */
+export const deleteCircle = <ThrowOnError extends boolean = false>(options: Options<DeleteCircleData, ThrowOnError>): RequestResult<DeleteCircleResponses, DeleteCircleErrors, ThrowOnError> => (options.client ?? client).delete<DeleteCircleResponses, DeleteCircleErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}', ...options });
+
+/**
+ * Get Circle
+ */
+export const getCircle = <ThrowOnError extends boolean = false>(options: Options<GetCircleData, ThrowOnError>): RequestResult<GetCircleResponses, GetCircleErrors, ThrowOnError> => (options.client ?? client).get<GetCircleResponses, GetCircleErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}', ...options });
+
+/**
+ * Update Circle
+ */
+export const updateCircle = <ThrowOnError extends boolean = false>(options: Options<UpdateCircleData, ThrowOnError>): RequestResult<UpdateCircleResponses, UpdateCircleErrors, ThrowOnError> => (options.client ?? client).patch<UpdateCircleResponses, UpdateCircleErrors, ThrowOnError>({
+    url: '/v1/circles/{circle_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Circle Feed
+ *
+ * Posts shared to the circle; RLS drops held, blocked and (for non-members) everything (T56).
+ */
+export const getCircleFeed = <ThrowOnError extends boolean = false>(options: Options<GetCircleFeedData, ThrowOnError>): RequestResult<GetCircleFeedResponses, GetCircleFeedErrors, ThrowOnError> => (options.client ?? client).get<GetCircleFeedResponses, GetCircleFeedErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}/feed', ...options });
+
+/**
+ * Accept Invite
+ */
+export const acceptCircleInvite = <ThrowOnError extends boolean = false>(options: Options<AcceptCircleInviteData, ThrowOnError>): RequestResult<AcceptCircleInviteResponses, AcceptCircleInviteErrors, ThrowOnError> => (options.client ?? client).post<AcceptCircleInviteResponses, AcceptCircleInviteErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}/join', ...options });
+
+/**
+ * Create Circle Link
+ *
+ * A single-use link that joins the circle directly; valid for 7 days (T57).
+ */
+export const createCircleLink = <ThrowOnError extends boolean = false>(options: Options<CreateCircleLinkData, ThrowOnError>): RequestResult<CreateCircleLinkResponses, CreateCircleLinkErrors, ThrowOnError> => (options.client ?? client).post<CreateCircleLinkResponses, CreateCircleLinkErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}/links', ...options });
+
+/**
+ * List Members
+ */
+export const listCircleMembers = <ThrowOnError extends boolean = false>(options: Options<ListCircleMembersData, ThrowOnError>): RequestResult<ListCircleMembersResponses, ListCircleMembersErrors, ThrowOnError> => (options.client ?? client).get<ListCircleMembersResponses, ListCircleMembersErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}/members', ...options });
+
+/**
+ * Invite Members
+ *
+ * Invite people who follow you (Friends). They join after accepting.
+ */
+export const inviteToCircle = <ThrowOnError extends boolean = false>(options: Options<InviteToCircleData, ThrowOnError>): RequestResult<InviteToCircleResponses, InviteToCircleErrors, ThrowOnError> => (options.client ?? client).post<InviteToCircleResponses, InviteToCircleErrors, ThrowOnError>({
+    url: '/v1/circles/{circle_id}/members',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove Member
+ *
+ * Leave (yourself), decline an invitation, or remove someone (owner/admin). Access ends at once.
+ */
+export const removeCircleMember = <ThrowOnError extends boolean = false>(options: Options<RemoveCircleMemberData, ThrowOnError>): RequestResult<RemoveCircleMemberResponses, RemoveCircleMemberErrors, ThrowOnError> => (options.client ?? client).delete<RemoveCircleMemberResponses, RemoveCircleMemberErrors, ThrowOnError>({ url: '/v1/circles/{circle_id}/members/{user_id}', ...options });
+
+/**
+ * Set Role
+ */
+export const setCircleRole = <ThrowOnError extends boolean = false>(options: Options<SetCircleRoleData, ThrowOnError>): RequestResult<SetCircleRoleResponses, SetCircleRoleErrors, ThrowOnError> => (options.client ?? client).patch<SetCircleRoleResponses, SetCircleRoleErrors, ThrowOnError>({
+    url: '/v1/circles/{circle_id}/members/{user_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
  * Delete Comment
  *
  * The comment's author or the post's author can delete it; replies stay under a tombstone.
@@ -667,6 +763,153 @@ export const searchFoods = <ThrowOnError extends boolean = false>(options: Optio
  * Nutrients for an amount of a food; 422 `no_conversion` if the unit has no reviewed conversion.
  */
 export const getFood = <ThrowOnError extends boolean = false>(options: Options<GetFoodData, ThrowOnError>): RequestResult<GetFoodResponses, GetFoodErrors, ThrowOnError> => (options.client ?? client).get<GetFoodResponses, GetFoodErrors, ThrowOnError>({ url: '/v1/foods/{food_id}', ...options });
+
+/**
+ * List Gatherings
+ *
+ * Upcoming gatherings you host, were invited to, or that your circles can see.
+ */
+export const listGatherings = <ThrowOnError extends boolean = false>(options?: Options<ListGatheringsData, ThrowOnError>): RequestResult<ListGatheringsResponses, ListGatheringsErrors, ThrowOnError> => (options?.client ?? client).get<ListGatheringsResponses, ListGatheringsErrors, ThrowOnError>({ url: '/v1/gatherings', ...options });
+
+/**
+ * Create Gathering
+ *
+ * Plan a potluck, lunch or dinner. The address is stored apart and shared only with accepted guests.
+ */
+export const createGathering = <ThrowOnError extends boolean = false>(options: Options<CreateGatheringData, ThrowOnError>): RequestResult<CreateGatheringResponses, CreateGatheringErrors, ThrowOnError> => (options.client ?? client).post<CreateGatheringResponses, CreateGatheringErrors, ThrowOnError>({
+    url: '/v1/gatherings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Get Gathering
+ */
+export const getGathering = <ThrowOnError extends boolean = false>(options: Options<GetGatheringData, ThrowOnError>): RequestResult<GetGatheringResponses, GetGatheringErrors, ThrowOnError> => (options.client ?? client).get<GetGatheringResponses, GetGatheringErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}', ...options });
+
+/**
+ * Update Gathering
+ */
+export const updateGathering = <ThrowOnError extends boolean = false>(options: Options<UpdateGatheringData, ThrowOnError>): RequestResult<UpdateGatheringResponses, UpdateGatheringErrors, ThrowOnError> => (options.client ?? client).patch<UpdateGatheringResponses, UpdateGatheringErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel Gathering
+ *
+ * Deletes the address and dietary notes at once, ends the chat and tells the guests.
+ */
+export const cancelGathering = <ThrowOnError extends boolean = false>(options: Options<CancelGatheringData, ThrowOnError>): RequestResult<CancelGatheringResponses, CancelGatheringErrors, ThrowOnError> => (options.client ?? client).post<CancelGatheringResponses, CancelGatheringErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/cancel', ...options });
+
+/**
+ * Delete Dietary Note
+ */
+export const deleteDietaryNote = <ThrowOnError extends boolean = false>(options: Options<DeleteDietaryNoteData, ThrowOnError>): RequestResult<DeleteDietaryNoteResponses, DeleteDietaryNoteErrors, ThrowOnError> => (options.client ?? client).delete<DeleteDietaryNoteResponses, DeleteDietaryNoteErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/dietary-note', ...options });
+
+/**
+ * Set Dietary Note
+ *
+ * Only the host will see this, and only for this gathering. It's deleted after the gathering.
+ */
+export const setDietaryNote = <ThrowOnError extends boolean = false>(options: Options<SetDietaryNoteData, ThrowOnError>): RequestResult<SetDietaryNoteResponses, SetDietaryNoteErrors, ThrowOnError> => (options.client ?? client).put<SetDietaryNoteResponses, SetDietaryNoteErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}/dietary-note',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * List Dietary Notes
+ *
+ * Host only (T59).
+ */
+export const listDietaryNotes = <ThrowOnError extends boolean = false>(options: Options<ListDietaryNotesData, ThrowOnError>): RequestResult<ListDietaryNotesResponses, ListDietaryNotesErrors, ThrowOnError> => (options.client ?? client).get<ListDietaryNotesResponses, ListDietaryNotesErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/dietary-notes', ...options });
+
+/**
+ * Remove Guest
+ *
+ * The host removes a guest, or a guest leaves. Their place goes to the waitlist.
+ */
+export const removeGuest = <ThrowOnError extends boolean = false>(options: Options<RemoveGuestData, ThrowOnError>): RequestResult<RemoveGuestResponses, RemoveGuestErrors, ThrowOnError> => (options.client ?? client).delete<RemoveGuestResponses, RemoveGuestErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/guests/{user_id}', ...options });
+
+/**
+ * Approve Guest
+ */
+export const approveGuest = <ThrowOnError extends boolean = false>(options: Options<ApproveGuestData, ThrowOnError>): RequestResult<ApproveGuestResponses, ApproveGuestErrors, ThrowOnError> => (options.client ?? client).post<ApproveGuestResponses, ApproveGuestErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/guests/{user_id}/approve', ...options });
+
+/**
+ * Invite Guests
+ *
+ * Invite people who follow you. They're accepted when they reply Going, while there's room.
+ */
+export const inviteToGathering = <ThrowOnError extends boolean = false>(options: Options<InviteToGatheringData, ThrowOnError>): RequestResult<InviteToGatheringResponses, InviteToGatheringErrors, ThrowOnError> => (options.client ?? client).post<InviteToGatheringResponses, InviteToGatheringErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}/invites',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Create Gathering Link
+ *
+ * A single-use link. Whoever opens it waits for your approval before seeing the address.
+ */
+export const createGatheringLink = <ThrowOnError extends boolean = false>(options: Options<CreateGatheringLinkData, ThrowOnError>): RequestResult<CreateGatheringLinkResponses, CreateGatheringLinkErrors, ThrowOnError> => (options.client ?? client).post<CreateGatheringLinkResponses, CreateGatheringLinkErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/links', ...options });
+
+/**
+ * Rsvp
+ *
+ * Going, maybe or can't go. Setting the same reply again changes nothing (PUT).
+ */
+export const rsvpGathering = <ThrowOnError extends boolean = false>(options: Options<RsvpGatheringData, ThrowOnError>): RequestResult<RsvpGatheringResponses, RsvpGatheringErrors, ThrowOnError> => (options.client ?? client).put<RsvpGatheringResponses, RsvpGatheringErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}/rsvp',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Add Slot
+ */
+export const addDishSlot = <ThrowOnError extends boolean = false>(options: Options<AddDishSlotData, ThrowOnError>): RequestResult<AddDishSlotResponses, AddDishSlotErrors, ThrowOnError> => (options.client ?? client).post<AddDishSlotResponses, AddDishSlotErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}/slots',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Unclaim Slot
+ */
+export const unclaimDishSlot = <ThrowOnError extends boolean = false>(options: Options<UnclaimDishSlotData, ThrowOnError>): RequestResult<UnclaimDishSlotResponses, UnclaimDishSlotErrors, ThrowOnError> => (options.client ?? client).delete<UnclaimDishSlotResponses, UnclaimDishSlotErrors, ThrowOnError>({ url: '/v1/gatherings/{gathering_id}/slots/{slot_id}/claim', ...options });
+
+/**
+ * Claim Slot
+ */
+export const claimDishSlot = <ThrowOnError extends boolean = false>(options: Options<ClaimDishSlotData, ThrowOnError>): RequestResult<ClaimDishSlotResponses, ClaimDishSlotErrors, ThrowOnError> => (options.client ?? client).post<ClaimDishSlotResponses, ClaimDishSlotErrors, ThrowOnError>({
+    url: '/v1/gatherings/{gathering_id}/slots/{slot_id}/claim',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Health
@@ -796,6 +1039,25 @@ export const acceptInvite = <ThrowOnError extends boolean = false>(options: Opti
         ...options.headers
     }
 });
+
+/**
+ * Redeem
+ *
+ * Join a circle, or become a guest of a gathering (who then waits for the host's approval).
+ */
+export const redeemInvite = <ThrowOnError extends boolean = false>(options: Options<RedeemInviteData, ThrowOnError>): RequestResult<RedeemInviteResponses, RedeemInviteErrors, ThrowOnError> => (options.client ?? client).post<RedeemInviteResponses, RedeemInviteErrors, ThrowOnError>({
+    url: '/v1/invites/redeem',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Revoke
+ */
+export const revokeInvite2 = <ThrowOnError extends boolean = false>(options: Options<RevokeInvite2Data, ThrowOnError>): RequestResult<RevokeInvite2Responses, RevokeInvite2Errors, ThrowOnError> => (options.client ?? client).delete<RevokeInvite2Responses, RevokeInvite2Errors, ThrowOnError>({ url: '/v1/invites/{invite_id}', ...options });
 
 /**
  * List Leftovers
