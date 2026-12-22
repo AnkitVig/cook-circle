@@ -10,6 +10,14 @@
 
 **Sources**: [PRD Appendix Part 2](../../docs/requirements.md) (FR-14 to FR-19, T53–T64) · [Decisions D-242 to D-247](../../docs/decisions.md) · [Task list E19](../../docs/task-list.md). Builds on specs 012, 013, 014, 015 and 018.
 
+## Clarifications
+
+### Session 2026-12-21
+
+- Q: When a guest taps Going on a regular gathering, are they auto-accepted or does the host approve? → A: Directly invited guests (from Friends or a circle) are accepted when they tap Going; guests who arrive through an invite link wait for host approval; pop-up guests always need approval.
+- Q: Do "Cooking tonight" and "My week" posts expire? → A: Yes. Tonight cards leave feeds after 24 hours and week cards after 7 days, unless the author taps "Keep on my profile". Photo posts do not expire.
+- Q: What does this release build? → A: User Stories 1–3 (Share and audience, Circles, Gatherings). Stories 4–6 (Discovery feed, Reel import, Home pop-ups) are specified here but built in a later release.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Share what I made or what I'm cooking, with the right people (Priority: P1)
@@ -28,6 +36,7 @@ A home cook taps one big **Share** button and chooses **Snap what I made** (phot
 4. **Given** a post shared to a circle, **When** a non-member requests it, **Then** it is not found (T54).
 5. **Given** any shared post, **When** its content is inspected, **Then** it contains no calorie intake, targets, pantry quantities or household name (T55).
 6. **Given** a cooking-tonight card, **When** it is shown, **Then** it never states or implies that anyone ate the meal.
+7. **Given** a tonight card shared 25 hours ago without "Keep on my profile", **When** anyone loads a feed or the profile, **Then** it is not shown.
 
 ---
 
@@ -58,11 +67,12 @@ A host picks **Plan a gathering**, chooses potluck, lunch or dinner, and sets da
 
 **Acceptance Scenarios**:
 
-1. **Given** a guest who has not been accepted, **When** they view the gathering, **Then** they see the neighbourhood but not the exact address (T58).
-2. **Given** a gathering that ended more than 7 days ago, **When** anyone views it, **Then** the exact address is no longer stored or shown (T58).
-3. **Given** a guest shares a dietary note, **When** another guest views the gathering, **Then** the note is not visible; only the host sees it (T59).
-4. **Given** a full gathering, **When** a Going guest cancels, **Then** the first waitlisted guest is offered the place and notified.
-5. **Given** a dish slot already claimed, **When** another guest tries to claim it, **Then** they are told it is taken and can choose another.
+1. **Given** a guest who joined through a forwarded invite link and replied Going, **When** the host has not yet approved them, **Then** they see the neighbourhood only; a directly invited guest who replies Going sees the address straight away (T58).
+2. **Given** a guest who has not been accepted, **When** they view the gathering, **Then** they see the neighbourhood but not the exact address (T58).
+3. **Given** a gathering that ended more than 7 days ago, **When** anyone views it, **Then** the exact address is no longer stored or shown (T58).
+4. **Given** a guest shares a dietary note, **When** another guest views the gathering, **Then** the note is not visible; only the host sees it (T59).
+5. **Given** a full gathering, **When** a Going guest cancels, **Then** the first waitlisted guest is offered the place and notified.
+6. **Given** a dish slot already claimed, **When** another guest tries to claim it, **Then** they are told it is taken and can choose another.
 
 ---
 
@@ -138,6 +148,7 @@ A home cook runs a small pop-up dinner, nook or speakeasy-style supper club from
 - **FR-001**: The app MUST offer one Share entry point listing four labelled choices: Snap what I made, What I'm cooking, Plan a gathering, Import a reel.
 - **FR-002**: Users MUST be able to share a photo with a caption, using only images that have passed the existing image safety checks.
 - **FR-003**: The app MUST be able to suggest a "What I'm cooking" card (tonight or this week) from the household meal plan or today's pick. Users MUST be able to edit, remove items from, or replace the suggestion, or enter dishes manually.
+- **FR-003a**: Tonight cards MUST leave all feeds and profiles 24 hours after sharing and week cards 7 days after sharing, unless the author chose "Keep on my profile". Photo posts MUST NOT expire.
 - **FR-004**: Nothing MUST become visible to others until the author explicitly confirms, and the author MUST see a preview of exactly what will be shown.
 - **FR-005**: Every post MUST have an audience of one circle, Friends or Public. Friends MUST be pre-selected and Public MUST never be pre-selected.
 - **FR-006**: Posts, circles, gatherings and pop-ups MUST NOT contain or reveal intake, targets, weight, pantry quantities or household name.
@@ -155,6 +166,7 @@ A home cook runs a small pop-up dinner, nook or speakeasy-style supper club from
 
 - **FR-013**: Hosts MUST be able to create a potluck, lunch or dinner with title, date and time, place, optional guest limit and optional dish slots.
 - **FR-014**: Hosts MUST be able to invite from Friends, from a circle, or with a private link. Link guests MUST sign up before replying.
+- **FR-014a**: A guest invited directly (from Friends or a circle) MUST be accepted when they reply Going, up to the guest limit. A guest who arrived through an invite link MUST wait for host approval. Pop-up guests MUST always wait for host approval.
 - **FR-015**: Guests MUST be able to reply Going, Maybe or Can't go. Going replies beyond the guest limit MUST join a waitlist in order, and a freed place MUST go to the first waitlisted guest.
 - **FR-016**: Guests MUST be able to claim one open dish slot at a time and optionally attach a recipe. A slot MUST have at most one claimant.
 - **FR-017**: Guests MAY share a dietary note for a single gathering. It MUST be visible only to that gathering's host and MUST NOT be drawn from private nutrition goals.
@@ -225,4 +237,5 @@ A home cook runs a small pop-up dinner, nook or speakeasy-style supper club from
 - "Neighbourhood" means a coarse area (such as the first three characters of a Canadian postal code or a named district), never coordinates.
 - Hosts are verified by staff through the existing verification process. A host attestation is a recorded statement, not a legal check by CookCircle.
 - Recurring gatherings, paid tickets, video upload, maps with pins, public circle directories, cheat or flex meals, snap-to-pantry recognition, store ordering, price comparison and budgets are out of scope for this feature (PRD Part 2 "parked").
+- **This release builds User Stories 1–3** (FR-001 to FR-020, FR-035 to FR-037). User Stories 4–6 (FR-021 to FR-034) stay specified for a later release.
 - All areas launch only after the revised Cycle 3 gate, a privacy review, and counsel review of pop-ups (FR-17) and reel import (FR-19).
