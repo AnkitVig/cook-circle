@@ -10,7 +10,7 @@
   first, so the guest limit, link-guest approval and waitlist order hold in the database (T58).
   Exact addresses and dietary notes live in their own tables with host/accepted-only RLS (T58, T59).
 - Gathering chats are conversations of kind `gathering`; their members are synced from the
-  accepted guests, and messages between two blocked members are hidden from each other.
+  accepted guests. Blocked senders are already hidden by the 0015 message policy.
 
 Revision ID: 0017
 Revises: 0016
@@ -292,11 +292,6 @@ $$ select app.is_gathering_host(gid) or exists (
      where x.gathering_id = gid and x.user_id = app.current_user_id() and x.status = 'accepted'
        and g.status = 'scheduled' and not app.is_blocked_between(g.host_id, app.current_user_id())) $$;
 
--- Gathering chats: messages between two members who blocked each other are hidden both ways.
-create or replace function app.is_gathering_conversation(cid uuid) returns boolean
-  language sql stable security definer set search_path = app, pg_temp as
-$$ select exists (select 1 from app.conversations where id = cid and kind = 'gathering') $$;
-
 -- Sending: an active member of a conversation that hasn't ended; in a DM, nobody is blocked.
 create or replace function app.can_send(cid uuid) returns boolean
   language sql stable security definer set search_path = app, pg_temp as
@@ -438,6 +433,7 @@ begin
     update app.gathering_dish_slots set claimed_by = null, claimed_at = null, recipe_id = null
       where gathering_id = gid and claimed_by = me;
   end if;
+  perform app.gathering_chat_sync(gid);
   return next_status;
 end $$;
 
@@ -461,6 +457,7 @@ begin
   next_status := case when accepted < coalesce(g.guest_limit, 50) then 'accepted' else 'waitlisted' end;
   update app.gathering_guests set status = next_status, status_at = now()
     where gathering_id = gid and user_id = guest;
+  perform app.gathering_chat_sync(gid);
   return next_status;
 end $$;
 
@@ -480,6 +477,7 @@ begin
   delete from app.gathering_guests where gathering_id = gid and user_id = guest;
   if not found then raise exception 'not_found' using errcode = 'P0001'; end if;
   return query select p from app.promote_gathering_waitlist(gid) as p;
+  perform app.gathering_chat_sync(gid);
 end $$;
 
 -- Claim one open dish slot (accepted guests and the host). Exactly one claimant wins.
@@ -514,8 +512,8 @@ begin
 end $$;
 
 -- Gathering chat: the host plus accepted guests. Created on first acceptance; members who are
--- no longer accepted are marked as having left.
-create or replace function app.sync_gathering_conversation(gid uuid) returns uuid
+-- no longer accepted are marked as having left. Internal: every guest change calls it.
+create or replace function app.gathering_chat_sync(gid uuid) returns uuid
   language plpgsql security definer set search_path = app, pg_temp as
 $$
 declare
@@ -523,9 +521,7 @@ declare
   cid uuid;
 begin
   select * into g from app.gatherings where id = gid;
-  if g.id is null or not (app.is_gathering_host(gid) or app.gathering_guest_status(gid) is not null) then
-    raise exception 'not_found' using errcode = 'P0001';
-  end if;
+  if g.id is null then return null; end if;
   cid := g.conversation_id;
   if cid is null then
     if not exists (select 1 from app.gathering_guests where gathering_id = gid and status = 'accepted') then
@@ -548,6 +544,58 @@ begin
     update app.conversations set ended_at = coalesce(ended_at, now()) where id = cid;
   end if;
   return cid;
+end $$;
+
+create or replace function app.sync_gathering_conversation(gid uuid) returns uuid
+  language plpgsql security definer set search_path = app, pg_temp as
+$$
+begin
+  if not (app.is_gathering_host(gid) or app.gathering_guest_status(gid) is not null) then
+    raise exception 'not_found' using errcode = 'P0001';
+  end if;
+  return app.gathering_chat_sync(gid);
+end $$;
+
+-- Place counts for anyone who can see the gathering; pending only matters to the host.
+create or replace function app.gathering_counts(gid uuid)
+  returns table (accepted integer, waitlisted integer, pending integer)
+  language sql stable security definer set search_path = app, pg_temp as
+$$ select count(*) filter (where x.status = 'accepted')::integer,
+          count(*) filter (where x.status = 'waitlisted')::integer,
+          count(*) filter (where x.status = 'pending')::integer
+   from app.gathering_guests x where x.gathering_id = gid and app.can_view_gathering(gid) $$;
+
+-- Host only: fill free places from the waitlist (after raising the guest limit).
+create or replace function app.gathering_refresh_waitlist(gid uuid) returns setof uuid
+  language plpgsql security definer set search_path = app, pg_temp as
+$$
+begin
+  perform 1 from app.gatherings where id = gid and host_id = app.current_user_id() and status = 'scheduled' for update;
+  if not found then raise exception 'not_found' using errcode = 'P0001'; end if;
+  return query select p from app.promote_gathering_waitlist(gid) as p;
+  perform app.gathering_chat_sync(gid);
+end $$;
+
+-- Host cancels: the address and every dietary note go at once, the chat ends (CHK017).
+create or replace function app.gathering_cancel(gid uuid) returns setof uuid
+  language plpgsql security definer set search_path = app, pg_temp as
+$$
+declare
+  g app.gatherings;
+begin
+  select * into g from app.gatherings where id = gid for update;
+  if g.id is null or g.host_id <> app.current_user_id() then
+    raise exception 'not_found' using errcode = 'P0001';
+  end if;
+  if g.status = 'cancelled' then raise exception 'gathering_cancelled' using errcode = 'P0001'; end if;
+  update app.gatherings set status = 'cancelled', updated_at = now(), address_purged_at = now() where id = gid;
+  delete from app.gathering_addresses where gathering_id = gid;
+  delete from app.gathering_dietary_notes where gathering_id = gid;
+  if g.conversation_id is not null then
+    update app.conversations set ended_at = coalesce(ended_at, now()) where id = g.conversation_id;
+  end if;
+  return query select x.user_id from app.gathering_guests x
+    where x.gathering_id = gid and x.status in ('accepted','waitlisted','pending');
 end $$;
 
 -- Gathering ids the caller can see that start after `since` (hosting, invited or via a circle).
@@ -590,7 +638,6 @@ FUNCTION_SIGNATURES = [
     "gathering_guest_status(uuid)",
     "can_view_gathering(uuid)",
     "can_see_gathering_address(uuid)",
-    "is_gathering_conversation(uuid)",
     "redeem_social_invite(text)",
     "gathering_invite(uuid, uuid)",
     "gathering_rsvp(uuid, text)",
@@ -600,9 +647,12 @@ FUNCTION_SIGNATURES = [
     "gathering_unclaim_slot(uuid)",
     "sync_gathering_conversation(uuid)",
     "my_gathering_ids(timestamptz)",
+    "gathering_counts(uuid)",
+    "gathering_cancel(uuid)",
+    "gathering_refresh_waitlist(uuid)",
 ]
 # Internal: called only from the definer functions above.
-INTERNAL_FUNCTIONS = ["promote_gathering_waitlist(uuid)"]
+INTERNAL_FUNCTIONS = ["promote_gathering_waitlist(uuid)", "gathering_chat_sync(uuid)"]
 
 POST_VISIBLE = "exists (select 1 from app.public_activities a where a.id = activity_id)"
 POST_MINE = f"exists (select 1 from app.public_activities a where a.id = activity_id and a.author_id = {ME})"
@@ -725,17 +775,6 @@ POLICIES: list[tuple[str, list[str]]] = [
             " using (app.is_gathering_host(gathering_id)) with check (app.is_gathering_host(gathering_id))",
         ],
     ),
-    (
-        "messages",
-        [
-            "drop policy if exists messages_read on app.messages",
-            "create policy messages_read on app.messages for select using ("
-            " app.is_conversation_member(conversation_id)"
-            " and (sender_id is null or sender_id = app.current_user_id()"
-            "      or not app.is_gathering_conversation(conversation_id)"
-            f"      or not app.is_blocked_between(sender_id, {ME})))",
-        ],
-    ),
 ]
 
 NEW_TABLES = [
@@ -785,10 +824,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute("drop policy if exists messages_read on app.messages")
-    op.execute(
-        "create policy messages_read on app.messages for select using (app.is_conversation_member(conversation_id))"
-    )
     op.execute("drop policy if exists activities_read on app.public_activities")
     op.execute(
         "create policy activities_read on app.public_activities for select using ("
