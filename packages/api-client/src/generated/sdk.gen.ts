@@ -1271,7 +1271,7 @@ export const updatePantryLot = <ThrowOnError extends boolean = false>(options: O
 /**
  * Create Post
  *
- * Share one of your household's cooks. Macros stay hidden unless `show_macros` is true.
+ * Share a household cook or an explicit follower-only food update.
  */
 export const createPost = <ThrowOnError extends boolean = false>(options: Options<CreatePostData, ThrowOnError>): RequestResult<CreatePostResponses, CreatePostErrors, ThrowOnError> => (options.client ?? client).post<CreatePostResponses, CreatePostErrors, ThrowOnError>({
     url: '/v1/posts',

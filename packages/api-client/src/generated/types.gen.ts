@@ -3784,7 +3784,7 @@ export type PostIn = {
     /**
      * Cook Event Id
      */
-    cook_event_id: string;
+    cook_event_id: string | null;
     /**
      * Media Ids
      */
@@ -3825,6 +3825,10 @@ export type PostOut = {
      * Id
      */
     id: string;
+    /**
+     * Is Food Update
+     */
+    is_food_update?: boolean;
     /**
      * Is Mine
      */

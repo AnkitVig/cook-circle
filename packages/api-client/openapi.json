@@ -7378,9 +7378,16 @@
             "title": "Caption"
           },
           "cook_event_id": {
-            "format": "uuid",
-            "title": "Cook Event Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cook Event Id"
           },
           "media_ids": {
             "items": {
@@ -7461,6 +7468,11 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "is_food_update": {
+            "default": false,
+            "title": "Is Food Update",
+            "type": "boolean"
           },
           "is_mine": {
             "title": "Is Mine",
@@ -21325,7 +21337,7 @@
     },
     "/v1/posts": {
       "post": {
-        "description": "Share one of your household's cooks. Macros stay hidden unless `show_macros` is true.",
+        "description": "Share a household cook or an explicit follower-only food update.",
         "operationId": "createPost",
         "parameters": [
           {
