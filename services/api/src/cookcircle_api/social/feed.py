@@ -75,6 +75,7 @@ join app.public_profiles p on p.user_id = a.author_id and not p.is_private
 left join app.activity_counters c on c.activity_id = a.id
 left join app.recipe_versions v on v.id = a.recipe_version_id
 where a.status = 'active' and a.visibility = 'public' and a.created_at > now() - interval '14 days'
+  and (a.expires_at is null or a.expires_at > now())
   and a.author_id <> :me
   and not exists (select 1 from app.mutes m where m.muter_id = :me and m.muted_id = a.author_id)
   and not app.is_blocked_between(a.author_id, :me)

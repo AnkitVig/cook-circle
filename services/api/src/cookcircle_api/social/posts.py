@@ -143,6 +143,9 @@ def post_kind(body: s.PostIn) -> str:
         raise ApiError(422, "photo_required", "Add a photo of what you made")
     if (body.visibility == "circle") != (body.circle_id is not None):
         raise _kind_fields_error("Choose a circle to share with")
+    if body.visibility == "circle" and body.tag_user_ids:
+        # Tagged people outside the circle could not read the post (review N2).
+        raise _kind_fields_error("Tags are not available on circle posts")
     return kind
 
 

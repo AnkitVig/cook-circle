@@ -202,9 +202,10 @@ async def invite_members(ctx: CtxDep, circle_id: uuid.UUID, body: cs.UserIdsIn) 
                 text(
                     "select exists (select 1 from app.follows f where f.follower_id = :u and f.followee_id = :me)"
                     " and not app.is_blocked_between(:u, :me)"
+                    " and not app.is_blocked_between(:u, (select owner_id from app.circles where id = :c))"
                     " and exists (select 1 from app.public_profiles where user_id = :u)"
                 ),
-                {"u": uid, "me": ctx.user_id},
+                {"u": uid, "me": ctx.user_id, "c": circle_id},
             )
         ).scalar_one()
         if not friend:
