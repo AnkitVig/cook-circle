@@ -106,7 +106,7 @@ ReactionKind = Literal["like", "yum", "want_to_cook"]
 
 
 class PostIn(Strict):
-    cook_event_id: uuid.UUID
+    cook_event_id: uuid.UUID | None
     caption: str | None = Field(default=None, max_length=500)
     visibility: Visibility = "followers"
     show_macros: bool = False
@@ -153,6 +153,7 @@ class PostOut(BaseModel):
     author: AuthorOut
     caption: str | None
     visibility: Visibility
+    is_food_update: bool = False
     recipe: RecipeRef | None
     media: list[MediaRef]
     tags: list[AuthorOut]

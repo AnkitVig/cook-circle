@@ -279,3 +279,39 @@ async def test_post_visibility_and_deletion_apply_immediately(new_user, owner_sq
     assert (await stranger.get(f"/v1/posts/{p['id']}")).status_code == 404
     assert (await author.get(f"/v1/posts/{p['id']}")).status_code == 404
     assert (await stranger.put(f"/v1/posts/{p['id']}/reaction", json={})).status_code == 404
+
+
+async def test_food_update_is_opt_in_and_does_not_project_private_intake(new_user) -> None:
+    author, handle = await member(new_user)
+    follower, _ = await member(new_user)
+    outsider, _ = await member(new_user)
+    await follow(follower, handle)
+    assert (
+        await author.post("/v1/intake", json={"kind": "manual", "label": "Private fixture", "kcal": 777})
+    ).status_code == 201
+
+    payload = {"cook_event_id": None, "caption": "  Picked up noodles with friends  "}
+    for changed in ({"visibility": "public"}, {"show_macros": True}, {"caption": "   "}):
+        assert (await author.post("/v1/posts", json={**payload, **changed})).status_code == 422
+
+    result = await author.post("/v1/posts", json=payload)
+    assert result.status_code == 201, result.text
+    item = result.json()
+    post_id = item["id"]
+    assert item["is_food_update"] is True
+    assert item["visibility"] == "followers"
+    assert item["caption"] == "Picked up noodles with friends"
+    assert item["recipe"] is None and item["tags"] == []
+    assert "macros" not in item
+    assert (await outsider.get(f"/v1/posts/{post_id}")).status_code == 404
+    assert (await follower.get(f"/v1/posts/{post_id}")).status_code == 200
+    feed = (await follower.get("/v1/feed")).json()
+    assert any(post["id"] == post_id for post in feed["items"])
+    assert "Private fixture" not in str(feed)
+    assert all(str(value) != "777" for value in leaf_values(feed))
+    for changed in ({"visibility": "public"}, {"show_macros": True}, {"caption": None}):
+        assert (await author.patch(f"/v1/posts/{post_id}", json=changed)).status_code == 422
+    edited = await author.patch(f"/v1/posts/{post_id}", json={"caption": "New caption"})
+    assert edited.json()["caption"] == "New caption"
+    assert (await author.delete(f"/v1/posts/{post_id}")).status_code == 204
+    assert (await follower.get(f"/v1/posts/{post_id}")).status_code == 404

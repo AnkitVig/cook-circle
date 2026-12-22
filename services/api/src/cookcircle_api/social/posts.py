@@ -78,31 +78,59 @@ async def _check_media(ctx: CtxDep, media_ids: list[uuid.UUID]) -> None:
         raise ApiError(422, "invalid_media", "Use your own photos that have finished processing")
 
 
-async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
-    await my_profile(ctx.session, ctx.user_id)
-    await ensure_can_post(ctx.session, ctx.user_id)
+async def _cook_projection(ctx: CtxDep, cook_event_id: uuid.UUID) -> Any:
     access = (
-        await ctx.session.execute(text("select app.cook_event_access(:c)"), {"c": body.cook_event_id})
+        await ctx.session.execute(text("select app.cook_event_access(:c)"), {"c": cook_event_id})
     ).scalar_one()
     if access == "none":
         raise ApiError(404, "not_found", "Cook not found")
     if access != "member":
         raise ApiError(403, "not_a_member", "Only members of the household that cooked this can post it")
-    # One active household per user (unique index), so the cook's household is the caller's.
-    household = ctx.household_id
-    await require_active_membership(ctx.session, household, ctx.user_id)
+    await require_active_membership(ctx.session, ctx.household_id, ctx.user_id)
     cook = (
         await ctx.session.execute(
             text("select recipe_version_id, status from app.cook_events where id = :c"),
-            {"c": body.cook_event_id},
+            {"c": cook_event_id},
         )
     ).first()
     if cook is None:
         raise ApiError(403, "not_a_member", "Only members of the household that cooked this can post it")
     if cook.status != "confirmed":
         raise ApiError(409, "cook_undone", "This cook was undone")
-    await _check_media(ctx, body.media_ids)
+    return cook
+
+
+def _food_update_caption(caption: str | None) -> str:
+    result = (caption or "").strip()
+    if not result:
+        raise ApiError(422, "food_update_caption_required", "Write a note to share a food update")
+    return result
+
+
+def _food_update_scope(visibility: s.Visibility | None, show_macros: bool | None) -> None:
+    if visibility == "public" or show_macros:
+        raise ApiError(
+            422, "invalid_food_update_scope", "Food updates are for followers and include no diary data"
+        )
+
+
+async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
+    await my_profile(ctx.session, ctx.user_id)
+    await ensure_can_post(ctx.session, ctx.user_id)
+    caption = body.caption
+    household = None
+    recipe_version = None
     tag_ids = list(dict.fromkeys(body.tag_user_ids))
+    if body.cook_event_id is None:
+        _food_update_scope(body.visibility, body.show_macros)
+        caption = _food_update_caption(caption)
+        if tag_ids:
+            raise ApiError(422, "invalid_tag", "Food updates cannot tag household members")
+    else:
+        cook = await _cook_projection(ctx, body.cook_event_id)
+        household = ctx.household_id
+        recipe_version = cook.recipe_version_id
+    await _check_media(ctx, body.media_ids)
     for uid in tag_ids:
         ok = (
             await ctx.session.execute(
@@ -117,24 +145,25 @@ async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
             raise ApiError(
                 422, "invalid_tag", "You can tag members of this household who have a public profile"
             )
-    macro = await _macros_for_version(ctx, cook.recipe_version_id) if body.show_macros else None
+    macro = await _macros_for_version(ctx, recipe_version) if body.show_macros else None
     post_id = uuid.uuid4()
     await ctx.session.execute(
         text(
             "insert into app.public_activities (id, author_id, household_id, cook_event_id, recipe_version_id,"
-            " caption, visibility, show_macros, macro_snapshot)"
-            " values (:id, :me, :h, :c, :v, :cap, :vis, :sm, cast(:ms as jsonb))"
+            " caption, visibility, show_macros, macro_snapshot, is_food_update)"
+            " values (:id, :me, :h, :c, :v, :cap, :vis, :sm, cast(:ms as jsonb), :food_update)"
         ),
         {
             "id": post_id,
             "me": ctx.user_id,
             "h": household,
             "c": body.cook_event_id,
-            "v": cook.recipe_version_id,
-            "cap": body.caption,
+            "v": recipe_version,
+            "cap": caption,
             "vis": body.visibility,
             "sm": body.show_macros,
             "ms": None if macro is None else _json(macro),
+            "food_update": body.cook_event_id is None,
         },
     )
     for position, media_id in enumerate(body.media_ids):
@@ -154,7 +183,7 @@ async def _create(ctx: CtxDep, body: s.PostIn) -> uuid.UUID:
             "social.tagged",
             {"activity_id": str(post_id), "actor_id": str(ctx.user_id), "target_id": str(uid)},
         )
-    await flag_watchlist(ctx.session, "post", post_id, ctx.user_id, body.caption)
+    await flag_watchlist(ctx.session, "post", post_id, ctx.user_id, caption)
     await emit(
         ctx.session, "social.post_created", {"activity_id": str(post_id), "actor_id": str(ctx.user_id)}
     )
@@ -173,7 +202,7 @@ def _json(value: Any) -> str:
     dependencies=[PostingOn, Attested, SocialWrite],
 )
 async def create_post(ctx: CtxDep, body: s.PostIn, idempotency_key: IdempotencyKey = None) -> JSONResponse:
-    """Share one of your household's cooks. Macros stay hidden unless `show_macros` is true."""
+    """Share a household cook or an explicit follower-only food update."""
 
     async def handler() -> tuple[int, Any]:
         post_id = await _create(ctx, body)
@@ -199,7 +228,7 @@ async def _own_post(ctx: CtxDep, post_id: uuid.UUID) -> Any:
     row = (
         await ctx.session.execute(
             text(
-                "select id, status, recipe_version_id from app.public_activities where id = :p and author_id = :me"
+                "select id, status, recipe_version_id, is_food_update from app.public_activities where id = :p and author_id = :me"
                 " for update"
             ),
             {"p": post_id, "me": ctx.user_id},
@@ -215,8 +244,10 @@ async def update_post(ctx: CtxDep, post_id: uuid.UUID, body: s.PostPatch) -> s.P
     """Visibility changes take effect immediately: feeds are computed on read (gap 8: 60 s)."""
     row = await _own_post(ctx, post_id)
     sets: dict[str, Any] = {}
+    if row.is_food_update:
+        _food_update_scope(body.visibility, body.show_macros)
     if "caption" in body.model_fields_set:
-        sets["caption"] = body.caption
+        sets["caption"] = _food_update_caption(body.caption) if row.is_food_update else body.caption
     if body.visibility is not None:
         sets["visibility"] = body.visibility
     if body.show_macros is not None:
@@ -232,7 +263,7 @@ async def update_post(ctx: CtxDep, post_id: uuid.UUID, body: s.PostPatch) -> s.P
             {**sets, "p": post_id},
         )
         if "caption" in sets:
-            await flag_watchlist(ctx.session, "post", post_id, ctx.user_id, body.caption)
+            await flag_watchlist(ctx.session, "post", post_id, ctx.user_id, sets["caption"])
     return (await load_posts(ctx.session, ctx.user_id, [post_id]))[0]
 
 

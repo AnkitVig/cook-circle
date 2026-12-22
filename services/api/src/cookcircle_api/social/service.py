@@ -42,7 +42,7 @@ def author_out(row: Any) -> s.AuthorOut:
 
 POSTS_SQL = """
 select a.id, a.author_id, a.caption, a.visibility, a.show_macros, a.macro_snapshot, a.status,
-       a.created_at, a.edited_at, a.recipe_version_id,
+       a.created_at, a.edited_at, a.recipe_version_id, a.is_food_update,
        p.handle::text as handle, p.display_name, p.avatar_media_id, p.verified_kind,
        coalesce(c.reactions, 0) as reactions, coalesce(c.comments, 0) as comments,
        app.is_content_held('post', a.id) as held,
@@ -128,6 +128,7 @@ async def load_posts(session: AsyncSession, viewer: uuid.UUID, ids: list[uuid.UU
                 author=author_out(r),
                 caption=r.caption,
                 visibility=r.visibility,
+                is_food_update=r.is_food_update,
                 recipe=recipes.get(r.recipe_version_id) if r.recipe_version_id else None,
                 media=media.get(r.id, []),
                 tags=tags.get(r.id, []),
