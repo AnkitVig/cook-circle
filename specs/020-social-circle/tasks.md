@@ -81,7 +81,7 @@ Defaults settled for the security checklist gaps (logged as decisions at impleme
 
 - [X] T030 `make generate-client`; commit packages/api-client
 - [X] T031 Log decisions D-248 onward (R1–R11 and the checklist defaults) in docs/decisions.md; update E19-T01..T04 and T08 status in docs/task-list.md
-- [ ] T032 Privacy-reviewer pass on the full diff; fix blocking findings
+- [X] T032 Privacy-reviewer pass on the full diff; fix blocking findings — B1–B3, N2, N3, N6, N7 fixed in migration 0018 and API (D-269); N1, N4, N5, N8, N9 deferred
 - [X] T033 `make verify` green; report actual results
 - [X] T034 Accessibility pass: every new interactive element has a role and label, 48 pt targets, no gesture-only actions (scripted audit as in E07-T06) — Audit: all new Pressables have role + label; all actions are buttons (no gesture-only paths); steppers use the adjustable role with button alternatives; touch targets use the shared TOUCH (48 pt) size.
 
